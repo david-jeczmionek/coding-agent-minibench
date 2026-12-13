@@ -1,0 +1,1 @@
+{"id": "a02_detect_events", "title": "Threshold events in a time series with gaps", "category": "algorithms", "difficulty": "medium", "entry_points": ["detect_events"], "timeout_s": 10}

@@ -1,0 +1,1 @@
+{"id": "m01_rle_mask", "title": "Column-major run-length encoding of binary masks", "category": "multi-function", "difficulty": "medium", "entry_points": ["rle_encode", "rle_decode"], "timeout_s": 10}

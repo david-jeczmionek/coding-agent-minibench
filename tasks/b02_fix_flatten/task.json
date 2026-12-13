@@ -1,0 +1,1 @@
+{"id": "b02_fix_flatten", "title": "Fix a flatten that breaks on strings", "category": "fix the bug", "difficulty": "medium", "entry_points": ["flatten"], "timeout_s": 10}

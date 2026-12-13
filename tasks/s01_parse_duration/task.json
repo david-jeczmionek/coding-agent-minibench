@@ -1,0 +1,1 @@
+{"id": "s01_parse_duration", "title": "Parse a compact duration", "category": "string parsing", "difficulty": "easy", "entry_points": ["parse_duration"], "timeout_s": 10}

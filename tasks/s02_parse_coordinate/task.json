@@ -1,0 +1,1 @@
+{"id": "s02_parse_coordinate", "title": "Parse latitude/longitude in three notations", "category": "string parsing", "difficulty": "hard", "entry_points": ["parse_coordinate"], "timeout_s": 10}

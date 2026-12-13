@@ -1,0 +1,1 @@
+{"id": "n04_parse_number", "title": "Parse numbers with locale-specific separators", "category": "numeric edge cases", "difficulty": "medium", "entry_points": ["parse_number"], "timeout_s": 10}

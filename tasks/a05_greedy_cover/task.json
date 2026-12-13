@@ -1,0 +1,1 @@
+{"id": "a05_greedy_cover", "title": "Greedy scene selection to cover grid cells", "category": "algorithms", "difficulty": "medium", "entry_points": ["choose_scenes"], "timeout_s": 10}

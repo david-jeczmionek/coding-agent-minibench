@@ -1,0 +1,1 @@
+{"id": "d03_bimap", "title": "One-to-one mapping with reverse lookup", "category": "data structures", "difficulty": "easy", "entry_points": ["BiMap"], "timeout_s": 10}

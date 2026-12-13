@@ -1,0 +1,1 @@
+{"id": "d01_ring_buffer", "title": "Fixed-capacity ring buffer", "category": "data structures", "difficulty": "easy", "entry_points": ["RingBuffer"], "timeout_s": 10}

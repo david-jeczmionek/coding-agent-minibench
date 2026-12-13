@@ -1,0 +1,1 @@
+{"id": "d02_task_queue", "title": "Priority queue with updatable priorities", "category": "data structures", "difficulty": "medium", "entry_points": ["TaskQueue"], "timeout_s": 10}

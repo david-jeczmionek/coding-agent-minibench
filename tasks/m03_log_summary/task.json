@@ -1,0 +1,1 @@
+{"id": "m03_log_summary", "title": "Parse and summarise application log lines", "category": "multi-function", "difficulty": "medium", "entry_points": ["parse_line", "summarize"], "timeout_s": 10}

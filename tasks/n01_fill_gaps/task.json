@@ -1,0 +1,1 @@
+{"id": "n01_fill_gaps", "title": "Interpolate short gaps in a series", "category": "numeric edge cases", "difficulty": "medium", "entry_points": ["fill_gaps"], "timeout_s": 10}

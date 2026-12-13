@@ -1,0 +1,1 @@
+{"id": "c03_ttl_cache", "title": "Size-bounded cache with expiring entries", "category": "class/API design", "difficulty": "medium", "entry_points": ["TTLCache"], "timeout_s": 10}

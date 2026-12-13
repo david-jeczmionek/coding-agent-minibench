@@ -1,0 +1,1 @@
+{"id": "a04_first_fit_decreasing", "title": "First-fit-decreasing bin packing", "category": "algorithms", "difficulty": "easy", "entry_points": ["pack"], "timeout_s": 10}

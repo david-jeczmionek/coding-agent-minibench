@@ -1,0 +1,1 @@
+{"id": "c01_token_bucket", "title": "Token-bucket rate limiter with an injectable clock", "category": "class/API design", "difficulty": "medium", "entry_points": ["TokenBucket"], "timeout_s": 10}

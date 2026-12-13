@@ -1,0 +1,1 @@
+{"id": "s04_format_table", "title": "Render a plain-text table", "category": "string parsing", "difficulty": "medium", "entry_points": ["format_table"], "timeout_s": 10}

@@ -1,0 +1,1 @@
+{"id": "r03_unit_registry", "title": "Turn an if/elif unit converter into a registry", "category": "refactor with constraints", "difficulty": "easy", "entry_points": ["to_metres", "register_unit", "convert"], "timeout_s": 10}

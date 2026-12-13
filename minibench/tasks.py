@@ -1,0 +1,71 @@
+"""Loads the benchmark tasks from tasks/<id>/.
+
+Each task directory holds:
+  task.json        id, title, category, difficulty, entry_points, timeout_s
+  prompt.md        what the model sees: spec, signature, 1-2 examples ({{given}} is replaced by given.py)
+  reference.py     a solution that passes every hidden test
+  test_public.py   the examples from the prompt as pytest tests (the only feedback repair rounds get)
+  test_hidden.py   the scoring tests: the examples plus edge cases
+  given.py         only for fix-the-bug and refactor tasks: the code the prompt asks to change
+"""
+from __future__ import annotations
+
+import ast
+import json
+from dataclasses import dataclass
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+TASKS_DIR = ROOT / "tasks"
+CATEGORIES = ("string parsing", "algorithms", "data structures", "numeric edge cases", "class/API design",
+              "fix the bug", "refactor with constraints", "multi-function")
+DIFFICULTIES = ("easy", "medium", "hard")
+
+
+@dataclass(frozen=True)
+class Task:
+    id: str
+    title: str
+    category: str
+    difficulty: str
+    entry_points: tuple[str, ...]
+    timeout_s: float
+    prompt: str
+    reference: str
+    test_public: str
+    test_hidden: str
+    given: str | None = None
+
+
+def load_task(path: Path) -> Task:
+    meta = json.loads((path / "task.json").read_text())
+    given = (path / "given.py").read_text() if (path / "given.py").exists() else None
+    prompt = (path / "prompt.md").read_text()
+    if "{{given}}" in prompt:
+        if given is None:
+            raise ValueError(f"{path.name}: prompt uses {{{{given}}}} but there is no given.py")
+        prompt = prompt.replace("{{given}}", given.rstrip("\n"))
+    task = Task(id=meta["id"], title=meta["title"], category=meta["category"], difficulty=meta["difficulty"],
+                entry_points=tuple(meta["entry_points"]), timeout_s=float(meta.get("timeout_s", 10)),
+                prompt=prompt.strip() + "\n", reference=(path / "reference.py").read_text(),
+                test_public=(path / "test_public.py").read_text(), test_hidden=(path / "test_hidden.py").read_text(),
+                given=given)
+    if task.id != path.name:
+        raise ValueError(f"task id {task.id!r} does not match directory {path.name!r}")
+    if task.category not in CATEGORIES or task.difficulty not in DIFFICULTIES:
+        raise ValueError(f"{task.id}: unknown category or difficulty")
+    return task
+
+
+def load_tasks(tasks_dir: Path = TASKS_DIR) -> list[Task]:
+    return [load_task(p) for p in sorted(tasks_dir.iterdir()) if (p / "task.json").exists()]
+
+
+def stub_for(reference: str) -> str:
+    """A trivial stub with the reference's interface: every function and method returns None.
+    A task whose hidden tests this stub passes would not measure anything."""
+    tree = ast.parse(reference)
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            node.body = [ast.Return(value=ast.Constant(value=None))]
+    return ast.unparse(tree) + "\n"

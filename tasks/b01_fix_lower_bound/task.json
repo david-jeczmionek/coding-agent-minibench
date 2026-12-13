@@ -1,0 +1,1 @@
+{"id": "b01_fix_lower_bound", "title": "Fix a binary search that hangs", "category": "fix the bug", "difficulty": "easy", "entry_points": ["first_at_least"], "timeout_s": 10}

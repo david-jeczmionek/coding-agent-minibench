@@ -1,0 +1,77 @@
+{
+ "qwen2.5-coder-7b": {
+  "date": "2026-12-13 16:01",
+  "server": {
+   "model_path": "/models/qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "n_ctx": 4096,
+   "total_slots": 4,
+   "build": "b13209-a48159cd9"
+  },
+  "runs": [
+   {
+    "parallel": 1,
+    "tokens_per_request": 96,
+    "wall_seconds": 19.5,
+    "total_tokens_per_s": 4.9,
+    "per_request_tokens_per_s": 4.9
+   },
+   {
+    "parallel": 4,
+    "tokens_per_request": 96,
+    "wall_seconds": 86.3,
+    "total_tokens_per_s": 4.5,
+    "per_request_tokens_per_s": 1.1
+   }
+  ]
+ },
+ "llama-3.2-3b": {
+  "date": "2026-12-13 16:35",
+  "server": {
+   "model_path": "/models/Llama-3.2-3B-Instruct-Q4_K_M.gguf",
+   "n_ctx": 4096,
+   "total_slots": 4,
+   "build": "b13209-a48159cd9"
+  },
+  "runs": [
+   {
+    "parallel": 1,
+    "tokens_per_request": 96,
+    "wall_seconds": 5.9,
+    "total_tokens_per_s": 16.3,
+    "per_request_tokens_per_s": 16.3
+   },
+   {
+    "parallel": 4,
+    "tokens_per_request": 96,
+    "wall_seconds": 28.8,
+    "total_tokens_per_s": 13.3,
+    "per_request_tokens_per_s": 3.3
+   }
+  ]
+ },
+ "qwen2.5-coder-1.5b": {
+  "date": "2026-12-13 16:54",
+  "server": {
+   "model_path": "/models/qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
+   "n_ctx": 4096,
+   "total_slots": 4,
+   "build": "b13209-a48159cd9"
+  },
+  "runs": [
+   {
+    "parallel": 1,
+    "tokens_per_request": 96,
+    "wall_seconds": 4.6,
+    "total_tokens_per_s": 21.0,
+    "per_request_tokens_per_s": 21.0
+   },
+   {
+    "parallel": 4,
+    "tokens_per_request": 96,
+    "wall_seconds": 21.0,
+    "total_tokens_per_s": 18.3,
+    "per_request_tokens_per_s": 4.6
+   }
+  ]
+ }
+}

@@ -1,0 +1,1 @@
+{"id": "s03_semver_compare", "title": "Semantic-version precedence", "category": "string parsing", "difficulty": "medium", "entry_points": ["compare_versions"], "timeout_s": 10}

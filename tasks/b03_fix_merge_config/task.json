@@ -1,0 +1,1 @@
+{"id": "b03_fix_merge_config", "title": "Fix a config merge that mutates its inputs", "category": "fix the bug", "difficulty": "medium", "entry_points": ["merge_config"], "timeout_s": 10}

@@ -1,0 +1,1 @@
+{"id": "a03_edit_script", "title": "Shortest edit script between two lists", "category": "algorithms", "difficulty": "hard", "entry_points": ["edit_script", "apply_script"], "timeout_s": 20}

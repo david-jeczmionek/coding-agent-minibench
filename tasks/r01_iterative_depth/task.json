@@ -1,0 +1,1 @@
+{"id": "r01_iterative_depth", "title": "Remove recursion from a depth function", "category": "refactor with constraints", "difficulty": "medium", "entry_points": ["max_depth"], "timeout_s": 20}

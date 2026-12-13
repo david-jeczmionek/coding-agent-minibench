@@ -1,0 +1,10 @@
+[project]
+name = "coding-agent-minibench"
+version = "0.1.0"
+description = "A small, original benchmark for code-generating models with a sandboxed harness and repair rounds"
+requires-python = ">=3.11"
+dependencies = ["httpx>=0.27", "matplotlib>=3.8", "pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: needs a running model server (skipped in CI)"]

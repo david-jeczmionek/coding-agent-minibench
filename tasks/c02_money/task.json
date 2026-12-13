@@ -1,0 +1,1 @@
+{"id": "c02_money", "title": "Immutable money value with exact allocation", "category": "class/API design", "difficulty": "hard", "entry_points": ["Money"], "timeout_s": 10}

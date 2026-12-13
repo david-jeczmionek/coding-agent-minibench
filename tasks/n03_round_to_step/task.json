@@ -1,0 +1,1 @@
+{"id": "n03_round_to_step", "title": "Exact decimal rounding to a step, ties to even", "category": "numeric edge cases", "difficulty": "hard", "entry_points": ["round_to_step"], "timeout_s": 10}

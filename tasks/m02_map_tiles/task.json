@@ -1,0 +1,1 @@
+{"id": "m02_map_tiles", "title": "Web-Mercator tile indices for points and boxes", "category": "multi-function", "difficulty": "hard", "entry_points": ["lonlat_to_tile", "tile_bounds", "tiles_for_bbox"], "timeout_s": 10}

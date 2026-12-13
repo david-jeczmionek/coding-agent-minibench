@@ -1,0 +1,1 @@
+{"id": "a01_build_stages", "title": "Group packages into parallel build stages", "category": "algorithms", "difficulty": "medium", "entry_points": ["build_stages", "CycleError"], "timeout_s": 10}

@@ -1,0 +1,1 @@
+{"id": "n02_stable_variance", "title": "Numerically stable one-pass variance", "category": "numeric edge cases", "difficulty": "medium", "entry_points": ["variance"], "timeout_s": 10}
