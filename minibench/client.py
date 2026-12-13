@@ -26,8 +26,9 @@ class ChatClient:
         stop_when(text so far) is true; llama-server then stops generating. This is how the
         harness skips the explanation some models write after the code block: on a CPU the
         generated tokens are the cost, and the text after the code is never used.
-        finish_reason is then "stopped_by_client" and completion_tokens counts streamed chunks
-        (llama-server sends one token per chunk)."""
+        finish_reason is then "stopped_by_client". Token counts come from llama-server's per-chunk
+        timings (timings_per_token): prompt_tokens includes the part served from the prompt cache;
+        a server without them falls back to counting streamed chunks (one token per chunk)."""
         started = time.monotonic()
         payload = {"model": self.model, "messages": messages, "temperature": temperature, "top_p": top_p,
                    "seed": seed, "max_tokens": max_tokens, "cache_prompt": True, **extra}
@@ -40,14 +41,16 @@ class ChatClient:
             return {"text": choice["message"].get("content") or "", "finish_reason": choice.get("finish_reason"),
                     "prompt_tokens": usage.get("prompt_tokens", 0), "completion_tokens": usage.get("completion_tokens", 0),
                     "seconds": round(time.monotonic() - started, 2)}
-        text, chunks, finish, usage = "", 0, None, {}
-        with self._http.stream("POST", f"{self.url}/v1/chat/completions", json={**payload, "stream": True}) as r:
+        text, chunks, finish, usage, timings = "", 0, None, {}, {}
+        with self._http.stream("POST", f"{self.url}/v1/chat/completions",
+                               json={**payload, "stream": True, "timings_per_token": True}) as r:
             r.raise_for_status()
             for line in r.iter_lines():
                 if not line.startswith("data: ") or line == "data: [DONE]":
                     continue
                 event = json.loads(line[6:])
                 usage = event.get("usage") or usage
+                timings = event.get("timings") or timings
                 for choice in event.get("choices", []):
                     piece = (choice.get("delta") or {}).get("content") or ""
                     if piece:
@@ -57,9 +60,12 @@ class ChatClient:
                 if finish is None and stop_when(text):
                     finish = "stopped_by_client"
                     break
-        return {"text": text, "finish_reason": finish, "prompt_tokens": usage.get("prompt_tokens"),
-                "completion_tokens": usage.get("completion_tokens", chunks) if finish != "stopped_by_client" else chunks,
-                "seconds": round(time.monotonic() - started, 2)}
+        prompt_tokens = usage.get("prompt_tokens")
+        if prompt_tokens is None and "prompt_n" in timings:
+            prompt_tokens = timings["prompt_n"] + timings.get("cache_n", 0)
+        completion = timings.get("predicted_n", chunks) if finish == "stopped_by_client" else usage.get("completion_tokens", chunks)
+        return {"text": text, "finish_reason": finish, "prompt_tokens": prompt_tokens, "completion_tokens": completion,
+                "cached_prompt_tokens": timings.get("cache_n"), "seconds": round(time.monotonic() - started, 2)}
 
     def wait_ready(self, timeout_s: float = 600.0) -> None:
         deadline = time.monotonic() + timeout_s

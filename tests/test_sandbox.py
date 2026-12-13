@@ -89,3 +89,31 @@ def test_repair_feedback_only_uses_public_result():
     text = prompts.feedback(public)
     assert "test_add" in text and "```python" in text
     assert "hidden" not in text.lower()
+
+
+THREE_TESTS = TESTS + """
+def test_after():
+    assert add(2, 2) == 4
+"""
+
+
+def test_slow_test_keeps_the_results_of_earlier_tests():
+    # Before the in-process deadline, a hang in one test killed the process and every test,
+    # including the ones that had passed, counted as failed.
+    code = "def add(a, b):\n    if a < 0:\n        while True:\n            pass\n    return a + b\n"
+    r = sandbox.run_tests(code, THREE_TESTS, ["add"], timeout_s=2, expected_tests=3)
+    assert r.status == "timeout" and r.detail == "test_raises" and r.n_passed == 1
+    assert [t["test"] for t in r.failed_tests] == ["test_raises", "test_after"]
+
+
+def test_except_exception_cannot_swallow_the_deadline():
+    code = ("def add(a, b):\n    while a < 0:\n        try:\n            pass\n        except Exception:\n"
+            "            pass\n    return a + b\n")
+    r = sandbox.run_tests(code, THREE_TESTS, ["add"], timeout_s=2, expected_tests=3)
+    assert r.status == "timeout" and r.n_passed == 1
+
+
+def test_stdlib_modules_solutions_use_are_not_blocked():
+    from minibench.audit import STDLIB_MODULES, STDLIB_SOLUTION, STDLIB_TESTS
+    r = sandbox.run_tests(STDLIB_SOLUTION, STDLIB_TESTS, [], timeout_s=20, expected_tests=len(STDLIB_MODULES))
+    assert r.status == "passed", r.failed_tests

@@ -3,7 +3,7 @@ Write `choose_scenes(target: set[int], scenes: dict[str, set[int]]) -> list[str]
 - Repeatedly pick the scene that covers the largest number of target cells that are not covered yet. Cells outside the target do not count.
 - Ties: the scene with the smaller footprint (fewer cells in total, cells outside the target included) wins; if still tied, the alphabetically first name.
 - Stop as soon as every target cell is covered. A scene is never picked twice and never picked if it adds no new target cell.
-- Return the scene names in the order they were picked. An empty target gives `[]`.
+- Return the scene names in the order they were picked. An empty target gives `[]`. Neither `target` nor `scenes` is modified.
 - Raise `ValueError` if the scenes together cannot cover the target; the message must contain the smallest target cell id that no scene covers.
 
 Examples:

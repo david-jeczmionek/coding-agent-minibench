@@ -14,7 +14,10 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 from .passk import bootstrap_ci, paired_bootstrap_diff, pass_at_k  # noqa: E402
+from .run import prompt_sha  # noqa: E402
 from .tasks import CATEGORIES, DIFFICULTIES, ROOT, load_tasks  # noqa: E402
+
+KS = (1, 3, 5, 10)
 
 MODELS = [("qwen2.5-coder-1.5b", "Qwen2.5-Coder 1.5B"), ("llama-3.2-3b", "Llama 3.2 3B"),
           ("qwen2.5-coder-7b", "Qwen2.5-Coder 7B")]
@@ -29,9 +32,12 @@ TEXT, MUTED, GRID = "#1f1f1f", "#6b6b6b", "#e6e6e6"
 IMAGES = ROOT / "docs" / "images"
 
 
-def load(tag: str) -> list[dict]:
+def load(tag: str, current: dict | None = None) -> list[dict]:
+    """Records of one model; with `current` ({task: prompt hash}), only those generated from the
+    current prompt of their task."""
     path = ROOT / "results" / tag / "samples.jsonl"
-    return [json.loads(line) for line in open(path)] if path.exists() else []
+    recs = [json.loads(line) for line in open(path)] if path.exists() else []
+    return [r for r in recs if current is None or r.get("prompt_sha") == current.get(r["task"])]
 
 
 def _mean_ci(values: list[float]) -> dict:
@@ -70,15 +76,22 @@ def model_summary(records: list[dict], task_ids: list[str]) -> dict:
     out["samples_per_task"] = n
     out["records_beyond_n"] = len(records) - len(used)
     if n > 0:
-        for mode, key in (("single_shot", "single_shot_pass"), ("with_repair", "repair_pass")):
+        sampled = [r for t in task_ids for r in samples[t]]
+        out["sample_repair_rounds"] = max(r.get("repair_rounds", 2) for r in sampled)
+        modes = [("single_shot", "single_shot_pass")]
+        if out["sample_repair_rounds"] > 0:  # single-shot-only samples have no separate repair score
+            modes.append(("with_repair", "repair_pass"))
+        for mode, key in modes:
             out[mode] = {}
-            for k in (1, 5, 10):
+            for k in KS:
                 if k <= n:
                     vals = [pass_at_k(n, sum(r[key] for r in samples[t]), k) for t in task_ids]
                     out[mode][f"pass@{k}"] = _mean_ci(vals)
-        p1_single = [pass_at_k(n, sum(r["single_shot_pass"] for r in samples[t]), 1) for t in task_ids]
-        p1_repair = [pass_at_k(n, sum(r["repair_pass"] for r in samples[t]), 1) for t in task_ids]
-        out["repair_gain_pass@1_points"] = [round(100 * d, 1) for d in paired_bootstrap_diff(p1_single, p1_repair)]
+        if out["sample_repair_rounds"] > 0:
+            p1_single = [pass_at_k(n, sum(r["single_shot_pass"] for r in samples[t]), 1) for t in task_ids]
+            p1_repair = [pass_at_k(n, sum(r["repair_pass"] for r in samples[t]), 1) for t in task_ids]
+            out["repair_gain_pass@1_points"] = [round(100 * d, 1) for d in paired_bootstrap_diff(p1_single, p1_repair)]
+        out["tasks_solved_by_any_sample"] = sum(any(r["single_shot_pass"] for r in samples[t]) for t in task_ids)
     expected = _expected_tests()
     if gt and all(t in expected for t in gt):
         # partial credit: share of a task's hidden tests that the greedy round-0 code passes
@@ -88,6 +101,10 @@ def model_summary(records: list[dict], task_ids: list[str]) -> dict:
         out["greedy"]["tasks_failing_at_most_2_tests"] = sum(
             not greedy[t]["single_shot_pass"] and greedy[t]["attempts"][0]["hidden"]["n_passed"] >= expected[t] - 2
             for t in gt)
+        if n > 0:
+            out["sampled_hidden_tests_passed_pct"] = round(100 * sum(
+                min(1.0, r["attempts"][0]["hidden"]["n_passed"] / expected[t]) for t in task_ids for r in samples[t])
+                / (n * len(task_ids)), 1)
     # failure types and repair bookkeeping over every run used (greedy and the n samples)
     records = used
     out["single_shot_status"] = dict(Counter(r["single_shot_status"] for r in records))
@@ -103,9 +120,12 @@ def model_summary(records: list[dict], task_ids: list[str]) -> dict:
                                               for r in records),
     }
     first = [r["attempts"][0] for r in records]
+    every = [a for r in records for a in r["attempts"]]
     out["tokens"] = {"completion_tokens_mean_round0": round(sum(a["completion_tokens"] for a in first) / len(first), 1),
                      "truncated_round0": sum(a["finish_reason"] == "length" for a in first),
-                     "completion_tokens_total": sum(a["completion_tokens"] for r in records for a in r["attempts"])}
+                     "truncated_any_round": sum(a["finish_reason"] == "length" for a in every),
+                     "max_completion_tokens": max(a["completion_tokens"] for a in every),
+                     "completion_tokens_total": sum(a["completion_tokens"] for a in every)}
     return out
 
 
@@ -141,46 +161,46 @@ def _coverage(model: dict, summary: dict) -> str:
     return "" if n == summary["n_tasks"] else f" ({n} of {summary['n_tasks']} tasks)"
 
 
+def _metric(s: dict, metric: str) -> dict | None:
+    if metric == "greedy":
+        return s.get("greedy", {}).get("single_shot")
+    if metric == "greedy + repair":
+        return s.get("greedy", {}).get("with_repair")
+    return s.get("single_shot", {}).get(metric)
+
+
 def plot_passk(summary: dict) -> Path:
-    """Grouped bars: greedy, pass@1, pass@5 per model, single-shot vs with repair."""
-    metrics = [("greedy", "greedy (T = 0)"), ("pass@1", "pass@1 (T = 0.8)"), ("pass@5", "pass@5 (T = 0.8)")]
-    # drop sampled metrics that no model has (runs cut short before any sampled round finished)
-    metrics = [m for m in metrics if m[0] == "greedy" or any(m[0] in s.get("single_shot", {})
-                                                             for s in summary["models"].values())]
-    fig, ax = plt.subplots(figsize=(9 if len(metrics) > 1 else 6.5, 4.2), dpi=150)
-    width = 0.13
-    for mi, (tag, label) in enumerate(MODELS):
-        s = summary["models"].get(tag)
-        if not s:
-            continue
+    """Bars per model: greedy, greedy with repair, and pass@k from the temperature-0.8 samples."""
+    metrics = [("greedy", "greedy\n(T = 0)"), ("greedy + repair", "greedy +\n2 repair rounds"),
+               ("pass@1", "pass@1\n(T = 0.8)"), ("pass@3", "pass@3\n(T = 0.8)"), ("pass@5", "pass@5\n(T = 0.8)")]
+    metrics = [m for m in metrics if any(_metric(s, m[0]) for s in summary["models"].values())]
+    tags = [t for t, _ in MODELS if t in summary["models"]]
+    fig, ax = plt.subplots(figsize=(9, 4.4), dpi=150)
+    width = 0.8 / len(tags)
+    for mi, tag in enumerate(tags):
+        s = summary["models"][tag]
+        n = s.get("samples_per_task", 0)
+        label = f"{dict(MODELS)[tag]}{_coverage(s, summary)}" + (f", n = {n} samples" if n else ", no samples")
         for xi, (metric, _) in enumerate(metrics):
-            for ri, mode in enumerate(("single_shot", "with_repair")):
-                v = (s.get("greedy", {}).get(mode) if metric == "greedy" else s.get(mode, {}).get(metric))
-                x = xi + (mi - 1) * 2.3 * width + (ri - 0.5) * width
-                if not v:
-                    if ri == 0:
-                        ax.text(x + width / 2, 2, f"{label}: not run", rotation=90, ha="center", va="bottom",
-                                fontsize=6.5, color=MUTED)
-                    continue
-                ax.bar(x, v["value"], width * 0.92, color=COLORS[tag], alpha=1.0 if ri == 0 else 0.45,
-                       edgecolor=COLORS[tag], linewidth=0.8,
-                       label=f"{label}{_coverage(s, summary)}, {'single-shot' if ri == 0 else 'with repair'}")
-                if metric == "greedy":
-                    ax.text(x, v["ci95"][1] + 1, f"{v['value']:.0f}", ha="center", va="bottom", fontsize=7, color=TEXT)
-                ax.errorbar(x, v["value"], yerr=[[v["value"] - v["ci95"][0]], [v["ci95"][1] - v["value"]]],
-                            color=TEXT, linewidth=0.7, capsize=1.5)
-    ax.set_xticks(range(len(metrics)), [m[1] for m in metrics], fontsize=8.5)
+            x = xi + (mi - (len(tags) - 1) / 2) * width
+            v = _metric(s, metric)
+            if not v:
+                ax.text(x, 1.5, "not run", rotation=90, ha="center", va="bottom", fontsize=6.5, color=MUTED)
+                continue
+            ax.bar(x, v["value"], width * 0.9, color=COLORS[tag], label=label)
+            ax.errorbar(x, v["value"], yerr=[[v["value"] - v["ci95"][0]], [v["ci95"][1] - v["value"]]],
+                        color=TEXT, linewidth=0.7, capsize=1.5)
+            ax.text(x, v["ci95"][1] + 1.2, f"{v['value']:.0f}", ha="center", va="bottom", fontsize=6.5, color=TEXT)
+    ax.set_xticks(range(len(metrics)), [m[1] for m in metrics], fontsize=8)
     ax.set_ylabel("tasks solved (%)", fontsize=9, color=TEXT)
-    ax.set_ylim(0, 105)
+    ax.set_ylim(0, 100)
     _style(ax)
     handles, labels = ax.get_legend_handles_labels()
     uniq = dict(zip(labels, handles))
-    ax.legend(uniq.values(), uniq.keys(), frameon=False, fontsize=7, ncol=2 if len(metrics) == 1 else 3,
-              loc="upper left", bbox_to_anchor=(0, -0.1))
-    if len(metrics) == 1:
-        ax.set_xlim(-0.55, 0.55)
-    ax.set_title(f"Hidden-test pass rate on {summary['n_tasks']} tasks, single-shot vs up to 2 repair rounds\n"
-                 "(error bars: 95 % bootstrap interval over tasks)", fontsize=9, color=TEXT, loc="left")
+    ax.legend(uniq.values(), uniq.keys(), frameon=False, fontsize=7.5, loc="upper left")
+    ax.set_title(f"Share of the {summary['n_tasks']} tasks whose hidden tests all pass, per model and scoring rule\n"
+                 "(pass@k: unbiased estimate from n samples per task; error bars: 95 % bootstrap interval over tasks)",
+                 fontsize=9, color=TEXT, loc="left")
     fig.tight_layout()
     out = IMAGES / "pass_at_k.png"
     fig.savefig(out)
@@ -251,9 +271,11 @@ def plot_failures(summary: dict) -> Path:
 
 
 def markdown(summary: dict) -> str:
-    lines = ["# Results", "", "Pass rates in %, 95 % bootstrap interval over tasks in brackets. n = sampled runs per task.", "",
-             "| Model | runs | n | greedy | greedy + repair | hidden tests passed, greedy | pass@1 | pass@1 + repair | pass@5 | pass@5 + repair |",
-             "|---|---|---|---|---|---|---|---|---|---|"]
+    lines = ["# Results", "",
+             "Share of tasks whose hidden tests all pass, in %, with the 95 % bootstrap interval over tasks in brackets. "
+             "n = temperature-0.8 samples per task (scored single-shot); pass@k uses the unbiased estimator.", "",
+             "| Model | tasks | greedy | greedy + repair | hidden tests passed, greedy | n | pass@1 | pass@3 | pass@5 |",
+             "|---|---|---|---|---|---|---|---|---|"]
 
     def cell(v):
         return f"{v['value']} ({v['ci95'][0]}-{v['ci95'][1]})" if v else "-"
@@ -261,14 +283,14 @@ def markdown(summary: dict) -> str:
     for tag, label in MODELS:
         s = summary["models"].get(tag)
         if not s:
-            lines.append(f"| {label} | not run | | | | | | | | |")
+            lines.append(f"| {label} | not run | | | | | | | |")
             continue
         g = s.get("greedy", {})
-        lines.append(f"| {label} | {s['n_records']} | {s['samples_per_task']} | {cell(g.get('single_shot'))} | "
-                     f"{cell(g.get('with_repair'))} | {g.get('hidden_tests_passed_pct', '-')} | "
-                     f"{cell(s.get('single_shot', {}).get('pass@1'))} | {cell(s.get('with_repair', {}).get('pass@1'))} | "
-                     f"{cell(s.get('single_shot', {}).get('pass@5'))} | {cell(s.get('with_repair', {}).get('pass@5'))} |")
-    lines += ["", "## Per task (greedy single-shot status)", "",
+        lines.append(f"| {label} | {g.get('tasks', '-')} | {cell(g.get('single_shot'))} | {cell(g.get('with_repair'))} | "
+                     f"{g.get('hidden_tests_passed_pct', '-')} | {s['samples_per_task']} | "
+                     + " | ".join(cell(s.get("single_shot", {}).get(f"pass@{k}")) for k in (1, 3, 5)) + " |")
+    lines += ["", "## Per task", "",
+              "Greedy single-shot status; in brackets, how many of the n samples passed.", "",
               "| Task | category | difficulty | " + " | ".join(l for _, l in MODELS) + " |",
               "|---|---|---|" + "---|" * len(MODELS)]
     for row in summary["per_task"]:
@@ -281,28 +303,34 @@ def main() -> None:
     tasks = load_tasks()
     ids = [t.id for t in tasks]
     summary: dict = {"n_tasks": len(tasks), "models": {}, "by_category": {}, "by_difficulty": {}, "per_task": []}
+    current = {t.id: prompt_sha(t) for t in tasks}
     per_model = {}
     for tag, _ in MODELS:
-        recs = load(tag)
+        recs = load(tag, current)
         if not recs:
             continue
         per_model[tag] = recs
         summary["models"][tag] = model_summary(recs, ids)
         meta_path = ROOT / "results" / tag / "run_meta.json"
         if meta_path.exists():
-            meta = json.loads(meta_path.read_text())
-            wall = sum(r["wall_seconds"] for r in meta["runs"])
-            summary["models"][tag]["wall_seconds"] = wall
-            summary["models"][tag]["throughput_tokens_per_s"] = round(
-                summary["models"][tag]["tokens"]["completion_tokens_total"] / wall, 1) if wall else None
+            # every invocation of minibench.run, including work later superseded by a prompt fix
+            runs = json.loads(meta_path.read_text())["runs"]
+            summary["models"][tag]["wall_seconds"] = sum(r["wall_seconds"] for r in runs)
+            summary["models"][tag]["runs"] = [{k: r.get(k) for k in ("date", "jobs_done", "wall_seconds", "greedy",
+                                                                      "samples_requested", "hardware")} for r in runs]
         summary["by_category"][tag] = by_group(recs, tasks, "category", CATEGORIES)
         summary["by_difficulty"][tag] = by_group(recs, tasks, "difficulty", DIFFICULTIES)
     for t in tasks:
         row = {"task": t.id, "category": t.category, "difficulty": t.difficulty}
         for tag, recs in per_model.items():
             g = next((r for r in recs if r["task"] == t.id and r["sample"] == "greedy"), None)
-            if g:
-                row[tag] = g["single_shot_status"] + ("" if g["single_shot_pass"] or not g["repair_pass"] else " -> repaired")
+            n = summary["models"][tag]["samples_per_task"]
+            sampled = sorted((r for r in recs if r["task"] == t.id and r["sample"] != "greedy"), key=lambda r: r["sample"])[:n]
+            cell = (g["single_shot_status"] + ("" if g["single_shot_pass"] or not g["repair_pass"] else " -> repaired")
+                    if g else "-")
+            if n:
+                cell += f" ({sum(r['single_shot_pass'] for r in sampled)}/{n})"
+            row[tag] = cell
         summary["per_task"].append(row)
     (ROOT / "results" / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
     (ROOT / "results" / "summary.md").write_text(markdown(summary))

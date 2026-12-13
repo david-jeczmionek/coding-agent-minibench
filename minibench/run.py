@@ -16,11 +16,17 @@ breadth-first (greedy for all tasks, then sample 0 for all tasks, ...), so a run
 early still has the same number of samples for every task (up to the jobs in flight; the analysis
 uses the largest n that every task has). Every finished job is appended to
 results/<tag>/samples.jsonl at once. Replies are streamed and cut at the end of the first complete
-code block (see client.ChatClient.complete).
+code block that compiles (see client.ChatClient.complete and extract.has_complete_solution).
+
+Each record carries a hash of the round-0 prompt. After a task's prompt is changed, its old records
+no longer count as done (and the analysis skips them), so a rerun regenerates exactly those jobs.
+`--sample-repair-rounds 0` scores the sampled runs single-shot only, which costs about a third of
+the tokens of a run with two repair rounds.
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import platform
 import threading
@@ -35,7 +41,7 @@ from .tasks import ROOT, Task, load_tasks
 
 TEMPERATURE = 0.8
 TOP_P = 0.95
-MAX_TOKENS = 768
+MAX_TOKENS = 1024  # the longest greedy reply used 726 tokens; a 768 cap left no room for sampled ones
 REPAIR_ROUNDS = 2
 SANDBOX_SLOTS = 2  # concurrent test processes (CPU budget shared with the model server)
 
@@ -44,11 +50,20 @@ def _seed(task_index: int, sample: int, round_: int) -> int:
     return 100_003 * (task_index + 1) + 101 * (sample + 1) + round_
 
 
+def prompt_sha(task: Task) -> str:
+    """Hash of what the model sees in round 0. A record whose hash differs from the current task
+    was generated from an older prompt; the runner reruns it and the analysis ignores it."""
+    return hashlib.sha256(json.dumps(prompts.first_messages(task.prompt)).encode()).hexdigest()[:16]
+
+
 class Runner:
     def __init__(self, client: ChatClient, expected: dict, repair_rounds: int = REPAIR_ROUNDS,
-                 max_tokens: int = MAX_TOKENS):
+                 max_tokens: int = MAX_TOKENS, sample_repair_rounds: int | None = None):
+        """repair_rounds applies to the greedy run, sample_repair_rounds (default: the same) to the
+        sampled runs, so that a tight budget can spend its tokens on more single-shot samples."""
         self.client, self.expected = client, expected
         self.repair_rounds, self.max_tokens = repair_rounds, max_tokens
+        self.sample_repair_rounds = repair_rounds if sample_repair_rounds is None else sample_repair_rounds
         self._sandbox = threading.Semaphore(SANDBOX_SLOTS)
 
     def _score(self, task: Task, code: str) -> tuple[sandbox.TestResult, sandbox.TestResult]:
@@ -64,9 +79,10 @@ class Runner:
         if sample is not None and deadline is not None and time.time() > deadline:
             return None
         temperature = 0.0 if sample is None else TEMPERATURE
+        repair_rounds = self.repair_rounds if sample is None else self.sample_repair_rounds
         messages = prompts.first_messages(task.prompt)
         attempts = []
-        for round_ in range(self.repair_rounds + 1):
+        for round_ in range(repair_rounds + 1):
             reply = self.client.complete(messages, temperature=temperature, top_p=TOP_P, max_tokens=self.max_tokens,
                                          seed=_seed(task_index, -1 if sample is None else sample, round_),
                                          stop_when=lambda text: has_complete_solution(text, task.entry_points))
@@ -74,17 +90,52 @@ class Runner:
             public, hidden = self._score(task, code)
             attempts.append({"round": round_, "reply": reply["text"], "code": code, "extraction": method,
                              "finish_reason": reply["finish_reason"], "prompt_tokens": reply["prompt_tokens"],
+                             "max_tokens": self.max_tokens,
                              "completion_tokens": reply["completion_tokens"], "llm_seconds": reply["seconds"],
                              "public": public.to_dict(), "hidden": hidden.to_dict()})
-            if public.passed or round_ == self.repair_rounds:
+            if public.passed or round_ == repair_rounds:
                 break
             messages = messages + [{"role": "assistant", "content": reply["text"]},
                                    {"role": "user", "content": prompts.feedback(public)}]
         return {"task": task.id, "category": task.category, "difficulty": task.difficulty,
                 "sample": "greedy" if sample is None else sample, "temperature": temperature,
+                "prompt_sha": prompt_sha(task), "repair_rounds": repair_rounds,
                 "single_shot_pass": attempts[0]["hidden"]["passed"], "repair_pass": attempts[-1]["hidden"]["passed"],
                 "single_shot_status": attempts[0]["hidden"]["status"], "final_status": attempts[-1]["hidden"]["status"],
                 "rounds": len(attempts), "attempts": attempts}
+
+
+def plan_chains(jobs: list[tuple], tasks: list[Task], order: str) -> list[list[tuple]]:
+    """Groups (sample, task_index, task) jobs into chains that one worker runs one after the other.
+    Breadth-first: one run per chain. By task: every sampled run of a task in one chain, so they
+    reach the same server slot and reuse its cached prompt (on a CPU, evaluating a 500-token
+    prompt again costs about as much as writing a reply). Greedy runs are always chains of one."""
+    if order != "task":
+        return [[j] for j in jobs]
+    chains = [[j] for j in jobs if j[0] is None]
+    for t in tasks:
+        chain = [j for j in jobs if j[0] is not None and j[2].id == t.id]
+        if chain:
+            chains.append(chain)
+    return chains
+
+
+def run_chain(runner: Runner, chain: list[tuple], write, deadline: float | None = None) -> int:
+    """Runs the jobs of one chain in order and hands every record to `write`. A job whose request
+    fails (server restart, HTTP error) is reported and skipped, not raised: before, one failed
+    request ended the whole run and lost the records of the jobs still in flight. A rerun picks
+    the skipped job up again. Returns the number of failed jobs."""
+    failed = 0
+    for s, i, t in chain:
+        try:
+            rec = runner.run_job(t, i, s, deadline)
+        except Exception as e:  # noqa: BLE001
+            print(f"job {t.id}/{s} failed and is left for a rerun: {type(e).__name__}: {e}", flush=True)
+            failed += 1
+            continue
+        if rec is not None:
+            write(rec)
+    return failed
 
 
 def expected_counts() -> dict:
@@ -101,12 +152,17 @@ def main() -> None:
     ap.add_argument("--url", default=LLM_URL)
     ap.add_argument("--samples", type=int, default=10, help="temperature-0.8 samples per task")
     ap.add_argument("--no-greedy", action="store_true")
-    ap.add_argument("--repair-rounds", type=int, default=REPAIR_ROUNDS)
+    ap.add_argument("--repair-rounds", type=int, default=REPAIR_ROUNDS, help="repair rounds of the greedy run")
+    ap.add_argument("--sample-repair-rounds", type=int, default=None,
+                    help="repair rounds of the sampled runs (default: --repair-rounds)")
     ap.add_argument("--max-tokens", type=int, default=MAX_TOKENS)
     ap.add_argument("--workers", type=int, default=4, help="concurrent requests (match llama-server -np)")
     ap.add_argument("--tasks", default="", help="comma-separated task ids (default: all)")
     ap.add_argument("--hardware", default=f"{platform.machine()} CPU")
     ap.add_argument("--deadline", default="", help="HH:MM local time: start no new sampled runs after it")
+    ap.add_argument("--order", choices=("breadth", "task"), default="breadth",
+                    help="breadth: sample 0 of every task, then sample 1, ... (a run stopped early stays balanced); "
+                         "task: all samples of a task in a row (reuses the server's prompt cache)")
     args = ap.parse_args()
     deadline = None
     if args.deadline:
@@ -122,17 +178,20 @@ def main() -> None:
     out_dir = ROOT / "results" / args.tag
     out_dir.mkdir(parents=True, exist_ok=True)
     samples_path = out_dir / "samples.jsonl"
+    current = {t.id: prompt_sha(t) for t in tasks}
     done = set()
     if samples_path.exists():
         for line in open(samples_path):
             r = json.loads(line)
-            done.add((r["task"], r["sample"]))
+            if r.get("prompt_sha") == current.get(r["task"]):
+                done.add((r["task"], r["sample"]))
 
     order = ([None] if not args.no_greedy else []) + list(range(args.samples))
     jobs = [(s, i, t) for s in order for i, t in enumerate(tasks) if (t.id, "greedy" if s is None else s) not in done]
+    chains = plan_chains(jobs, tasks, args.order)
     client = ChatClient(args.url)
     client.wait_ready()
-    runner = Runner(client, expected, args.repair_rounds, args.max_tokens)
+    runner = Runner(client, expected, args.repair_rounds, args.max_tokens, args.sample_repair_rounds)
     meta_path = out_dir / "run_meta.json"
     meta = json.loads(meta_path.read_text()) if meta_path.exists() else {"runs": []}
     meta.update(model=args.model_label or args.tag, hardware=args.hardware, server=client.server_props(),
@@ -141,22 +200,25 @@ def main() -> None:
     print(f"{len(jobs)} jobs to run ({len(done)} already done)", flush=True)
     started, lock, n_done = time.monotonic(), threading.Lock(), 0
     with ThreadPoolExecutor(max_workers=args.workers) as pool, open(samples_path, "a") as f:
-        futures = {pool.submit(runner.run_job, t, i, s, deadline): (t.id, s) for s, i, t in jobs}
-        for fut in as_completed(futures):
-            rec = fut.result()
-            if rec is None:
-                continue
+        def write(rec: dict) -> None:
+            nonlocal n_done
             with lock:
                 f.write(json.dumps(rec) + "\n")
                 f.flush()
                 n_done += 1
-            tokens = sum(a["completion_tokens"] for a in rec["attempts"])
-            print(f"{n_done:4d}/{len(jobs)} {rec['task']:28s} {str(rec['sample']):6s} "
-                  f"single {int(rec['single_shot_pass'])} repair {int(rec['repair_pass'])} rounds {rec['rounds']} "
-                  f"{rec['single_shot_status']:15s} {tokens:4d} tok  {time.monotonic() - started:6.0f} s", flush=True)
+                tokens = sum(a["completion_tokens"] for a in rec["attempts"])
+                print(f"{n_done:4d}/{len(jobs)} {rec['task']:28s} {str(rec['sample']):6s} "
+                      f"single {int(rec['single_shot_pass'])} repair {int(rec['repair_pass'])} rounds {rec['rounds']} "
+                      f"{rec['single_shot_status']:15s} {tokens:4d} tok  {time.monotonic() - started:6.0f} s", flush=True)
+
+        for fut in as_completed([pool.submit(run_chain, runner, c, write, deadline) for c in chains]):
+            fut.result()
     meta["runs"].append({"date": time.strftime("%Y-%m-%d %H:%M"), "jobs_planned": len(jobs), "jobs_done": n_done,
                          "wall_seconds": round(time.monotonic() - started), "samples_requested": args.samples,
-                         "deadline": args.deadline or None})
+                         "deadline": args.deadline or None, "greedy": not args.no_greedy,
+                         "repair_rounds": args.repair_rounds, "sample_repair_rounds": runner.sample_repair_rounds,
+                         "max_tokens": args.max_tokens, "order": args.order, "hardware": args.hardware,
+                         "server": meta["server"]})
     meta_path.write_text(json.dumps(meta, indent=1) + "\n")
 
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Serves one of the benchmark models with llama.cpp's llama-server on 127.0.0.1:8082
-# (OpenAI-compatible API), CPU only, 4 parallel slots so samples are generated concurrently.
+# (OpenAI-compatible API), CPU only (3 threads by default), 4 parallel slots so samples are generated concurrently.
 #
 #   MODEL_NAME=qwen2.5-coder-1.5b ./scripts/serve_model.sh
 #   MODEL_NAME=llama-3.2-3b       ./scripts/serve_model.sh
@@ -29,8 +29,8 @@ esac
 
 MODEL_DIR="${MODEL_DIR:-$HOME/models/$MODEL_NAME}"
 IMAGE="ghcr.io/ggml-org/llama.cpp@sha256:1eef6a3a759a0c400eb31cd67ce1a2b881be9fb5f0e1d35368909d2f14fd3316"
-THREADS="${THREADS:-4}"
-CPUS="${CPUS:-4}"
+THREADS="${THREADS:-3}"
+CPUS="${CPUS:-3}"
 PARALLEL="${PARALLEL:-4}"
 CONTAINER="${CONTAINER:-minibench-llm}"
 

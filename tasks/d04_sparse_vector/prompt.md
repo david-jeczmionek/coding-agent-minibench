@@ -5,6 +5,7 @@ Write a class `SparseVector`: a vector of fixed length that stores only its non-
 - `len(v)` is the length of the vector; `v.nnz` (a property) is the number of stored non-zero entries.
 - `v.items()` returns the stored entries as a list of `(index, value)` pairs sorted by index.
 - `v.dot(w)`, `v + w` and `v - w` (new vectors), `v * k` and `k * v` for a number `k` (new vector). Raise `ValueError` if the lengths of two vectors differ. Operations never modify their operands, and results never store zeros.
+- The cost of every operation depends on the number of stored entries, not on `length`: a vector can be 10^9 long.
 - `v == w` is `True` when both have the same length and the same values at every index.
 
 Example:

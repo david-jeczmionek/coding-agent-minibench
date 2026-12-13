@@ -6,7 +6,9 @@ and a conftest.py that records per-test outcomes as JSON. The process is started
 - python -I -B (isolated mode: no PYTHON* environment variables, no user site-packages, no
   bytecode files) and a minimal environment;
 - resource limits (CPU seconds, file size, open files, no core dumps; address space on Linux);
-- a wall-clock timeout after which the whole process group is killed;
+- a time limit for the whole test file, enforced inside the process with SIGALRM so that the
+  tests that passed before a slow test still count, and a wall-clock kill of the whole process
+  group a few seconds later as a backstop;
 - only the standard library importable (an import hook blocks everything else);
 - no network: on macOS through sandbox-exec, which also limits file writes to the run's own
   directory; on Linux through an unprivileged network namespace (unshare -rn) when the kernel
@@ -33,14 +35,20 @@ from functools import lru_cache
 from pathlib import Path
 
 MEMORY_LIMIT_BYTES = 2 * 1024 ** 3
+# The test file's time limit is enforced inside the process (see CONFTEST); the parent kills the
+# process group only this many seconds later, for code that never returns to the interpreter.
+KILL_GRACE_S = 3.0
 FILE_SIZE_LIMIT_BYTES = 50 * 1024 ** 2
 OUTPUT_LIMIT_CHARS = 4000
 
 CONFTEST = r'''
 import importlib.abc
 import json
+import os
+import signal
 import socket
 import sys
+import time
 
 import pytest
 
@@ -69,6 +77,49 @@ socket.socket.connect_ex = _no_network
 socket.create_connection = _no_network
 socket.getaddrinfo = _no_network
 
+# Time limit for the whole test file, enforced inside the process so that the tests that finished
+# before a slow one still count. The parent passes the deadline (epoch seconds) and kills the
+# process a little later as a backstop (code stuck inside a C call never sees the signal).
+_DEADLINE = float(os.environ.get("MINIBENCH_DEADLINE", "inf"))
+_STATE = {"armed": False, "expired": False}
+
+
+class TestTimeout(BaseException):
+    """BaseException, so that a solution's `except Exception:` cannot swallow it."""
+
+
+def _on_alarm(signum, frame):
+    _STATE["expired"] = True
+    if _STATE["armed"]:
+        raise TestTimeout("time limit for the test file reached")
+
+
+if _DEADLINE != float("inf"):
+    signal.signal(signal.SIGALRM, _on_alarm)
+    signal.setitimer(signal.ITIMER_REAL, max(_DEADLINE - time.time(), 0.001))
+
+
+@pytest.hookimpl(wrapper=True)
+def pytest_make_collect_report(collector):
+    _STATE["armed"] = True  # importing the solution happens during collection
+    try:
+        return (yield)
+    finally:
+        _STATE["armed"] = False
+
+
+@pytest.hookimpl(wrapper=True)
+def pytest_runtest_call(item):
+    if _STATE["expired"] or time.time() >= _DEADLINE:
+        _STATE["expired"] = True
+        raise TestTimeout("time limit for the test file reached before this test started")
+    _STATE["armed"] = True
+    try:
+        return (yield)
+    finally:
+        _STATE["armed"] = False
+
+
 _TESTS, _COLLECT = [], []
 
 
@@ -90,6 +141,7 @@ def pytest_collectreport(report):
 
 
 def pytest_sessionfinish(session, exitstatus):
+    signal.setitimer(signal.ITIMER_REAL, 0)
     with open("_report.json", "w") as f:
         json.dump({"exitstatus": int(exitstatus), "tests": _TESTS, "collect_errors": _COLLECT}, f)
 '''
@@ -180,7 +232,8 @@ def classify(report: dict | None, returncode: int | None, timed_out: bool, expec
     """Maps a pytest run to one failure reason (or "passed").
 
     syntax error / missing name are decided before running (see run_tests). Here:
-      timeout            wall-clock or CPU limit hit
+      timeout            the file's time limit was reached (in a test, while importing the
+                         solution, or the process had to be killed)
       import error       importing the solution failed with ImportError/ModuleNotFoundError
       error at import    any other exception while importing the solution
       wrong answer       a test assertion failed
@@ -193,6 +246,8 @@ def classify(report: dict | None, returncode: int | None, timed_out: bool, expec
     if report is None:
         return "crash", f"exit code {returncode}"
     if report["collect_errors"]:
+        if "TestTimeout" in report["collect_errors"][0]:
+            return "timeout", "while importing the solution"
         err = _last_error_line(report["collect_errors"][0])
         if re.match(r"(ModuleNotFoundError|ImportError)\b", err):
             return "import error", err
@@ -202,6 +257,8 @@ def classify(report: dict | None, returncode: int | None, timed_out: bool, expec
         first = failed[0]
         exc = first.get("exc_type", "")
         msg = first.get("message", "")
+        if exc == "TestTimeout":
+            return "timeout", first["test"]
         if exc == "AssertionError":
             return "wrong answer", first["test"]
         if exc == "Failed" and "DID NOT RAISE" in msg:
@@ -240,14 +297,15 @@ def run_tests(code: str, test_source: str, entry_points: list[str] = (), timeout
             cmd = ["sandbox-exec", "-f", str(profile)] + cmd
         elif mode == "unshare-net":
             cmd = ["unshare", "-rn"] + cmd
-        env = {"PATH": "/usr/bin:/bin", "HOME": str(workdir), "LANG": "C.UTF-8", "TMPDIR": str(workdir)}
+        env = {"PATH": "/usr/bin:/bin", "HOME": str(workdir), "LANG": "C.UTF-8", "TMPDIR": str(workdir),
+               "MINIBENCH_DEADLINE": repr(time.time() + timeout_s)}
         started = time.monotonic()
         proc = subprocess.Popen(cmd, cwd=workdir, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                                 stderr=subprocess.STDOUT, start_new_session=True,
-                                preexec_fn=_limits(int(timeout_s) + 1))
+                                preexec_fn=_limits(int(timeout_s + KILL_GRACE_S) + 1))
         timed_out = False
         try:
-            out, _ = proc.communicate(timeout=timeout_s)
+            out, _ = proc.communicate(timeout=timeout_s + KILL_GRACE_S)
         except subprocess.TimeoutExpired:
             timed_out = True
             os.killpg(proc.pid, signal.SIGKILL)

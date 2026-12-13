@@ -6,7 +6,9 @@ For each task:
   - for fix-the-bug and refactor tasks, the given code fails the hidden tests (otherwise there is
     nothing to fix);
   - the public tests are a subset of the hidden tests (same test function names), so passing the
-    hidden tests implies passing the examples the model was shown.
+    hidden tests implies passing the examples the model was shown;
+  - every `>>>` example in the prompt gives the shown output when run against the reference
+    (doctest), so the prompt and the tests cannot drift apart when a prompt is edited.
 
 Writes results/validation.json with the number of hidden test cases per task, which the runner
 uses to detect a solution that exits early with a clean exit code.
@@ -14,16 +16,32 @@ uses to detect a solution that exits early with a clean exit code.
 from __future__ import annotations
 
 import ast
+import doctest
+import io
 import json
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
 from . import sandbox
+from .extract import fenced_blocks
 from .tasks import ROOT, Task, load_tasks, stub_for
 
 
 def _test_names(source: str) -> set[str]:
     return {n.name for n in ast.parse(source).body if isinstance(n, ast.FunctionDef) and n.name.startswith("test")}
+
+
+def prompt_examples(task: Task) -> tuple[int, str]:
+    """Runs the prompt's >>> examples against the reference (trusted code, run in-process).
+    Returns (number of examples, doctest's report of the failures)."""
+    given = (task.given or "").strip()
+    text = "\n\n".join(b.body for b in fenced_blocks(task.prompt) if ">>>" in b.body and b.body.strip() != given)
+    namespace: dict = {}
+    exec(compile(task.reference, f"{task.id}/reference.py", "exec"), namespace)
+    test = doctest.DocTestParser().get_doctest(text, namespace, task.id, None, 0)
+    out = io.StringIO()
+    result = doctest.DocTestRunner(optionflags=doctest.NORMALIZE_WHITESPACE).run(test, out=out.write)
+    return result.attempted, out.getvalue() if result.failed else ""
 
 
 def validate_task(task: Task) -> dict:
@@ -43,10 +61,13 @@ def validate_task(task: Task) -> dict:
         problems.append("given code already passes the hidden tests")
     if not _test_names(task.test_public) <= _test_names(task.test_hidden):
         problems.append("public tests are not all part of the hidden tests")
+    n_examples, doctest_failures = prompt_examples(task)
+    if not n_examples or doctest_failures:
+        problems.append(f"prompt examples do not match the reference ({n_examples} examples): {doctest_failures[:300]}")
     return {"id": task.id, "ok": not problems, "problems": problems,
             "hidden_tests": ref_hidden.n_passed, "public_tests": ref_public.n_passed,
             "stub_status": stub.status, "stub_tests_failed": stub.n_failed,
-            "given_status": given.status if given else None,
+            "given_status": given.status if given else None, "prompt_examples": n_examples,
             "reference_seconds": ref_hidden.seconds}
 
 
