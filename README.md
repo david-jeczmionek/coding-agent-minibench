@@ -123,7 +123,7 @@ Run logs per model are in `results/<model>/run_meta.json` (dates, wall time, thr
   the public tests are a subset of the hidden tests, and every `>>>` example in the prompt gives
   the shown output when run against the reference (doctest). All 29 tasks pass these checks
   ([`results/validation.json`](results/validation.json)); it also runs in CI.
-- `python -m pytest -q -m "not slow"` (61 tests, about a minute; the CI set) covers pass@k
+- `python -m pytest -q -m "not slow"` (61 tests, about 80 s; the CI set) covers pass@k
   against hand-computed and brute-force values, the bootstrap, code extraction (multiple blocks,
   test blocks, truncated replies, fences inside docstrings, fences in list items, blocks that do
   not compile), the streaming cut-off and token counts, every sandbox failure class (including an
@@ -170,17 +170,57 @@ Every record stores a hash of its prompt. The records of these five tasks that w
 
 ## Quick start
 
+**Prerequisites.** Python 3.11 or newer (`python3 --version`; the system Python on older macOS and
+Linux images is often 3.8 to 3.10, which fails at `pip install`). Tested on macOS 15 (Apple M3
+Pro) and, in CI, `ubuntu-latest`; the sandbox uses `sandbox-exec` on macOS and `unshare` on Linux
+when available. The offline steps need no GPU, no credentials, no Docker and no downloads except
+the three PyPI packages in `requirements.txt` (httpx, matplotlib, pytest), under 1 GB of disk
+and 2 GB of RAM. Running a model additionally needs Docker (3 CPUs; the committed runs used a
+Docker VM with 8.3 GB memory), `curl`, `shasum`, 1.1 to 4.7 GB of disk per model in `~/models/`
+and a network connection for the one-time download. No account or token is needed: the model
+files are public.
+
+Offline: install, test, and rebuild the audit, tables and figures from the stored outputs.
+
 ```bash
-python3.11 -m venv .venv && source .venv/bin/activate
+git clone https://github.com/david-jeczmionek/coding-agent-minibench.git
+cd coding-agent-minibench
+python3.11 -m venv .venv && source .venv/bin/activate    # any Python >= 3.11 works
 pip install -r requirements.txt
-python -m pytest -q -m "not slow"         # harness tests and task validation, no model needed
-python -m minibench.audit                 # offline harness audit over the stored outputs
-python -m minibench.analyze               # results/summary.*, docs/images/ from the stored outputs
+make test                                  # 61 tests incl. validation of all 29 tasks, about 80 s
+python -m minibench.audit                  # offline harness audit, about 30 s
+python -m minibench.analyze                # results/summary.*, docs/images/, about 3 s
+git status --short                         # empty: the outputs are identical to the committed ones
 ```
 
-Serve a model (downloads the GGUF once into `~/models/<name>/`, pinned to a Hugging Face commit
-and checked against its SHA-256, and starts llama.cpp's `llama-server` in Docker on
-`127.0.0.1:8082` with 3 CPU threads and 4 parallel slots) and run it:
+`make test` runs `.venv/bin/python`; with another interpreter use `make test PY=python`.
+
+### Reproducing the results
+
+| What | Command | Time (Apple M3 Pro, 3 threads) | Needs |
+|---|---|---|---|
+| Table of the opening, `results/summary.json`, `summary.md`, all figures in `docs/images/` | `python -m minibench.analyze` | 3 s | stored outputs in `results/` only |
+| Harness audit, offline part (`results/harness_audit.json`) | `python -m minibench.audit` | 30 s | stored outputs only |
+| Task validation (`results/validation.json`), 29 / 29 tasks | `python -m minibench.validate` | 70 s of CPU, 1 to 4 min wall depending on load; the per-task `reference_seconds` differ between runs | nothing |
+| The 61 fast tests | `make test` | 80 s | nothing |
+| Throughput (`results/throughput.json`) | `python -m minibench.throughput --tag <model>` | minutes | model server |
+| Greedy run with repair rounds, per model | `python -m minibench.run --tag <model> --samples 0` | 1.5B: 16 min (29 tasks, 4 threads); 3B: 37 min (19 tasks); 7B: 33 min (29 tasks, 4 threads) | model server |
+| Sampled runs, per model | `python -m minibench.run --tag <model> --no-greedy --samples N --sample-repair-rounds 0 --order task` | 1.5B (N = 5): 18 min; 7B (N = 3): 39 min; 3B (N = 3): 18 min plus a 5 min rerun | model server |
+| Everything, from the model download to the figures | `make all` | about 3 h of generation for the three models (10,384 s, the sum of `wall_seconds` in `results/*/run_meta.json`, plus audit and throughput) | Docker, 7.8 GB of model files, network |
+
+Times for model runs are the `wall_seconds` recorded in `results/<model>/run_meta.json`; they were
+measured on a machine shared with other jobs. A new run does not reproduce the committed numbers
+exactly: the servers are deterministic at temperature 0 only for the same build, thread count and
+slot load, and the temperature-0.8 samples depend on the seed and on batching. To rebuild the
+committed numbers without a server, use the stored outputs as in the offline steps above.
+
+### Running a model
+
+`scripts/serve_model.sh` downloads the GGUF once into `~/models/<name>/` (pinned to a Hugging Face
+commit, checked against its SHA-256) and starts llama.cpp's `llama-server` in Docker on
+`127.0.0.1:8082` (3 CPU threads, 4 parallel slots, container `minibench-llm`). `minibench.run`
+waits up to 10 minutes for the server to load the model. Use `qwen2.5-coder-1.5b` (1.1 GB, the
+fastest) to try it:
 
 ```bash
 MODEL_NAME=qwen2.5-coder-1.5b ./scripts/serve_model.sh
@@ -192,12 +232,17 @@ docker stop minibench-llm
 python -m minibench.analyze
 ```
 
-`make all` does this for the three models in turn (`SAMPLES=5 SAMPLES_7B=3` by default). Any
-OpenAI-compatible server works for `minibench.run`: set `LLM_URL` (the audit's server checks use
-llama-server's `/apply-template`, `/tokenize` and `/completion`). A rerun of `minibench.run` with
-the same tag skips the runs already in `samples.jsonl` whose prompt is unchanged.
+Model names for `MODEL_NAME` and `--tag`: `qwen2.5-coder-1.5b`, `llama-3.2-3b`, `qwen2.5-coder-7b`.
+`make all` does this for the three models in turn (`SAMPLES=5 SAMPLES_7B=3` by default). A rerun
+of `minibench.run` with the same tag resumes: it skips the runs already in `samples.jsonl` whose
+prompt is unchanged. To regenerate a committed model from scratch, move `results/<model>/` away first. Any OpenAI-compatible
+server works for `minibench.run`: set `LLM_URL` (the audit's server checks use llama-server's
+`/apply-template`, `/tokenize` and `/completion`).
 `python -m minibench.rescore` re-scores the stored code with the current tests and sandbox, no
-server needed.
+server needed; it runs every stored attempt through the sandbox and rewrites
+`results/<model>/samples.jsonl`, and a run on this machine did not finish within two hours, so
+no run time is recorded. It is not needed to reproduce the tables. `python -m pytest -q -m slow`
+checks the chat template and end of turn against a running server.
 
 ## Repository layout
 

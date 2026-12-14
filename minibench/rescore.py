@@ -15,6 +15,7 @@ and moved to superseded.jsonl as well, so they are regenerated rather than silen
 """
 from __future__ import annotations
 
+import argparse
 import json
 from concurrent.futures import ThreadPoolExecutor
 
@@ -47,6 +48,8 @@ def rescore_record(rec: dict, task, expected: dict) -> tuple[dict, list[str], bo
 
 
 def main() -> None:
+    argparse.ArgumentParser(description=__doc__,
+                            formatter_class=argparse.RawDescriptionHelpFormatter).parse_args()
     tasks = {t.id: t for t in load_tasks()}
     current = {i: prompt_sha(t) for i, t in tasks.items()}
     expected = expected_counts()

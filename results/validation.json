@@ -10,7 +10,8 @@
    "stub_status": "wrong answer",
    "stub_tests_failed": 10,
    "given_status": null,
-   "reference_seconds": 0.42
+   "prompt_examples": 1,
+   "reference_seconds": 0.92
   },
   {
    "id": "a02_detect_events",
@@ -21,7 +22,8 @@
    "stub_status": "wrong answer",
    "stub_tests_failed": 12,
    "given_status": null,
-   "reference_seconds": 0.38
+   "prompt_examples": 2,
+   "reference_seconds": 0.79
   },
   {
    "id": "a03_edit_script",
@@ -32,7 +34,8 @@
    "stub_status": "wrong answer",
    "stub_tests_failed": 18,
    "given_status": null,
-   "reference_seconds": 0.42
+   "prompt_examples": 3,
+   "reference_seconds": 0.85
   },
   {
    "id": "a04_first_fit_decreasing",
@@ -43,7 +46,8 @@
    "stub_status": "wrong answer",
    "stub_tests_failed": 12,
    "given_status": null,
-   "reference_seconds": 0.45
+   "prompt_examples": 1,
+   "reference_seconds": 0.98
   },
   {
    "id": "a05_greedy_cover",
@@ -54,7 +58,8 @@
    "stub_status": "wrong answer",
    "stub_tests_failed": 9,
    "given_status": null,
-   "reference_seconds": 0.45
+   "prompt_examples": 2,
+   "reference_seconds": 0.78
   },
   {
    "id": "b01_fix_lower_bound",
@@ -65,7 +70,8 @@
    "stub_status": "wrong answer",
    "stub_tests_failed": 14,
    "given_status": "wrong answer",
-   "reference_seconds": 0.45
+   "prompt_examples": 2,
+   "reference_seconds": 0.81
   },
   {
    "id": "b02_fix_flatten",
@@ -76,7 +82,8 @@
    "stub_status": "wrong answer",
    "stub_tests_failed": 9,
    "given_status": "exception",
-   "reference_seconds": 0.4
+   "prompt_examples": 2,
+   "reference_seconds": 0.81
   },
   {
    "id": "b03_fix_merge_config",
@@ -87,7 +94,8 @@
    "stub_status": "wrong answer",
    "stub_tests_failed": 10,
    "given_status": "wrong answer",
-   "reference_seconds": 0.39
+   "prompt_examples": 1,
+   "reference_seconds": 0.88
   },
   {
    "id": "c01_token_bucket",
@@ -95,10 +103,11 @@
    "problems": [],
    "hidden_tests": 16,
    "public_tests": 1,
-   "stub_status": "wrong answer",
-   "stub_tests_failed": 15,
+   "stub_status": "timeout",
+   "stub_tests_failed": 16,
    "given_status": null,
-   "reference_seconds": 0.48
+   "prompt_examples": 5,
+   "reference_seconds": 0.76
   },
   {
    "id": "c02_money",
@@ -109,7 +118,8 @@
    "stub_status": "exception",
    "stub_tests_failed": 26,
    "given_status": null,
-   "reference_seconds": 0.53
+   "prompt_examples": 2,
+   "reference_seconds": 0.77
   },
   {
    "id": "c03_ttl_cache",
@@ -120,7 +130,8 @@
    "stub_status": "wrong answer",
    "stub_tests_failed": 14,
    "given_status": null,
-   "reference_seconds": 0.45
+   "prompt_examples": 4,
+   "reference_seconds": 1.14
   },
   {
    "id": "d01_ring_buffer",
@@ -131,7 +142,8 @@
    "stub_status": "exception",
    "stub_tests_failed": 13,
    "given_status": null,
-   "reference_seconds": 0.45
+   "prompt_examples": 3,
+   "reference_seconds": 1.11
   },
   {
    "id": "d02_task_queue",
@@ -142,7 +154,8 @@
    "stub_status": "wrong answer",
    "stub_tests_failed": 11,
    "given_status": null,
-   "reference_seconds": 0.95
+   "prompt_examples": 4,
+   "reference_seconds": 1.93
   },
   {
    "id": "d03_bimap",
@@ -153,7 +166,8 @@
    "stub_status": "exception",
    "stub_tests_failed": 11,
    "given_status": null,
-   "reference_seconds": 0.6
+   "prompt_examples": 2,
+   "reference_seconds": 1.1
   },
   {
    "id": "d04_sparse_vector",
@@ -164,7 +178,8 @@
    "stub_status": "exception",
    "stub_tests_failed": 15,
    "given_status": null,
-   "reference_seconds": 0.44
+   "prompt_examples": 3,
+   "reference_seconds": 1.12
   },
   {
    "id": "m01_rle_mask",
@@ -175,7 +190,8 @@
    "stub_status": "wrong answer",
    "stub_tests_failed": 12,
    "given_status": null,
-   "reference_seconds": 0.45
+   "prompt_examples": 2,
+   "reference_seconds": 1.32
   },
   {
    "id": "m02_map_tiles",
@@ -186,7 +202,8 @@
    "stub_status": "wrong answer",
    "stub_tests_failed": 17,
    "given_status": null,
-   "reference_seconds": 0.57
+   "prompt_examples": 2,
+   "reference_seconds": 0.93
   },
   {
    "id": "m03_log_summary",
@@ -197,7 +214,8 @@
    "stub_status": "wrong answer",
    "stub_tests_failed": 7,
    "given_status": null,
-   "reference_seconds": 0.53
+   "prompt_examples": 1,
+   "reference_seconds": 0.84
   },
   {
    "id": "n01_fill_gaps",
@@ -208,7 +226,8 @@
    "stub_status": "wrong answer",
    "stub_tests_failed": 13,
    "given_status": null,
-   "reference_seconds": 0.42
+   "prompt_examples": 2,
+   "reference_seconds": 0.77
   },
   {
    "id": "n02_stable_variance",
@@ -219,7 +238,8 @@
    "stub_status": "wrong answer",
    "stub_tests_failed": 13,
    "given_status": null,
-   "reference_seconds": 0.43
+   "prompt_examples": 2,
+   "reference_seconds": 0.79
   },
   {
    "id": "n03_round_to_step",
@@ -230,7 +250,8 @@
    "stub_status": "wrong answer",
    "stub_tests_failed": 27,
    "given_status": null,
-   "reference_seconds": 0.51
+   "prompt_examples": 2,
+   "reference_seconds": 0.85
   },
   {
    "id": "n04_parse_number",
@@ -241,7 +262,8 @@
    "stub_status": "wrong answer",
    "stub_tests_failed": 39,
    "given_status": null,
-   "reference_seconds": 0.58
+   "prompt_examples": 2,
+   "reference_seconds": 1.01
   },
   {
    "id": "r01_iterative_depth",
@@ -252,7 +274,8 @@
    "stub_status": "wrong answer",
    "stub_tests_failed": 17,
    "given_status": "exception",
-   "reference_seconds": 1.59
+   "prompt_examples": 2,
+   "reference_seconds": 2.92
   },
   {
    "id": "r02_close_pairs",
@@ -262,8 +285,9 @@
    "public_tests": 2,
    "stub_status": "wrong answer",
    "stub_tests_failed": 13,
-   "given_status": "timeout",
-   "reference_seconds": 1.02
+   "given_status": "crash",
+   "prompt_examples": 2,
+   "reference_seconds": 1.28
   },
   {
    "id": "r03_unit_registry",
@@ -274,7 +298,8 @@
    "stub_status": "wrong answer",
    "stub_tests_failed": 17,
    "given_status": "missing name",
-   "reference_seconds": 0.68
+   "prompt_examples": 2,
+   "reference_seconds": 0.76
   },
   {
    "id": "s01_parse_duration",
@@ -285,7 +310,8 @@
    "stub_status": "wrong answer",
    "stub_tests_failed": 25,
    "given_status": null,
-   "reference_seconds": 0.61
+   "prompt_examples": 2,
+   "reference_seconds": 1.11
   },
   {
    "id": "s02_parse_coordinate",
@@ -296,7 +322,8 @@
    "stub_status": "wrong answer",
    "stub_tests_failed": 31,
    "given_status": null,
-   "reference_seconds": 0.55
+   "prompt_examples": 2,
+   "reference_seconds": 0.56
   },
   {
    "id": "s03_semver_compare",
@@ -307,7 +334,8 @@
    "stub_status": "wrong answer",
    "stub_tests_failed": 28,
    "given_status": null,
-   "reference_seconds": 0.5
+   "prompt_examples": 2,
+   "reference_seconds": 0.51
   },
   {
    "id": "s04_format_table",
@@ -318,7 +346,8 @@
    "stub_status": "wrong answer",
    "stub_tests_failed": 11,
    "given_status": null,
-   "reference_seconds": 0.43
+   "prompt_examples": 1,
+   "reference_seconds": 0.45
   }
  ]
 }
