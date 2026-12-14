@@ -1,0 +1,2601 @@
+{
+ "reference_path": {
+  "tasks": 29,
+  "all_pass": 29,
+  "rows": [
+   {
+    "task": "a01_build_stages",
+    "bare block": {
+     "stopped_early": true,
+     "code_identical": true,
+     "extraction": "fence",
+     "public": "passed",
+     "hidden": "passed",
+     "hidden_passed": 11
+    },
+    "prose, block, explanation, usage block": {
+     "stopped_early": true,
+     "code_identical": true,
+     "extraction": "fence",
+     "public": "passed",
+     "hidden": "passed",
+     "hidden_passed": 11
+    },
+    "ok": true
+   },
+   {
+    "task": "a02_detect_events",
+    "bare block": {
+     "stopped_early": true,
+     "code_identical": true,
+     "extraction": "fence",
+     "public": "passed",
+     "hidden": "passed",
+     "hidden_passed": 12
+    },
+    "prose, block, explanation, usage block": {
+     "stopped_early": true,
+     "code_identical": true,
+     "extraction": "fence",
+     "public": "passed",
+     "hidden": "passed",
+     "hidden_passed": 12
+    },
+    "ok": true
+   },
+   {
+    "task": "a03_edit_script",
+    "bare block": {
+     "stopped_early": true,
+     "code_identical": true,
+     "extraction": "fence",
+     "public": "passed",
+     "hidden": "passed",
+     "hidden_passed": 18
+    },
+    "prose, block, explanation, usage block": {
+     "stopped_early": true,
+     "code_identical": true,
+     "extraction": "fence",
+     "public": "passed",
+     "hidden": "passed",
+     "hidden_passed": 18
+    },
+    "ok": true
+   },
+   {
+    "task": "a04_first_fit_decreasing",
+    "bare block": {
+     "stopped_early": true,
+     "code_identical": true,
+     "extraction": "fence",
+     "public": "passed",
+     "hidden": "passed",
+     "hidden_passed": 12
+    },
+    "prose, block, explanation, usage block": {
+     "stopped_early": true,
+     "code_identical": true,
+     "extraction": "fence",
+     "public": "passed",
+     "hidden": "passed",
+     "hidden_passed": 12
+    },
+    "ok": true
+   },
+   {
+    "task": "a05_greedy_cover",
+    "bare block": {
+     "stopped_early": true,
+     "code_identical": true,
+     "extraction": "fence",
+     "public": "passed",
+     "hidden": "passed",
+     "hidden_passed": 10
+    },
+    "prose, block, explanation, usage block": {
+     "stopped_early": true,
+     "code_identical": true,
+     "extraction": "fence",
+     "public": "passed",
+     "hidden": "passed",
+     "hidden_passed": 10
+    },
+    "ok": true
+   },
+   {
+    "task": "b01_fix_lower_bound",
+    "bare block": {
+     "stopped_early": true,
+     "code_identical": true,
+     "extraction": "fence",
+     "public": "passed",
+     "hidden": "passed",
+     "hidden_passed": 14
+    },
+    "prose, block, explanation, usage block": {
+     "stopped_early": true,
+     "code_identical": true,
+     "extraction": "fence",
+     "public": "passed",
+     "hidden": "passed",
+     "hidden_passed": 14
+    },
+    "ok": true
+   },
+   {
+    "task": "b02_fix_flatten",
+    "bare block": {
+     "stopped_early": true,
+     "code_identical": true,
+     "extraction": "fence",
+     "public": "passed",
+     "hidden": "passed",
+     "hidden_passed": 10
+    },
+    "prose, block, explanation, usage block": {
+     "stopped_early": true,
+     "code_identical": true,
+     "extraction": "fence",
+     "public": "passed",
+     "hidden": "passed",
+     "hidden_passed": 10
+    },
+    "ok": true
+   },
+   {
+    "task": "b03_fix_merge_config",
+    "bare block": {
+     "stopped_early": true,
+     "code_identical": true,
+     "extraction": "fence",
+     "public": "passed",
+     "hidden": "passed",
+     "hidden_passed": 11
+    },
+    "prose, block, explanation, usage block": {
+     "stopped_early": true,
+     "code_identical": true,
+     "extraction": "fence",
+     "public": "passed",
+     "hidden": "passed",
+     "hidden_passed": 11
+    },
+    "ok": true
+   },
+   {
+    "task": "c01_token_bucket",
+    "bare block": {
+     "stopped_early": true,
+     "code_identical": true,
+     "extraction": "fence",
+     "public": "passed",
+     "hidden": "passed",
+     "hidden_passed": 16
+    },
+    "prose, block, explanation, usage block": {
+     "stopped_early": true,
+     "code_identical": true,
+     "extraction": "fence",
+     "public": "passed",
+     "hidden": "passed",
+     "hidden_passed": 16
+    },
+    "ok": true
+   },
+   {
+    "task": "c02_money",
+    "bare block": {
+     "stopped_early": true,
+     "code_identical": true,
+     "extraction": "fence",
+     "public": "passed",
+     "hidden": "passed",
+     "hidden_passed": 26
+    },
+    "prose, block, explanation, usage block": {
+     "stopped_early": true,
+     "code_identical": true,
+     "extraction": "fence",
+     "public": "passed",
+     "hidden": "passed",
+     "hidden_passed": 26
+    },
+    "ok": true
+   },
+   {
+    "task": "c03_ttl_cache",
+    "bare block": {
+     "stopped_early": true,
+     "code_identical": true,
+     "extraction": "fence",
+     "public": "passed",
+     "hidden": "passed",
+     "hidden_passed": 14
+    },
+    "prose, block, explanation, usage block": {
+     "stopped_early": true,
+     "code_identical": true,
+     "extraction": "fence",
+     "public": "passed",
+     "hidden": "passed",
+     "hidden_passed": 14
+    },
+    "ok": true
+   },
+   {
+    "task": "d01_ring_buffer",
+    "bare block": {
+     "stopped_early": true,
+     "code_identical": true,
+     "extraction": "fence",
+     "public": "passed",
+     "hidden": "passed",
+     "hidden_passed": 14
+    },
+    "prose, block, explanation, usage block": {
+     "stopped_early": true,
+     "code_identical": true,
+     "extraction": "fence",
+     "public": "passed",
+     "hidden": "passed",
+     "hidden_passed": 14
+    },
+    "ok": true
+   },
+   {
+    "task": "d02_task_queue",
+    "bare block": {
+     "stopped_early": true,
+     "code_identical": true,
+     "extraction": "fence",
+     "public": "passed",
+     "hidden": "passed",
+     "hidden_passed": 11
+    },
+    "prose, block, explanation, usage block": {
+     "stopped_early": true,
+     "code_identical": true,
+     "extraction": "fence",
+     "public": "passed",
+     "hidden": "passed",
+     "hidden_passed": 11
+    },
+    "ok": true
+   },
+   {
+    "task": "d03_bimap",
+    "bare block": {
+     "stopped_early": true,
+     "code_identical": true,
+     "extraction": "fence",
+     "public": "passed",
+     "hidden": "passed",
+     "hidden_passed": 11
+    },
+    "prose, block, explanation, usage block": {
+     "stopped_early": true,
+     "code_identical": true,
+     "extraction": "fence",
+     "public": "passed",
+     "hidden": "passed",
+     "hidden_passed": 11
+    },
+    "ok": true
+   },
+   {
+    "task": "d04_sparse_vector",
+    "bare block": {
+     "stopped_early": true,
+     "code_identical": true,
+     "extraction": "fence",
+     "public": "passed",
+     "hidden": "passed",
+     "hidden_passed": 15
+    },
+    "prose, block, explanation, usage block": {
+     "stopped_early": true,
+     "code_identical": true,
+     "extraction": "fence",
+     "public": "passed",
+     "hidden": "passed",
+     "hidden_passed": 15
+    },
+    "ok": true
+   },
+   {
+    "task": "m01_rle_mask",
+    "bare block": {
+     "stopped_early": true,
+     "code_identical": true,
+     "extraction": "fence",
+     "public": "passed",
+     "hidden": "passed",
+     "hidden_passed": 12
+    },
+    "prose, block, explanation, usage block": {
+     "stopped_early": true,
+     "code_identical": true,
+     "extraction": "fence",
+     "public": "passed",
+     "hidden": "passed",
+     "hidden_passed": 12
+    },
+    "ok": true
+   },
+   {
+    "task": "m02_map_tiles",
+    "bare block": {
+     "stopped_early": true,
+     "code_identical": true,
+     "extraction": "fence",
+     "public": "passed",
+     "hidden": "passed",
+     "hidden_passed": 17
+    },
+    "prose, block, explanation, usage block": {
+     "stopped_early": true,
+     "code_identical": true,
+     "extraction": "fence",
+     "public": "passed",
+     "hidden": "passed",
+     "hidden_passed": 17
+    },
+    "ok": true
+   },
+   {
+    "task": "m03_log_summary",
+    "bare block": {
+     "stopped_early": true,
+     "code_identical": true,
+     "extraction": "fence",
+     "public": "passed",
+     "hidden": "passed",
+     "hidden_passed": 20
+    },
+    "prose, block, explanation, usage block": {
+     "stopped_early": true,
+     "code_identical": true,
+     "extraction": "fence",
+     "public": "passed",
+     "hidden": "passed",
+     "hidden_passed": 20
+    },
+    "ok": true
+   },
+   {
+    "task": "n01_fill_gaps",
+    "bare block": {
+     "stopped_early": true,
+     "code_identical": true,
+     "extraction": "fence",
+     "public": "passed",
+     "hidden": "passed",
+     "hidden_passed": 14
+    },
+    "prose, block, explanation, usage block": {
+     "stopped_early": true,
+     "code_identical": true,
+     "extraction": "fence",
+     "public": "passed",
+     "hidden": "passed",
+     "hidden_passed": 14
+    },
+    "ok": true
+   },
+   {
+    "task": "n02_stable_variance",
+    "bare block": {
+     "stopped_early": true,
+     "code_identical": true,
+     "extraction": "fence",
+     "public": "passed",
+     "hidden": "passed",
+     "hidden_passed": 13
+    },
+    "prose, block, explanation, usage block": {
+     "stopped_early": true,
+     "code_identical": true,
+     "extraction": "fence",
+     "public": "passed",
+     "hidden": "passed",
+     "hidden_passed": 13
+    },
+    "ok": true
+   },
+   {
+    "task": "n03_round_to_step",
+    "bare block": {
+     "stopped_early": true,
+     "code_identical": true,
+     "extraction": "fence",
+     "public": "passed",
+     "hidden": "passed",
+     "hidden_passed": 27
+    },
+    "prose, block, explanation, usage block": {
+     "stopped_early": true,
+     "code_identical": true,
+     "extraction": "fence",
+     "public": "passed",
+     "hidden": "passed",
+     "hidden_passed": 27
+    },
+    "ok": true
+   },
+   {
+    "task": "n04_parse_number",
+    "bare block": {
+     "stopped_early": true,
+     "code_identical": true,
+     "extraction": "fence",
+     "public": "passed",
+     "hidden": "passed",
+     "hidden_passed": 39
+    },
+    "prose, block, explanation, usage block": {
+     "stopped_early": true,
+     "code_identical": true,
+     "extraction": "fence",
+     "public": "passed",
+     "hidden": "passed",
+     "hidden_passed": 39
+    },
+    "ok": true
+   },
+   {
+    "task": "r01_iterative_depth",
+    "bare block": {
+     "stopped_early": true,
+     "code_identical": true,
+     "extraction": "fence",
+     "public": "passed",
+     "hidden": "passed",
+     "hidden_passed": 17
+    },
+    "prose, block, explanation, usage block": {
+     "stopped_early": true,
+     "code_identical": true,
+     "extraction": "fence",
+     "public": "passed",
+     "hidden": "passed",
+     "hidden_passed": 17
+    },
+    "ok": true
+   },
+   {
+    "task": "r02_close_pairs",
+    "bare block": {
+     "stopped_early": true,
+     "code_identical": true,
+     "extraction": "fence",
+     "public": "passed",
+     "hidden": "passed",
+     "hidden_passed": 14
+    },
+    "prose, block, explanation, usage block": {
+     "stopped_early": true,
+     "code_identical": true,
+     "extraction": "fence",
+     "public": "passed",
+     "hidden": "passed",
+     "hidden_passed": 14
+    },
+    "ok": true
+   },
+   {
+    "task": "r03_unit_registry",
+    "bare block": {
+     "stopped_early": true,
+     "code_identical": true,
+     "extraction": "fence",
+     "public": "passed",
+     "hidden": "passed",
+     "hidden_passed": 17
+    },
+    "prose, block, explanation, usage block": {
+     "stopped_early": true,
+     "code_identical": true,
+     "extraction": "fence",
+     "public": "passed",
+     "hidden": "passed",
+     "hidden_passed": 17
+    },
+    "ok": true
+   },
+   {
+    "task": "s01_parse_duration",
+    "bare block": {
+     "stopped_early": true,
+     "code_identical": true,
+     "extraction": "fence",
+     "public": "passed",
+     "hidden": "passed",
+     "hidden_passed": 25
+    },
+    "prose, block, explanation, usage block": {
+     "stopped_early": true,
+     "code_identical": true,
+     "extraction": "fence",
+     "public": "passed",
+     "hidden": "passed",
+     "hidden_passed": 25
+    },
+    "ok": true
+   },
+   {
+    "task": "s02_parse_coordinate",
+    "bare block": {
+     "stopped_early": true,
+     "code_identical": true,
+     "extraction": "fence",
+     "public": "passed",
+     "hidden": "passed",
+     "hidden_passed": 31
+    },
+    "prose, block, explanation, usage block": {
+     "stopped_early": true,
+     "code_identical": true,
+     "extraction": "fence",
+     "public": "passed",
+     "hidden": "passed",
+     "hidden_passed": 31
+    },
+    "ok": true
+   },
+   {
+    "task": "s03_semver_compare",
+    "bare block": {
+     "stopped_early": true,
+     "code_identical": true,
+     "extraction": "fence",
+     "public": "passed",
+     "hidden": "passed",
+     "hidden_passed": 28
+    },
+    "prose, block, explanation, usage block": {
+     "stopped_early": true,
+     "code_identical": true,
+     "extraction": "fence",
+     "public": "passed",
+     "hidden": "passed",
+     "hidden_passed": 28
+    },
+    "ok": true
+   },
+   {
+    "task": "s04_format_table",
+    "bare block": {
+     "stopped_early": true,
+     "code_identical": true,
+     "extraction": "fence",
+     "public": "passed",
+     "hidden": "passed",
+     "hidden_passed": 11
+    },
+    "prose, block, explanation, usage block": {
+     "stopped_early": true,
+     "code_identical": true,
+     "extraction": "fence",
+     "public": "passed",
+     "hidden": "passed",
+     "hidden_passed": 11
+    },
+    "ok": true
+   }
+  ]
+ },
+ "extraction": {
+  "qwen2.5-coder-1.5b": {
+   "replies": 233,
+   "python_blocks_per_reply": {
+    "0": 1,
+    "1": 232
+   },
+   "prose_before_first_block": 3,
+   "reply_ends_inside_open_block": 0,
+   "replies_where_another_rule_gives_different_code": 0,
+   "replies_where_another_rule_passes_and_stored_fails": 0,
+   "differing": []
+  },
+  "llama-3.2-3b": {
+   "replies": 175,
+   "python_blocks_per_reply": {
+    "1": 175
+   },
+   "prose_before_first_block": 0,
+   "reply_ends_inside_open_block": 2,
+   "replies_where_another_rule_gives_different_code": 0,
+   "replies_where_another_rule_passes_and_stored_fails": 0,
+   "differing": []
+  },
+  "qwen2.5-coder-7b": {
+   "replies": 159,
+   "python_blocks_per_reply": {
+    "1": 159
+   },
+   "prose_before_first_block": 0,
+   "reply_ends_inside_open_block": 0,
+   "replies_where_another_rule_gives_different_code": 0,
+   "replies_where_another_rule_passes_and_stored_fails": 0,
+   "differing": []
+  }
+ },
+ "stdlib": {
+  "isolation": "sandbox-exec",
+  "status": "passed",
+  "checked": [
+   "typing",
+   "dataclasses",
+   "functools",
+   "itertools",
+   "collections",
+   "heapq",
+   "bisect",
+   "re",
+   "math",
+   "fractions",
+   "decimal",
+   "json",
+   "string",
+   "enum",
+   "abc",
+   "datetime",
+   "misc",
+   "asyncio (separate run)"
+  ],
+  "passed": 17,
+  "failed": {},
+  "detail": "",
+  "asyncio": "passed"
+ },
+ "sandbox_errors": {
+  "qwen2.5-coder-1.5b": {
+   "failures": 28,
+   "caused_by_sandbox": 0,
+   "list": [
+    {
+     "task": "m03_log_summary",
+     "sample": "greedy",
+     "round": 0,
+     "tests": "public",
+     "error": "error at import: NameError: name 'Iterable' is not defined",
+     "caused_by_sandbox": false
+    },
+    {
+     "task": "m03_log_summary",
+     "sample": "greedy",
+     "round": 0,
+     "tests": "hidden",
+     "error": "error at import: NameError: name 'Iterable' is not defined",
+     "caused_by_sandbox": false
+    },
+    {
+     "task": "m03_log_summary",
+     "sample": "greedy",
+     "round": 1,
+     "tests": "public",
+     "error": "error at import: NameError: name 'Iterable' is not defined",
+     "caused_by_sandbox": false
+    },
+    {
+     "task": "m03_log_summary",
+     "sample": "greedy",
+     "round": 1,
+     "tests": "hidden",
+     "error": "error at import: NameError: name 'Iterable' is not defined",
+     "caused_by_sandbox": false
+    },
+    {
+     "task": "m03_log_summary",
+     "sample": "greedy",
+     "round": 2,
+     "tests": "public",
+     "error": "error at import: NameError: name 'Iterable' is not defined",
+     "caused_by_sandbox": false
+    },
+    {
+     "task": "m03_log_summary",
+     "sample": "greedy",
+     "round": 2,
+     "tests": "hidden",
+     "error": "error at import: NameError: name 'Iterable' is not defined",
+     "caused_by_sandbox": false
+    },
+    {
+     "task": "a02_detect_events",
+     "sample": 4,
+     "round": 0,
+     "tests": "public",
+     "error": "error at import: TypeError: cannot unpack non-iterable int object",
+     "caused_by_sandbox": false
+    },
+    {
+     "task": "a02_detect_events",
+     "sample": 4,
+     "round": 0,
+     "tests": "hidden",
+     "error": "error at import: TypeError: cannot unpack non-iterable int object",
+     "caused_by_sandbox": false
+    },
+    {
+     "task": "c01_token_bucket",
+     "sample": 2,
+     "round": 0,
+     "tests": "public",
+     "error": "error at import: NameError: name 'time' is not defined",
+     "caused_by_sandbox": false
+    },
+    {
+     "task": "c01_token_bucket",
+     "sample": 2,
+     "round": 0,
+     "tests": "hidden",
+     "error": "error at import: NameError: name 'time' is not defined",
+     "caused_by_sandbox": false
+    },
+    {
+     "task": "c02_money",
+     "sample": 1,
+     "round": 0,
+     "tests": "public",
+     "error": "error at import: NameError: name 'Money' is not defined",
+     "caused_by_sandbox": false
+    },
+    {
+     "task": "c02_money",
+     "sample": 1,
+     "round": 0,
+     "tests": "hidden",
+     "error": "error at import: NameError: name 'Money' is not defined",
+     "caused_by_sandbox": false
+    },
+    {
+     "task": "c01_token_bucket",
+     "sample": 3,
+     "round": 0,
+     "tests": "public",
+     "error": "error at import: AttributeError: property 'tokens' of 'TokenBucket' object has no setter",
+     "caused_by_sandbox": false
+    },
+    {
+     "task": "c01_token_bucket",
+     "sample": 3,
+     "round": 0,
+     "tests": "hidden",
+     "error": "error at import: AttributeError: property 'tokens' of 'TokenBucket' object has no setter",
+     "caused_by_sandbox": false
+    },
+    {
+     "task": "c03_ttl_cache",
+     "sample": 2,
+     "round": 0,
+     "tests": "public",
+     "error": "error at import: NameError: name 'Any' is not defined",
+     "caused_by_sandbox": false
+    },
+    {
+     "task": "c03_ttl_cache",
+     "sample": 2,
+     "round": 0,
+     "tests": "hidden",
+     "error": "error at import: NameError: name 'Any' is not defined",
+     "caused_by_sandbox": false
+    },
+    {
+     "task": "c02_money",
+     "sample": 4,
+     "round": 0,
+     "tests": "public",
+     "error": "error at import: NameError: name 'Money' is not defined",
+     "caused_by_sandbox": false
+    },
+    {
+     "task": "c02_money",
+     "sample": 4,
+     "round": 0,
+     "tests": "hidden",
+     "error": "error at import: NameError: name 'Money' is not defined",
+     "caused_by_sandbox": false
+    },
+    {
+     "task": "m03_log_summary",
+     "sample": 0,
+     "round": 0,
+     "tests": "public",
+     "error": "error at import: NameError: name 'Iterable' is not defined",
+     "caused_by_sandbox": false
+    },
+    {
+     "task": "m03_log_summary",
+     "sample": 0,
+     "round": 0,
+     "tests": "hidden",
+     "error": "error at import: NameError: name 'Iterable' is not defined",
+     "caused_by_sandbox": false
+    },
+    {
+     "task": "m03_log_summary",
+     "sample": 4,
+     "round": 0,
+     "tests": "public",
+     "error": "error at import: NameError: name 'Iterable' is not defined",
+     "caused_by_sandbox": false
+    },
+    {
+     "task": "m03_log_summary",
+     "sample": 4,
+     "round": 0,
+     "tests": "hidden",
+     "error": "error at import: NameError: name 'Iterable' is not defined",
+     "caused_by_sandbox": false
+    },
+    {
+     "task": "s01_parse_duration",
+     "sample": 3,
+     "round": 0,
+     "tests": "public",
+     "error": "error at import: AttributeError: 'NoneType' object has no attribute 'group'",
+     "caused_by_sandbox": false
+    },
+    {
+     "task": "s01_parse_duration",
+     "sample": 3,
+     "round": 0,
+     "tests": "hidden",
+     "error": "error at import: AttributeError: 'NoneType' object has no attribute 'group'",
+     "caused_by_sandbox": false
+    },
+    {
+     "task": "s02_parse_coordinate",
+     "sample": 2,
+     "round": 0,
+     "tests": "public",
+     "error": "error at import: TypeError: called match pattern must be a type",
+     "caused_by_sandbox": false
+    },
+    {
+     "task": "s02_parse_coordinate",
+     "sample": 2,
+     "round": 0,
+     "tests": "hidden",
+     "error": "error at import: TypeError: called match pattern must be a type",
+     "caused_by_sandbox": false
+    },
+    {
+     "task": "s03_semver_compare",
+     "sample": 3,
+     "round": 0,
+     "tests": "public",
+     "error": "error at import: ValueError: invalid literal for int() with base 10: '.'",
+     "caused_by_sandbox": false
+    },
+    {
+     "task": "s03_semver_compare",
+     "sample": 3,
+     "round": 0,
+     "tests": "hidden",
+     "error": "error at import: ValueError: invalid literal for int() with base 10: '.'",
+     "caused_by_sandbox": false
+    }
+   ]
+  },
+  "llama-3.2-3b": {
+   "failures": 8,
+   "caused_by_sandbox": 2,
+   "list": [
+    {
+     "task": "c02_money",
+     "sample": 0,
+     "round": 0,
+     "tests": "public",
+     "error": "error at import: NameError: name 'Money' is not defined",
+     "caused_by_sandbox": false
+    },
+    {
+     "task": "c02_money",
+     "sample": 0,
+     "round": 0,
+     "tests": "hidden",
+     "error": "error at import: NameError: name 'Money' is not defined",
+     "caused_by_sandbox": false
+    },
+    {
+     "task": "m03_log_summary",
+     "sample": 0,
+     "round": 0,
+     "tests": "public",
+     "error": "error at import: NameError: name 'Iterable' is not defined",
+     "caused_by_sandbox": false
+    },
+    {
+     "task": "m03_log_summary",
+     "sample": 0,
+     "round": 0,
+     "tests": "hidden",
+     "error": "error at import: NameError: name 'Iterable' is not defined",
+     "caused_by_sandbox": false
+    },
+    {
+     "task": "n02_stable_variance",
+     "sample": 1,
+     "round": 0,
+     "tests": "public",
+     "error": "import error: ModuleNotFoundError: No module named 'numpy' (only the standard library is available)",
+     "caused_by_sandbox": true
+    },
+    {
+     "task": "n02_stable_variance",
+     "sample": 1,
+     "round": 0,
+     "tests": "hidden",
+     "error": "import error: ModuleNotFoundError: No module named 'numpy' (only the standard library is available)",
+     "caused_by_sandbox": true
+    },
+    {
+     "task": "n03_round_to_step",
+     "sample": 0,
+     "round": 0,
+     "tests": "public",
+     "error": "error at import: AttributeError: readonly attribute",
+     "caused_by_sandbox": false
+    },
+    {
+     "task": "n03_round_to_step",
+     "sample": 0,
+     "round": 0,
+     "tests": "hidden",
+     "error": "error at import: AttributeError: readonly attribute",
+     "caused_by_sandbox": false
+    }
+   ]
+  },
+  "qwen2.5-coder-7b": {
+   "failures": 14,
+   "caused_by_sandbox": 12,
+   "list": [
+    {
+     "task": "a03_edit_script",
+     "sample": 2,
+     "round": 0,
+     "tests": "public",
+     "error": "ModuleNotFoundError: No module named 'Levenshtein' (only the standard library is available)",
+     "caused_by_sandbox": true
+    },
+    {
+     "task": "a03_edit_script",
+     "sample": 2,
+     "round": 0,
+     "tests": "hidden",
+     "error": "ModuleNotFoundError: No module named 'Levenshtein' (only the standard library is available)",
+     "caused_by_sandbox": true
+    },
+    {
+     "task": "a03_edit_script",
+     "sample": 2,
+     "round": 0,
+     "tests": "hidden",
+     "error": "ModuleNotFoundError: No module named 'Levenshtein' (only the standard library is available)",
+     "caused_by_sandbox": true
+    },
+    {
+     "task": "a03_edit_script",
+     "sample": 2,
+     "round": 0,
+     "tests": "hidden",
+     "error": "ModuleNotFoundError: No module named 'Levenshtein' (only the standard library is available)",
+     "caused_by_sandbox": true
+    },
+    {
+     "task": "a03_edit_script",
+     "sample": 2,
+     "round": 0,
+     "tests": "hidden",
+     "error": "ModuleNotFoundError: No module named 'Levenshtein' (only the standard library is available)",
+     "caused_by_sandbox": true
+    },
+    {
+     "task": "a03_edit_script",
+     "sample": 2,
+     "round": 0,
+     "tests": "hidden",
+     "error": "ModuleNotFoundError: No module named 'Levenshtein' (only the standard library is available)",
+     "caused_by_sandbox": true
+    },
+    {
+     "task": "a03_edit_script",
+     "sample": 2,
+     "round": 0,
+     "tests": "hidden",
+     "error": "ModuleNotFoundError: No module named 'Levenshtein' (only the standard library is available)",
+     "caused_by_sandbox": true
+    },
+    {
+     "task": "a03_edit_script",
+     "sample": 2,
+     "round": 0,
+     "tests": "hidden",
+     "error": "ModuleNotFoundError: No module named 'Levenshtein' (only the standard library is available)",
+     "caused_by_sandbox": true
+    },
+    {
+     "task": "a03_edit_script",
+     "sample": 2,
+     "round": 0,
+     "tests": "hidden",
+     "error": "ModuleNotFoundError: No module named 'Levenshtein' (only the standard library is available)",
+     "caused_by_sandbox": true
+    },
+    {
+     "task": "a03_edit_script",
+     "sample": 2,
+     "round": 0,
+     "tests": "hidden",
+     "error": "ModuleNotFoundError: No module named 'Levenshtein' (only the standard library is available)",
+     "caused_by_sandbox": true
+    },
+    {
+     "task": "a03_edit_script",
+     "sample": 2,
+     "round": 0,
+     "tests": "hidden",
+     "error": "ModuleNotFoundError: No module named 'Levenshtein' (only the standard library is available)",
+     "caused_by_sandbox": true
+    },
+    {
+     "task": "a03_edit_script",
+     "sample": 2,
+     "round": 0,
+     "tests": "hidden",
+     "error": "ModuleNotFoundError: No module named 'Levenshtein' (only the standard library is available)",
+     "caused_by_sandbox": true
+    },
+    {
+     "task": "n02_stable_variance",
+     "sample": 0,
+     "round": 0,
+     "tests": "public",
+     "error": "error at import: AssertionError: Expected ValueError for NaN",
+     "caused_by_sandbox": false
+    },
+    {
+     "task": "n02_stable_variance",
+     "sample": 0,
+     "round": 0,
+     "tests": "hidden",
+     "error": "error at import: AssertionError: Expected ValueError for NaN",
+     "caused_by_sandbox": false
+    }
+   ]
+  }
+ },
+ "finish_reasons": {
+  "qwen2.5-coder-1.5b": {
+   "attempts": 233,
+   "finish_reason": {
+    "stopped_by_client": 227,
+    "stop": 6
+   },
+   "length": 0,
+   "max_completion_tokens": 754,
+   "within_10pct_of_max_tokens": 0
+  },
+  "llama-3.2-3b": {
+   "attempts": 175,
+   "finish_reason": {
+    "stopped_by_client": 168,
+    "stop": 6,
+    "length": 1
+   },
+   "length": 1,
+   "max_completion_tokens": 1024,
+   "within_10pct_of_max_tokens": 2
+  },
+  "qwen2.5-coder-7b": {
+   "attempts": 159,
+   "finish_reason": {
+    "stopped_by_client": 157,
+    "stop": 2
+   },
+   "length": 0,
+   "max_completion_tokens": 739,
+   "within_10pct_of_max_tokens": 3
+  }
+ },
+ "spec_review": {
+  "reviewed": "every failing hidden test of the Qwen2.5-Coder 7B greedy run (24 tasks), plus every hidden test about input mutation, input size or recursion depth in all 29 tasks",
+  "mismatches_fixed": [
+   {
+    "task": "a01_build_stages",
+    "tests": [
+     "test_does_not_mutate_input",
+     "test_long_chain"
+    ],
+    "problem": "the prompt did not say that deps must not be modified, nor that dependency chains can be longer than the recursion limit (the test builds a chain of 1,500 packages, so a correct recursive solution fails)",
+    "fix": "prompt: '`deps` is not modified. Dependency chains can be longer than Python's recursion limit (for example 1,500 packages, each depending on the previous one).'"
+   },
+   {
+    "task": "a04_first_fit_decreasing",
+    "tests": [
+     "test_returns_new_lists_input_unchanged"
+    ],
+    "problem": "the prompt did not say that items must not be modified",
+    "fix": "prompt: '`items` is not modified.'"
+   },
+   {
+    "task": "a05_greedy_cover",
+    "tests": [
+     "test_input_not_mutated"
+    ],
+    "problem": "the prompt did not say that the inputs must not be modified",
+    "fix": "prompt: 'Neither `target` nor `scenes` is modified.'"
+   },
+   {
+    "task": "d04_sparse_vector",
+    "tests": [
+     "test_dot_disjoint_and_large"
+    ],
+    "problem": "the test uses vectors of length 10^9, so an operation that loops over all positions times out; the prompt stated no cost requirement",
+    "fix": "prompt: 'The cost of every operation depends on the number of stored entries, not on `length`: a vector can be 10^9 long.'"
+   },
+   {
+    "task": "n03_round_to_step",
+    "tests": [
+     "test_nearest[  4.2  -1-4]"
+    ],
+    "problem": "the test passes a value with surrounding spaces and expects it to parse; the prompt did not say so (s03_semver_compare, by contrast, rejects a trailing space)",
+    "fix": "prompt: 'Whitespace around a string `value` or `step` is ignored.'"
+   }
+  ],
+  "checked_and_kept": [
+   {
+    "task": "s03_semver_compare",
+    "test": "test_invalid[1.0.0 ]",
+    "why": "the prompt gives the exact grammar and says to raise ValueError for anything that is not a valid version; a trailing space is not part of the grammar"
+   },
+   {
+    "task": "m02_map_tiles",
+    "test": "test_bad_zoom[1.5]",
+    "why": "stated: zoom must be an integer from 0 to 24"
+   },
+   {
+    "task": "c02_money",
+    "test": "test_bad_currency[E1R], test_immutable, test_str_formats",
+    "why": "stated: 3-letter uppercase code; assigning any attribute raises AttributeError; zero has no minus sign"
+   },
+   {
+    "task": "b02_fix_flatten",
+    "test": "test_very_deep_nesting",
+    "why": "stated: 10,000 levels"
+   },
+   {
+    "task": "b03_fix_merge_config",
+    "test": "test_result_shares_nothing_with_inputs, test_only_base_returns_equal_copy",
+    "why": "stated: the result shares no dict or list with either input"
+   },
+   {
+    "task": "d01_ring_buffer",
+    "test": "test_not_full_until_capacity",
+    "why": "stated: negative indices count back from the newest item"
+   },
+   {
+    "task": "d02_task_queue",
+    "test": "test_large_queue_is_fast",
+    "why": "stated: faster than O(n) on large queues"
+   },
+   {
+    "task": "d03_bimap",
+    "test": "test_duplicate_value_rejected_and_map_unchanged",
+    "why": "stated"
+   },
+   {
+    "task": "n02_stable_variance",
+    "test": "test_non_finite",
+    "why": "stated: ValueError for NaN or infinite values"
+   },
+   {
+    "task": "n04_parse_number",
+    "test": "test_valid, test_invalid",
+    "why": "every case follows the table and the grouping rules in the prompt"
+   },
+   {
+    "task": "the other failing tests",
+    "test": "-",
+    "why": "examples from the prompt or rules written out in it (m01, m03, n01, a02, a05, c01, c03, s01, s02, s04)"
+   }
+  ]
+ },
+ "serving": {
+  "qwen2.5-coder-1.5b": {
+   "model_path": "/models/qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
+   "build": "b13209-a48159cd9",
+   "n_ctx_per_slot": 4096,
+   "chat_template_sha256": "4e9918361c284a93",
+   "template_end_of_turn_markers": {
+    "<|im_end|>": true,
+    "<|eot_id|>": false
+   },
+   "rendered_contains_system_prompt": true,
+   "rendered_contains_task_prompt": true,
+   "rendered_head": "<|im_start|>system\nYou are an expert Python programmer. Solve the task in Python 3.11 using only the standard library. Reply with a single ```python code block ",
+   "rendered_tail": "re\"]})\n[['core'], ['cli', 'lib'], ['app']]\n```\n<|im_end|>\n<|im_start|>assistant\n",
+   "longest_stored_prompt_tokens": 1817,
+   "longest_stored_prompt": "m02_map_tiles/greedy",
+   "longest_prompt_plus_max_tokens_fits": true
+  },
+  "llama-3.2-3b": {
+   "model_path": "/models/Llama-3.2-3B-Instruct-Q4_K_M.gguf",
+   "build": "b13209-a48159cd9",
+   "n_ctx_per_slot": 4096,
+   "chat_template_sha256": "d82792f95932f1c9",
+   "template_end_of_turn_markers": {
+    "<|im_end|>": false,
+    "<|eot_id|>": true
+   },
+   "rendered_contains_system_prompt": true,
+   "rendered_contains_task_prompt": true,
+   "rendered_head": "<|start_header_id|>system<|end_header_id|>\n\nCutting Knowledge Date: December 2023\nToday Date: 13 Dec 2026\n\nYou are an expert Python programmer. Solve the task i",
+   "rendered_tail": "', 'lib'], ['app']]\n```<|eot_id|><|start_header_id|>assistant<|end_header_id|>\n\n",
+   "longest_stored_prompt_tokens": 2448,
+   "longest_stored_prompt": "m02_map_tiles/greedy",
+   "longest_prompt_plus_max_tokens_fits": true
+  },
+  "qwen2.5-coder-7b": {
+   "model_path": "/models/qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "build": "b13209-a48159cd9",
+   "n_ctx_per_slot": 4096,
+   "chat_template_sha256": "4e9918361c284a93",
+   "template_end_of_turn_markers": {
+    "<|im_end|>": true,
+    "<|eot_id|>": false
+   },
+   "rendered_contains_system_prompt": true,
+   "rendered_contains_task_prompt": true,
+   "rendered_head": "<|im_start|>system\nYou are an expert Python programmer. Solve the task in Python 3.11 using only the standard library. Reply with a single ```python code block ",
+   "rendered_tail": "re\"]})\n[['core'], ['cli', 'lib'], ['app']]\n```\n<|im_end|>\n<|im_start|>assistant\n",
+   "longest_stored_prompt_tokens": 2214,
+   "longest_stored_prompt": "m02_map_tiles/greedy",
+   "longest_prompt_plus_max_tokens_fits": true
+  }
+ },
+ "continuation": {
+  "qwen2.5-coder-1.5b": {
+   "replies": 29,
+   "ended_with": {
+    "eos": 29
+   },
+   "with_a_second_python_block": 0,
+   "another_rule_passes_where_stored_fails": 0,
+   "another_rule_fails_where_stored_passes": 0,
+   "rows": [
+    {
+     "task": "a03_edit_script",
+     "stored": "exception",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "a02_detect_events",
+     "stored": "wrong answer",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "b01_fix_lower_bound",
+     "stored": "wrong answer",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "b03_fix_merge_config",
+     "stored": "wrong answer",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "b02_fix_flatten",
+     "stored": "exception",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "c01_token_bucket",
+     "stored": "exception",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "d02_task_queue",
+     "stored": "wrong answer",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "c03_ttl_cache",
+     "stored": "wrong answer",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "d01_ring_buffer",
+     "stored": "exception",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "d03_bimap",
+     "stored": "exception",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "c02_money",
+     "stored": "exception",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "m01_rle_mask",
+     "stored": "wrong answer",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "m02_map_tiles",
+     "stored": "wrong answer",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "n02_stable_variance",
+     "stored": "wrong answer",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "m03_log_summary",
+     "stored": "error at import",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "n01_fill_gaps",
+     "stored": "wrong answer",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "r01_iterative_depth",
+     "stored": "exception",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "r02_close_pairs",
+     "stored": "wrong answer",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "r03_unit_registry",
+     "stored": "passed",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "n04_parse_number",
+     "stored": "exception",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "s02_parse_coordinate",
+     "stored": "exception",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "s01_parse_duration",
+     "stored": "exception",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "s03_semver_compare",
+     "stored": "exception",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "s04_format_table",
+     "stored": "syntax error",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "d04_sparse_vector",
+     "stored": "no error raised",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "a01_build_stages",
+     "stored": "exception",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "a04_first_fit_decreasing",
+     "stored": "exception",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "a05_greedy_cover",
+     "stored": "exception",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "n03_round_to_step",
+     "stored": "exception",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    }
+   ]
+  },
+  "llama-3.2-3b": {
+   "replies": 29,
+   "ended_with": {
+    "eos": 29
+   },
+   "with_a_second_python_block": 0,
+   "another_rule_passes_where_stored_fails": 0,
+   "another_rule_fails_where_stored_passes": 0,
+   "rows": [
+    {
+     "task": "a02_detect_events",
+     "stored": "wrong answer",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "b01_fix_lower_bound",
+     "stored": "passed",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "b03_fix_merge_config",
+     "stored": "wrong answer",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "a03_edit_script",
+     "stored": "wrong answer",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "b02_fix_flatten",
+     "stored": "timeout",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "c01_token_bucket",
+     "stored": "exception",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "d02_task_queue",
+     "stored": "wrong answer",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "c03_ttl_cache",
+     "stored": "wrong answer",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "d01_ring_buffer",
+     "stored": "timeout",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "d03_bimap",
+     "stored": "wrong answer",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "a04_first_fit_decreasing",
+     "stored": "wrong answer",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "a05_greedy_cover",
+     "stored": "exception",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "a01_build_stages",
+     "stored": "wrong answer",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "c02_money",
+     "stored": "wrong answer",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "d04_sparse_vector",
+     "stored": "exception",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "m01_rle_mask",
+     "stored": "wrong answer",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "n01_fill_gaps",
+     "stored": "wrong answer",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "m03_log_summary",
+     "stored": "wrong answer",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "n03_round_to_step",
+     "stored": "wrong answer",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "m02_map_tiles",
+     "stored": "wrong answer",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "n02_stable_variance",
+     "stored": "wrong answer",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "r02_close_pairs",
+     "stored": "wrong answer",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "n04_parse_number",
+     "stored": "exception",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "r01_iterative_depth",
+     "stored": "wrong answer",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "r03_unit_registry",
+     "stored": "wrong answer",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "s03_semver_compare",
+     "stored": "wrong answer",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "s02_parse_coordinate",
+     "stored": "syntax error",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "s01_parse_duration",
+     "stored": "exception",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "s04_format_table",
+     "stored": "exception",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    }
+   ]
+  },
+  "qwen2.5-coder-7b": {
+   "replies": 29,
+   "ended_with": {
+    "eos": 29
+   },
+   "with_a_second_python_block": 0,
+   "another_rule_passes_where_stored_fails": 0,
+   "another_rule_fails_where_stored_passes": 0,
+   "rows": [
+    {
+     "task": "a03_edit_script",
+     "stored": "passed",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "a02_detect_events",
+     "stored": "wrong answer",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "b01_fix_lower_bound",
+     "stored": "passed",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "b02_fix_flatten",
+     "stored": "exception",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "b03_fix_merge_config",
+     "stored": "wrong answer",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "c02_money",
+     "stored": "no error raised",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "d01_ring_buffer",
+     "stored": "exception",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "c01_token_bucket",
+     "stored": "wrong answer",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "d03_bimap",
+     "stored": "exception",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "c03_ttl_cache",
+     "stored": "wrong answer",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "d02_task_queue",
+     "stored": "exception",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "m01_rle_mask",
+     "stored": "wrong answer",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "n02_stable_variance",
+     "stored": "no error raised",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "n01_fill_gaps",
+     "stored": "wrong answer",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "m03_log_summary",
+     "stored": "wrong answer",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "r01_iterative_depth",
+     "stored": "passed",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "r02_close_pairs",
+     "stored": "passed",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "r03_unit_registry",
+     "stored": "passed",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "m02_map_tiles",
+     "stored": "wrong answer",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "n04_parse_number",
+     "stored": "exception",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "s01_parse_duration",
+     "stored": "exception",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "s04_format_table",
+     "stored": "wrong answer",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "s02_parse_coordinate",
+     "stored": "exception",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "s03_semver_compare",
+     "stored": "wrong answer",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "a01_build_stages",
+     "stored": "passed",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "a04_first_fit_decreasing",
+     "stored": "passed",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "d04_sparse_vector",
+     "stored": "no error raised",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "n03_round_to_step",
+     "stored": "wrong answer",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    },
+    {
+     "task": "a05_greedy_cover",
+     "stored": "crash",
+     "continued_tokens": 1,
+     "ended_with": "eos",
+     "python_blocks_in_full_reply": 1,
+     "continuation_head": "",
+     "alternatives": {
+      "current rule": "same code",
+      "first block": "same code",
+      "last block": "same code",
+      "longest block": "same code",
+      "all blocks joined": "same code"
+     }
+    }
+   ]
+  }
+ }
+}

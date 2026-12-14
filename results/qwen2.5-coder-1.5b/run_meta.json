@@ -6,11 +6,54 @@
    "jobs_done": 29,
    "wall_seconds": 972,
    "samples_requested": 0,
-   "deadline": null
+   "deadline": null,
+   "hardware": "Apple M3 Pro, llama.cpp in Docker, 4 CPU threads, 4 parallel slots",
+   "max_tokens": 768,
+   "repair_rounds": 2
+  },
+  {
+   "date": "2026-12-13 23:11",
+   "jobs_planned": 5,
+   "jobs_done": 5,
+   "wall_seconds": 123,
+   "samples_requested": 0,
+   "deadline": null,
+   "greedy": true,
+   "repair_rounds": 2,
+   "sample_repair_rounds": 2,
+   "max_tokens": 1024,
+   "order": "breadth",
+   "hardware": "Apple M3 Pro, llama.cpp in Docker, 3 CPU threads, 4 parallel slots",
+   "server": {
+    "model_path": "/models/qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
+    "n_ctx": 4096,
+    "total_slots": 4,
+    "build": "b13209-a48159cd9"
+   }
+  },
+  {
+   "date": "2026-12-13 23:32",
+   "jobs_planned": 145,
+   "jobs_done": 145,
+   "wall_seconds": 1098,
+   "samples_requested": 5,
+   "deadline": null,
+   "greedy": false,
+   "repair_rounds": 2,
+   "sample_repair_rounds": 0,
+   "max_tokens": 1024,
+   "order": "task",
+   "hardware": "Apple M3 Pro, llama.cpp in Docker, 3 CPU threads, 4 parallel slots",
+   "server": {
+    "model_path": "/models/qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
+    "n_ctx": 4096,
+    "total_slots": 4,
+    "build": "b13209-a48159cd9"
+   }
   }
  ],
  "model": "Qwen2.5-Coder 1.5B Instruct (Q4_K_M)",
- "hardware": "Apple M3 Pro, llama.cpp in Docker, 4 CPU threads, 4 parallel slots",
+ "hardware": "Apple M3 Pro, llama.cpp in Docker, 3 CPU threads, 4 parallel slots",
  "server": {
   "model_path": "/models/qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
   "n_ctx": 4096,
@@ -20,7 +63,7 @@
  "isolation": "sandbox-exec",
  "temperature": 0.8,
  "top_p": 0.95,
- "max_tokens": 768,
+ "max_tokens": 1024,
  "repair_rounds": 2,
  "workers": 4
 }

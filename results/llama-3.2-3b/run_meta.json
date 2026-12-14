@@ -1,0 +1,78 @@
+{
+ "runs": [
+  {
+   "date": "2026-12-14 00:11",
+   "jobs_planned": 19,
+   "jobs_done": 19,
+   "wall_seconds": 2248,
+   "samples_requested": 0,
+   "deadline": null,
+   "greedy": true,
+   "repair_rounds": 2,
+   "sample_repair_rounds": 2,
+   "max_tokens": 1024,
+   "order": "breadth",
+   "hardware": "Apple M3 Pro, llama.cpp in Docker, 3 CPU threads, 4 parallel slots",
+   "server": {
+    "model_path": "/models/Llama-3.2-3B-Instruct-Q4_K_M.gguf",
+    "n_ctx": 4096,
+    "total_slots": 4,
+    "build": "b13209-a48159cd9"
+   }
+  },
+  {
+   "date": "2026-12-14 00:31",
+   "jobs_planned": 87,
+   "jobs_done": 72,
+   "wall_seconds": 1071,
+   "samples_requested": 3,
+   "deadline": null,
+   "greedy": false,
+   "repair_rounds": 2,
+   "sample_repair_rounds": 0,
+   "max_tokens": 1024,
+   "order": "task",
+   "hardware": "Apple M3 Pro, llama.cpp in Docker, 3 CPU threads, 4 parallel slots",
+   "server": {
+    "model_path": "/models/Llama-3.2-3B-Instruct-Q4_K_M.gguf",
+    "n_ctx": 4096,
+    "total_slots": 4,
+    "build": "b13209-a48159cd9"
+   }
+  },
+  {
+   "date": "2026-12-14 01:40",
+   "jobs_planned": 15,
+   "jobs_done": 15,
+   "wall_seconds": 306,
+   "samples_requested": 3,
+   "deadline": null,
+   "greedy": false,
+   "repair_rounds": 2,
+   "sample_repair_rounds": 0,
+   "max_tokens": 1024,
+   "order": "task",
+   "hardware": "Apple M3 Pro, llama.cpp in Docker, 3 CPU threads, 4 parallel slots",
+   "server": {
+    "model_path": "/models/Llama-3.2-3B-Instruct-Q4_K_M.gguf",
+    "n_ctx": 4096,
+    "total_slots": 4,
+    "build": "b13209-a48159cd9"
+   }
+  }
+ ],
+ "model": "Llama 3.2 3B Instruct (Q4_K_M)",
+ "hardware": "Apple M3 Pro, llama.cpp in Docker, 3 CPU threads, 4 parallel slots",
+ "server": {
+  "model_path": "/models/Llama-3.2-3B-Instruct-Q4_K_M.gguf",
+  "n_ctx": 4096,
+  "total_slots": 4,
+  "build": "b13209-a48159cd9"
+ },
+ "isolation": "sandbox-exec",
+ "temperature": 0.8,
+ "top_p": 0.95,
+ "max_tokens": 1024,
+ "repair_rounds": 2,
+ "workers": 4
+}

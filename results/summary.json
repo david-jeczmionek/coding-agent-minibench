@@ -2,7 +2,7 @@
  "n_tasks": 29,
  "models": {
   "qwen2.5-coder-1.5b": {
-   "n_records": 29,
+   "n_records": 174,
    "greedy": {
     "tasks": 29,
     "single_shot": {
@@ -24,111 +24,118 @@
      0.0,
      0.0
     ],
-    "hidden_tests_passed_pct": 42.4,
+    "hidden_tests_passed_pct": 41.6,
     "tasks_failing_at_most_2_tests": 2
    },
-   "samples_per_task": 0,
+   "samples_per_task": 5,
    "records_beyond_n": 0,
+   "sample_repair_rounds": 0,
+   "single_shot": {
+    "pass@1": {
+     "value": 2.1,
+     "ci95": [
+      0.0,
+      5.5
+     ]
+    },
+    "pass@3": {
+     "value": 5.2,
+     "ci95": [
+      0.0,
+      13.4
+     ]
+    },
+    "pass@5": {
+     "value": 6.9,
+     "ci95": [
+      0.0,
+      17.2
+     ]
+    }
+   },
+   "tasks_solved_by_any_sample": 2,
+   "sampled_hidden_tests_passed_pct": 34.6,
    "single_shot_status": {
-    "exception": 15,
-    "wrong answer": 11,
-    "error at import": 1,
-    "passed": 1,
-    "syntax error": 1
+    "exception": 76,
+    "wrong answer": 69,
+    "error at import": 12,
+    "passed": 4,
+    "syntax error": 6,
+    "no error raised": 1,
+    "timeout": 4,
+    "missing name": 1,
+    "no code": 1
    },
    "final_status": {
-    "exception": 13,
-    "wrong answer": 13,
-    "error at import": 1,
-    "passed": 1,
-    "syntax error": 1
+    "exception": 74,
+    "wrong answer": 71,
+    "error at import": 12,
+    "passed": 4,
+    "syntax error": 6,
+    "no error raised": 1,
+    "timeout": 4,
+    "missing name": 1,
+    "no code": 1
    },
    "repair": {
-    "runs": 29,
-    "public_failed_round0": 23,
+    "runs": 174,
+    "public_failed_round0": 146,
     "public_fixed": 0,
     "hidden_fixed": 0,
     "hidden_broken": 0,
-    "public_pass_hidden_fail_round0": 5
+    "public_pass_hidden_fail_round0": 24
    },
    "tokens": {
-    "completion_tokens_mean_round0": 253.7,
+    "completion_tokens_mean_round0": 286.2,
     "truncated_round0": 0,
-    "completion_tokens_total": 19965
+    "truncated_any_round": 0,
+    "max_completion_tokens": 754,
+    "completion_tokens_total": 61356
    },
-   "wall_seconds": 972,
-   "throughput_tokens_per_s": 20.5
+   "wall_seconds": 2193,
+   "runs": [
+    {
+     "date": "2026-12-13 17:11",
+     "jobs_done": 29,
+     "wall_seconds": 972,
+     "greedy": null,
+     "samples_requested": 0,
+     "hardware": "Apple M3 Pro, llama.cpp in Docker, 4 CPU threads, 4 parallel slots"
+    },
+    {
+     "date": "2026-12-13 23:11",
+     "jobs_done": 5,
+     "wall_seconds": 123,
+     "greedy": true,
+     "samples_requested": 0,
+     "hardware": "Apple M3 Pro, llama.cpp in Docker, 3 CPU threads, 4 parallel slots"
+    },
+    {
+     "date": "2026-12-13 23:32",
+     "jobs_done": 145,
+     "wall_seconds": 1098,
+     "greedy": false,
+     "samples_requested": 5,
+     "hardware": "Apple M3 Pro, llama.cpp in Docker, 3 CPU threads, 4 parallel slots"
+    }
+   ]
   },
   "llama-3.2-3b": {
-   "n_records": 13,
-   "greedy": {
-    "tasks": 13,
-    "single_shot": {
-     "value": 7.7,
-     "ci95": [
-      0.0,
-      23.1
-     ]
-    },
-    "with_repair": {
-     "value": 7.7,
-     "ci95": [
-      0.0,
-      23.1
-     ]
-    },
-    "repair_gain_points": [
-     0.0,
-     0.0,
-     0.0
-    ],
-    "hidden_tests_passed_pct": 33.8,
-    "tasks_failing_at_most_2_tests": 0
-   },
-   "samples_per_task": 0,
-   "records_beyond_n": 0,
-   "single_shot_status": {
-    "exception": 4,
-    "wrong answer": 6,
-    "passed": 1,
-    "timeout": 2
-   },
-   "final_status": {
-    "exception": 3,
-    "wrong answer": 8,
-    "passed": 1,
-    "timeout": 1
-   },
-   "repair": {
-    "runs": 13,
-    "public_failed_round0": 10,
-    "public_fixed": 0,
-    "hidden_fixed": 0,
-    "hidden_broken": 0,
-    "public_pass_hidden_fail_round0": 2
-   },
-   "tokens": {
-    "completion_tokens_mean_round0": 301.0,
-    "truncated_round0": 0,
-    "completion_tokens_total": 11151
-   }
-  },
-  "qwen2.5-coder-7b": {
-   "n_records": 29,
+   "n_records": 116,
    "greedy": {
     "tasks": 29,
     "single_shot": {
-     "value": 17.2,
+     "value": 3.4,
      "ci95": [
-      3.4,
-      31.0
+      0.0,
+      10.3
      ]
     },
     "with_repair": {
-     "value": 17.2,
+     "value": 3.4,
      "ci95": [
-      3.4,
-      31.0
+      0.0,
+      10.3
      ]
     },
     "repair_gain_points": [
@@ -136,40 +143,202 @@
      0.0,
      0.0
     ],
-    "hidden_tests_passed_pct": 62.7,
-    "tasks_failing_at_most_2_tests": 5
+    "hidden_tests_passed_pct": 40.6,
+    "tasks_failing_at_most_2_tests": 1
    },
-   "samples_per_task": 0,
+   "samples_per_task": 3,
    "records_beyond_n": 0,
+   "sample_repair_rounds": 0,
+   "single_shot": {
+    "pass@1": {
+     "value": 3.4,
+     "ci95": [
+      0.0,
+      9.2
+     ]
+    },
+    "pass@3": {
+     "value": 6.9,
+     "ci95": [
+      0.0,
+      17.2
+     ]
+    }
+   },
+   "tasks_solved_by_any_sample": 2,
+   "sampled_hidden_tests_passed_pct": 32.6,
    "single_shot_status": {
-    "passed": 5,
-    "exception": 10,
-    "wrong answer": 11,
-    "no error raised": 2,
-    "timeout": 1
+    "wrong answer": 53,
+    "passed": 4,
+    "timeout": 4,
+    "exception": 47,
+    "syntax error": 3,
+    "error at import": 3,
+    "import error": 1,
+    "missing name": 1
    },
    "final_status": {
-    "passed": 5,
-    "exception": 11,
-    "wrong answer": 10,
-    "no error raised": 2,
-    "timeout": 1
+    "wrong answer": 55,
+    "passed": 4,
+    "timeout": 3,
+    "exception": 46,
+    "syntax error": 3,
+    "error at import": 3,
+    "import error": 1,
+    "missing name": 1
    },
    "repair": {
-    "runs": 29,
-    "public_failed_round0": 17,
+    "runs": 116,
+    "public_failed_round0": 104,
     "public_fixed": 0,
     "hidden_fixed": 0,
     "hidden_broken": 0,
-    "public_pass_hidden_fail_round0": 7
+    "public_pass_hidden_fail_round0": 8
    },
    "tokens": {
-    "completion_tokens_mean_round0": 307.5,
-    "truncated_round0": 0,
-    "completion_tokens_total": 20703
+    "completion_tokens_mean_round0": 382.1,
+    "truncated_round0": 1,
+    "truncated_any_round": 1,
+    "max_completion_tokens": 1024,
+    "completion_tokens_total": 63129
    },
-   "wall_seconds": 1991,
-   "throughput_tokens_per_s": 10.4
+   "wall_seconds": 3625,
+   "runs": [
+    {
+     "date": "2026-12-14 00:11",
+     "jobs_done": 19,
+     "wall_seconds": 2248,
+     "greedy": true,
+     "samples_requested": 0,
+     "hardware": "Apple M3 Pro, llama.cpp in Docker, 3 CPU threads, 4 parallel slots"
+    },
+    {
+     "date": "2026-12-14 00:31",
+     "jobs_done": 72,
+     "wall_seconds": 1071,
+     "greedy": false,
+     "samples_requested": 3,
+     "hardware": "Apple M3 Pro, llama.cpp in Docker, 3 CPU threads, 4 parallel slots"
+    },
+    {
+     "date": "2026-12-14 01:40",
+     "jobs_done": 15,
+     "wall_seconds": 306,
+     "greedy": false,
+     "samples_requested": 3,
+     "hardware": "Apple M3 Pro, llama.cpp in Docker, 3 CPU threads, 4 parallel slots"
+    }
+   ]
+  },
+  "qwen2.5-coder-7b": {
+   "n_records": 116,
+   "greedy": {
+    "tasks": 29,
+    "single_shot": {
+     "value": 24.1,
+     "ci95": [
+      10.3,
+      41.4
+     ]
+    },
+    "with_repair": {
+     "value": 24.1,
+     "ci95": [
+      10.3,
+      41.4
+     ]
+    },
+    "repair_gain_points": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "hidden_tests_passed_pct": 67.8,
+    "tasks_failing_at_most_2_tests": 6
+   },
+   "samples_per_task": 3,
+   "records_beyond_n": 0,
+   "sample_repair_rounds": 0,
+   "single_shot": {
+    "pass@1": {
+     "value": 10.3,
+     "ci95": [
+      3.4,
+      19.5
+     ]
+    },
+    "pass@3": {
+     "value": 20.7,
+     "ci95": [
+      6.9,
+      37.9
+     ]
+    }
+   },
+   "tasks_solved_by_any_sample": 6,
+   "sampled_hidden_tests_passed_pct": 55.4,
+   "single_shot_status": {
+    "passed": 16,
+    "wrong answer": 43,
+    "exception": 45,
+    "no error raised": 6,
+    "crash": 1,
+    "timeout": 2,
+    "syntax error": 2,
+    "error at import": 1
+   },
+   "final_status": {
+    "passed": 16,
+    "wrong answer": 42,
+    "exception": 46,
+    "no error raised": 6,
+    "crash": 1,
+    "timeout": 2,
+    "syntax error": 2,
+    "error at import": 1
+   },
+   "repair": {
+    "runs": 116,
+    "public_failed_round0": 79,
+    "public_fixed": 0,
+    "hidden_fixed": 0,
+    "hidden_broken": 0,
+    "public_pass_hidden_fail_round0": 21
+   },
+   "tokens": {
+    "completion_tokens_mean_round0": 302.4,
+    "truncated_round0": 0,
+    "truncated_any_round": 0,
+    "max_completion_tokens": 739,
+    "completion_tokens_total": 46061
+   },
+   "wall_seconds": 4566,
+   "runs": [
+    {
+     "date": "2026-12-13 16:34",
+     "jobs_done": 29,
+     "wall_seconds": 1991,
+     "greedy": null,
+     "samples_requested": 5,
+     "hardware": "Apple M3 Pro, llama.cpp in Docker, 4 CPU threads, 4 parallel slots"
+    },
+    {
+     "date": "2026-12-14 00:47",
+     "jobs_done": 5,
+     "wall_seconds": 248,
+     "greedy": true,
+     "samples_requested": 0,
+     "hardware": "Apple M3 Pro, llama.cpp in Docker, 3 CPU threads, 4 parallel slots"
+    },
+    {
+     "date": "2026-12-14 01:35",
+     "jobs_done": 87,
+     "wall_seconds": 2327,
+     "greedy": false,
+     "samples_requested": 3,
+     "hardware": "Apple M3 Pro, llama.cpp in Docker, 3 CPU threads, 4 parallel slots"
+    }
+   ]
   }
  },
  "by_category": {
@@ -177,106 +346,150 @@
    "string parsing": {
     "n_tasks": 4,
     "greedy_single": 0.0,
-    "greedy_repair": 0.0
+    "greedy_repair": 0.0,
+    "sample_pass@1": 0.0
    },
    "algorithms": {
     "n_tasks": 5,
     "greedy_single": 0.0,
-    "greedy_repair": 0.0
+    "greedy_repair": 0.0,
+    "sample_pass@1": 0.0
    },
    "data structures": {
     "n_tasks": 4,
     "greedy_single": 0.0,
-    "greedy_repair": 0.0
+    "greedy_repair": 0.0,
+    "sample_pass@1": 10.0
    },
    "numeric edge cases": {
     "n_tasks": 4,
     "greedy_single": 0.0,
-    "greedy_repair": 0.0
+    "greedy_repair": 0.0,
+    "sample_pass@1": 0.0
    },
    "class/API design": {
     "n_tasks": 3,
     "greedy_single": 0.0,
-    "greedy_repair": 0.0
+    "greedy_repair": 0.0,
+    "sample_pass@1": 0.0
    },
    "fix the bug": {
     "n_tasks": 3,
     "greedy_single": 0.0,
-    "greedy_repair": 0.0
+    "greedy_repair": 0.0,
+    "sample_pass@1": 0.0
    },
    "refactor with constraints": {
     "n_tasks": 3,
     "greedy_single": 33.3,
-    "greedy_repair": 33.3
+    "greedy_repair": 33.3,
+    "sample_pass@1": 6.7
    },
    "multi-function": {
     "n_tasks": 3,
     "greedy_single": 0.0,
-    "greedy_repair": 0.0
+    "greedy_repair": 0.0,
+    "sample_pass@1": 0.0
    }
   },
   "llama-3.2-3b": {
+   "string parsing": {
+    "n_tasks": 4,
+    "greedy_single": 0.0,
+    "greedy_repair": 0.0,
+    "sample_pass@1": 0.0
+   },
    "algorithms": {
     "n_tasks": 5,
     "greedy_single": 0.0,
-    "greedy_repair": 0.0
+    "greedy_repair": 0.0,
+    "sample_pass@1": 0.0
    },
    "data structures": {
-    "n_tasks": 3,
+    "n_tasks": 4,
     "greedy_single": 0.0,
-    "greedy_repair": 0.0
+    "greedy_repair": 0.0,
+    "sample_pass@1": 0.0
+   },
+   "numeric edge cases": {
+    "n_tasks": 4,
+    "greedy_single": 0.0,
+    "greedy_repair": 0.0,
+    "sample_pass@1": 0.0
    },
    "class/API design": {
-    "n_tasks": 2,
+    "n_tasks": 3,
     "greedy_single": 0.0,
-    "greedy_repair": 0.0
+    "greedy_repair": 0.0,
+    "sample_pass@1": 0.0
    },
    "fix the bug": {
     "n_tasks": 3,
     "greedy_single": 33.3,
-    "greedy_repair": 33.3
+    "greedy_repair": 33.3,
+    "sample_pass@1": 22.2
+   },
+   "refactor with constraints": {
+    "n_tasks": 3,
+    "greedy_single": 0.0,
+    "greedy_repair": 0.0,
+    "sample_pass@1": 11.1
+   },
+   "multi-function": {
+    "n_tasks": 3,
+    "greedy_single": 0.0,
+    "greedy_repair": 0.0,
+    "sample_pass@1": 0.0
    }
   },
   "qwen2.5-coder-7b": {
    "string parsing": {
     "n_tasks": 4,
     "greedy_single": 0.0,
-    "greedy_repair": 0.0
+    "greedy_repair": 0.0,
+    "sample_pass@1": 0.0
    },
    "algorithms": {
     "n_tasks": 5,
-    "greedy_single": 20.0,
-    "greedy_repair": 20.0
+    "greedy_single": 60.0,
+    "greedy_repair": 60.0,
+    "sample_pass@1": 0.0
    },
    "data structures": {
     "n_tasks": 4,
     "greedy_single": 0.0,
-    "greedy_repair": 0.0
+    "greedy_repair": 0.0,
+    "sample_pass@1": 0.0
    },
    "numeric edge cases": {
     "n_tasks": 4,
     "greedy_single": 0.0,
-    "greedy_repair": 0.0
+    "greedy_repair": 0.0,
+    "sample_pass@1": 8.3
    },
    "class/API design": {
     "n_tasks": 3,
     "greedy_single": 0.0,
-    "greedy_repair": 0.0
+    "greedy_repair": 0.0,
+    "sample_pass@1": 0.0
    },
    "fix the bug": {
     "n_tasks": 3,
     "greedy_single": 33.3,
-    "greedy_repair": 33.3
+    "greedy_repair": 33.3,
+    "sample_pass@1": 44.4
    },
    "refactor with constraints": {
     "n_tasks": 3,
     "greedy_single": 100.0,
-    "greedy_repair": 100.0
+    "greedy_repair": 100.0,
+    "sample_pass@1": 44.4
    },
    "multi-function": {
     "n_tasks": 3,
     "greedy_single": 0.0,
-    "greedy_repair": 0.0
+    "greedy_repair": 0.0,
+    "sample_pass@1": 0.0
    }
   }
  },
@@ -285,51 +498,60 @@
    "easy": {
     "n_tasks": 7,
     "greedy_single": 14.3,
-    "greedy_repair": 14.3
+    "greedy_repair": 14.3,
+    "sample_pass@1": 8.6
    },
    "medium": {
     "n_tasks": 16,
     "greedy_single": 0.0,
-    "greedy_repair": 0.0
+    "greedy_repair": 0.0,
+    "sample_pass@1": 0.0
    },
    "hard": {
     "n_tasks": 6,
     "greedy_single": 0.0,
-    "greedy_repair": 0.0
+    "greedy_repair": 0.0,
+    "sample_pass@1": 0.0
    }
   },
   "llama-3.2-3b": {
    "easy": {
-    "n_tasks": 4,
-    "greedy_single": 25.0,
-    "greedy_repair": 25.0
+    "n_tasks": 7,
+    "greedy_single": 14.3,
+    "greedy_repair": 14.3,
+    "sample_pass@1": 14.3
    },
    "medium": {
-    "n_tasks": 8,
+    "n_tasks": 16,
     "greedy_single": 0.0,
-    "greedy_repair": 0.0
+    "greedy_repair": 0.0,
+    "sample_pass@1": 0.0
    },
    "hard": {
-    "n_tasks": 1,
+    "n_tasks": 6,
     "greedy_single": 0.0,
-    "greedy_repair": 0.0
+    "greedy_repair": 0.0,
+    "sample_pass@1": 0.0
    }
   },
   "qwen2.5-coder-7b": {
    "easy": {
     "n_tasks": 7,
-    "greedy_single": 28.6,
-    "greedy_repair": 28.6
+    "greedy_single": 42.9,
+    "greedy_repair": 42.9,
+    "sample_pass@1": 23.8
    },
    "medium": {
     "n_tasks": 16,
-    "greedy_single": 6.2,
-    "greedy_repair": 6.2
+    "greedy_single": 12.5,
+    "greedy_repair": 12.5,
+    "sample_pass@1": 6.2
    },
    "hard": {
     "n_tasks": 6,
     "greedy_single": 33.3,
-    "greedy_repair": 33.3
+    "greedy_repair": 33.3,
+    "sample_pass@1": 5.6
    }
   }
  },
@@ -338,217 +560,233 @@
    "task": "a01_build_stages",
    "category": "algorithms",
    "difficulty": "medium",
-   "qwen2.5-coder-1.5b": "exception",
-   "llama-3.2-3b": "exception",
-   "qwen2.5-coder-7b": "exception"
+   "qwen2.5-coder-1.5b": "exception (0/5)",
+   "llama-3.2-3b": "wrong answer (0/3)",
+   "qwen2.5-coder-7b": "passed (0/3)"
   },
   {
    "task": "a02_detect_events",
    "category": "algorithms",
    "difficulty": "medium",
-   "qwen2.5-coder-1.5b": "wrong answer",
-   "llama-3.2-3b": "wrong answer",
-   "qwen2.5-coder-7b": "wrong answer"
+   "qwen2.5-coder-1.5b": "wrong answer (0/5)",
+   "llama-3.2-3b": "wrong answer (0/3)",
+   "qwen2.5-coder-7b": "wrong answer (0/3)"
   },
   {
    "task": "a03_edit_script",
    "category": "algorithms",
    "difficulty": "hard",
-   "qwen2.5-coder-1.5b": "exception",
-   "llama-3.2-3b": "wrong answer",
-   "qwen2.5-coder-7b": "passed"
+   "qwen2.5-coder-1.5b": "exception (0/5)",
+   "llama-3.2-3b": "wrong answer (0/3)",
+   "qwen2.5-coder-7b": "passed (0/3)"
   },
   {
    "task": "a04_first_fit_decreasing",
    "category": "algorithms",
    "difficulty": "easy",
-   "qwen2.5-coder-1.5b": "exception",
-   "llama-3.2-3b": "exception",
-   "qwen2.5-coder-7b": "exception"
+   "qwen2.5-coder-1.5b": "exception (0/5)",
+   "llama-3.2-3b": "wrong answer (0/3)",
+   "qwen2.5-coder-7b": "passed (0/3)"
   },
   {
    "task": "a05_greedy_cover",
    "category": "algorithms",
    "difficulty": "medium",
-   "qwen2.5-coder-1.5b": "exception",
-   "llama-3.2-3b": "exception",
-   "qwen2.5-coder-7b": "exception"
+   "qwen2.5-coder-1.5b": "exception (0/5)",
+   "llama-3.2-3b": "exception (0/3)",
+   "qwen2.5-coder-7b": "crash (0/3)"
   },
   {
    "task": "b01_fix_lower_bound",
    "category": "fix the bug",
    "difficulty": "easy",
-   "qwen2.5-coder-1.5b": "wrong answer",
-   "llama-3.2-3b": "passed",
-   "qwen2.5-coder-7b": "passed"
+   "qwen2.5-coder-1.5b": "wrong answer (0/5)",
+   "llama-3.2-3b": "passed (2/3)",
+   "qwen2.5-coder-7b": "passed (3/3)"
   },
   {
    "task": "b02_fix_flatten",
    "category": "fix the bug",
    "difficulty": "medium",
-   "qwen2.5-coder-1.5b": "exception",
-   "llama-3.2-3b": "timeout",
-   "qwen2.5-coder-7b": "exception"
+   "qwen2.5-coder-1.5b": "exception (0/5)",
+   "llama-3.2-3b": "timeout (0/3)",
+   "qwen2.5-coder-7b": "exception (0/3)"
   },
   {
    "task": "b03_fix_merge_config",
    "category": "fix the bug",
    "difficulty": "medium",
-   "qwen2.5-coder-1.5b": "wrong answer",
-   "llama-3.2-3b": "wrong answer",
-   "qwen2.5-coder-7b": "wrong answer"
+   "qwen2.5-coder-1.5b": "wrong answer (0/5)",
+   "llama-3.2-3b": "wrong answer (0/3)",
+   "qwen2.5-coder-7b": "wrong answer (1/3)"
   },
   {
    "task": "c01_token_bucket",
    "category": "class/API design",
    "difficulty": "medium",
-   "qwen2.5-coder-1.5b": "exception",
-   "llama-3.2-3b": "exception",
-   "qwen2.5-coder-7b": "wrong answer"
+   "qwen2.5-coder-1.5b": "exception (0/5)",
+   "llama-3.2-3b": "exception (0/3)",
+   "qwen2.5-coder-7b": "wrong answer (0/3)"
   },
   {
    "task": "c02_money",
    "category": "class/API design",
    "difficulty": "hard",
-   "qwen2.5-coder-1.5b": "exception",
-   "qwen2.5-coder-7b": "no error raised"
+   "qwen2.5-coder-1.5b": "exception (0/5)",
+   "llama-3.2-3b": "wrong answer (0/3)",
+   "qwen2.5-coder-7b": "no error raised (0/3)"
   },
   {
    "task": "c03_ttl_cache",
    "category": "class/API design",
    "difficulty": "medium",
-   "qwen2.5-coder-1.5b": "wrong answer",
-   "llama-3.2-3b": "wrong answer",
-   "qwen2.5-coder-7b": "wrong answer"
+   "qwen2.5-coder-1.5b": "wrong answer (0/5)",
+   "llama-3.2-3b": "wrong answer (0/3)",
+   "qwen2.5-coder-7b": "wrong answer (0/3)"
   },
   {
    "task": "d01_ring_buffer",
    "category": "data structures",
    "difficulty": "easy",
-   "qwen2.5-coder-1.5b": "exception",
-   "llama-3.2-3b": "timeout",
-   "qwen2.5-coder-7b": "exception"
+   "qwen2.5-coder-1.5b": "exception (2/5)",
+   "llama-3.2-3b": "timeout (0/3)",
+   "qwen2.5-coder-7b": "exception (0/3)"
   },
   {
    "task": "d02_task_queue",
    "category": "data structures",
    "difficulty": "medium",
-   "qwen2.5-coder-1.5b": "wrong answer",
-   "llama-3.2-3b": "wrong answer",
-   "qwen2.5-coder-7b": "exception"
+   "qwen2.5-coder-1.5b": "wrong answer (0/5)",
+   "llama-3.2-3b": "wrong answer (0/3)",
+   "qwen2.5-coder-7b": "exception (0/3)"
   },
   {
    "task": "d03_bimap",
    "category": "data structures",
    "difficulty": "easy",
-   "qwen2.5-coder-1.5b": "exception",
-   "llama-3.2-3b": "wrong answer",
-   "qwen2.5-coder-7b": "exception"
+   "qwen2.5-coder-1.5b": "exception (0/5)",
+   "llama-3.2-3b": "wrong answer (0/3)",
+   "qwen2.5-coder-7b": "exception (0/3)"
   },
   {
    "task": "d04_sparse_vector",
    "category": "data structures",
    "difficulty": "easy",
-   "qwen2.5-coder-1.5b": "wrong answer",
-   "qwen2.5-coder-7b": "timeout"
+   "qwen2.5-coder-1.5b": "no error raised (0/5)",
+   "llama-3.2-3b": "exception (0/3)",
+   "qwen2.5-coder-7b": "no error raised (0/3)"
   },
   {
    "task": "m01_rle_mask",
    "category": "multi-function",
    "difficulty": "medium",
-   "qwen2.5-coder-1.5b": "wrong answer",
-   "qwen2.5-coder-7b": "wrong answer"
+   "qwen2.5-coder-1.5b": "wrong answer (0/5)",
+   "llama-3.2-3b": "wrong answer (0/3)",
+   "qwen2.5-coder-7b": "wrong answer (0/3)"
   },
   {
    "task": "m02_map_tiles",
    "category": "multi-function",
    "difficulty": "hard",
-   "qwen2.5-coder-1.5b": "wrong answer",
-   "qwen2.5-coder-7b": "wrong answer"
+   "qwen2.5-coder-1.5b": "wrong answer (0/5)",
+   "llama-3.2-3b": "wrong answer (0/3)",
+   "qwen2.5-coder-7b": "wrong answer (0/3)"
   },
   {
    "task": "m03_log_summary",
    "category": "multi-function",
    "difficulty": "medium",
-   "qwen2.5-coder-1.5b": "error at import",
-   "qwen2.5-coder-7b": "wrong answer"
+   "qwen2.5-coder-1.5b": "error at import (0/5)",
+   "llama-3.2-3b": "wrong answer (0/3)",
+   "qwen2.5-coder-7b": "wrong answer (0/3)"
   },
   {
    "task": "n01_fill_gaps",
    "category": "numeric edge cases",
    "difficulty": "medium",
-   "qwen2.5-coder-1.5b": "wrong answer",
-   "qwen2.5-coder-7b": "wrong answer"
+   "qwen2.5-coder-1.5b": "wrong answer (0/5)",
+   "llama-3.2-3b": "wrong answer (0/3)",
+   "qwen2.5-coder-7b": "wrong answer (0/3)"
   },
   {
    "task": "n02_stable_variance",
    "category": "numeric edge cases",
    "difficulty": "medium",
-   "qwen2.5-coder-1.5b": "wrong answer",
-   "qwen2.5-coder-7b": "no error raised"
+   "qwen2.5-coder-1.5b": "wrong answer (0/5)",
+   "llama-3.2-3b": "wrong answer (0/3)",
+   "qwen2.5-coder-7b": "no error raised (1/3)"
   },
   {
    "task": "n03_round_to_step",
    "category": "numeric edge cases",
    "difficulty": "hard",
-   "qwen2.5-coder-1.5b": "exception",
-   "qwen2.5-coder-7b": "wrong answer"
+   "qwen2.5-coder-1.5b": "exception (0/5)",
+   "llama-3.2-3b": "wrong answer (0/3)",
+   "qwen2.5-coder-7b": "wrong answer (0/3)"
   },
   {
    "task": "n04_parse_number",
    "category": "numeric edge cases",
    "difficulty": "medium",
-   "qwen2.5-coder-1.5b": "exception",
-   "qwen2.5-coder-7b": "exception"
+   "qwen2.5-coder-1.5b": "exception (0/5)",
+   "llama-3.2-3b": "exception (0/3)",
+   "qwen2.5-coder-7b": "exception (0/3)"
   },
   {
    "task": "r01_iterative_depth",
    "category": "refactor with constraints",
    "difficulty": "medium",
-   "qwen2.5-coder-1.5b": "exception",
-   "qwen2.5-coder-7b": "passed"
+   "qwen2.5-coder-1.5b": "exception (0/5)",
+   "llama-3.2-3b": "wrong answer (0/3)",
+   "qwen2.5-coder-7b": "passed (1/3)"
   },
   {
    "task": "r02_close_pairs",
    "category": "refactor with constraints",
    "difficulty": "hard",
-   "qwen2.5-coder-1.5b": "wrong answer",
-   "qwen2.5-coder-7b": "passed"
+   "qwen2.5-coder-1.5b": "wrong answer (0/5)",
+   "llama-3.2-3b": "wrong answer (0/3)",
+   "qwen2.5-coder-7b": "passed (1/3)"
   },
   {
    "task": "r03_unit_registry",
    "category": "refactor with constraints",
    "difficulty": "easy",
-   "qwen2.5-coder-1.5b": "passed",
-   "qwen2.5-coder-7b": "passed"
+   "qwen2.5-coder-1.5b": "passed (1/5)",
+   "llama-3.2-3b": "wrong answer (1/3)",
+   "qwen2.5-coder-7b": "passed (2/3)"
   },
   {
    "task": "s01_parse_duration",
    "category": "string parsing",
    "difficulty": "easy",
-   "qwen2.5-coder-1.5b": "exception",
-   "qwen2.5-coder-7b": "exception"
+   "qwen2.5-coder-1.5b": "exception (0/5)",
+   "llama-3.2-3b": "exception (0/3)",
+   "qwen2.5-coder-7b": "exception (0/3)"
   },
   {
    "task": "s02_parse_coordinate",
    "category": "string parsing",
    "difficulty": "hard",
-   "qwen2.5-coder-1.5b": "exception",
-   "qwen2.5-coder-7b": "exception"
+   "qwen2.5-coder-1.5b": "exception (0/5)",
+   "llama-3.2-3b": "syntax error (0/3)",
+   "qwen2.5-coder-7b": "exception (0/3)"
   },
   {
    "task": "s03_semver_compare",
    "category": "string parsing",
    "difficulty": "medium",
-   "qwen2.5-coder-1.5b": "exception",
-   "qwen2.5-coder-7b": "wrong answer"
+   "qwen2.5-coder-1.5b": "exception (0/5)",
+   "llama-3.2-3b": "wrong answer (0/3)",
+   "qwen2.5-coder-7b": "wrong answer (0/3)"
   },
   {
    "task": "s04_format_table",
    "category": "string parsing",
    "difficulty": "medium",
-   "qwen2.5-coder-1.5b": "syntax error",
-   "qwen2.5-coder-7b": "wrong answer"
+   "qwen2.5-coder-1.5b": "syntax error (0/5)",
+   "llama-3.2-3b": "exception (0/3)",
+   "qwen2.5-coder-7b": "wrong answer (0/3)"
   }
  ]
 }

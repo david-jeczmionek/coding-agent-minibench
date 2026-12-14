@@ -1,0 +1,39 @@
+{
+ "llama-3.2-3b": {
+  "records": 13,
+  "kept": 10,
+  "superseded": 3,
+  "superseded_tasks": [
+   "a01_build_stages/greedy",
+   "a04_first_fit_decreasing/greedy",
+   "a05_greedy_cover/greedy"
+  ],
+  "changed": {}
+ },
+ "qwen2.5-coder-1.5b": {
+  "records": 29,
+  "kept": 24,
+  "superseded": 5,
+  "superseded_tasks": [
+   "a01_build_stages/greedy",
+   "a04_first_fit_decreasing/greedy",
+   "a05_greedy_cover/greedy",
+   "d04_sparse_vector/greedy",
+   "n03_round_to_step/greedy"
+  ],
+  "changed": {}
+ },
+ "qwen2.5-coder-7b": {
+  "records": 29,
+  "kept": 24,
+  "superseded": 5,
+  "superseded_tasks": [
+   "a01_build_stages/greedy",
+   "a04_first_fit_decreasing/greedy",
+   "a05_greedy_cover/greedy",
+   "d04_sparse_vector/greedy",
+   "n03_round_to_step/greedy"
+  ],
+  "changed": {}
+ }
+}

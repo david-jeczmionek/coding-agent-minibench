@@ -10,7 +10,7 @@
    "stub_status": "wrong answer",
    "stub_tests_failed": 10,
    "given_status": null,
-   "reference_seconds": 0.65
+   "reference_seconds": 0.42
   },
   {
    "id": "a02_detect_events",
@@ -21,7 +21,7 @@
    "stub_status": "wrong answer",
    "stub_tests_failed": 12,
    "given_status": null,
-   "reference_seconds": 0.59
+   "reference_seconds": 0.38
   },
   {
    "id": "a03_edit_script",
@@ -32,7 +32,7 @@
    "stub_status": "wrong answer",
    "stub_tests_failed": 18,
    "given_status": null,
-   "reference_seconds": 0.65
+   "reference_seconds": 0.42
   },
   {
    "id": "a04_first_fit_decreasing",
@@ -43,7 +43,7 @@
    "stub_status": "wrong answer",
    "stub_tests_failed": 12,
    "given_status": null,
-   "reference_seconds": 0.58
+   "reference_seconds": 0.45
   },
   {
    "id": "a05_greedy_cover",
@@ -54,7 +54,7 @@
    "stub_status": "wrong answer",
    "stub_tests_failed": 9,
    "given_status": null,
-   "reference_seconds": 0.65
+   "reference_seconds": 0.45
   },
   {
    "id": "b01_fix_lower_bound",
@@ -64,8 +64,8 @@
    "public_tests": 2,
    "stub_status": "wrong answer",
    "stub_tests_failed": 14,
-   "given_status": "timeout",
-   "reference_seconds": 0.62
+   "given_status": "wrong answer",
+   "reference_seconds": 0.45
   },
   {
    "id": "b02_fix_flatten",
@@ -76,7 +76,7 @@
    "stub_status": "wrong answer",
    "stub_tests_failed": 9,
    "given_status": "exception",
-   "reference_seconds": 0.61
+   "reference_seconds": 0.4
   },
   {
    "id": "b03_fix_merge_config",
@@ -87,7 +87,7 @@
    "stub_status": "wrong answer",
    "stub_tests_failed": 10,
    "given_status": "wrong answer",
-   "reference_seconds": 0.59
+   "reference_seconds": 0.39
   },
   {
    "id": "c01_token_bucket",
@@ -98,7 +98,7 @@
    "stub_status": "wrong answer",
    "stub_tests_failed": 15,
    "given_status": null,
-   "reference_seconds": 0.59
+   "reference_seconds": 0.48
   },
   {
    "id": "c02_money",
@@ -109,7 +109,7 @@
    "stub_status": "exception",
    "stub_tests_failed": 26,
    "given_status": null,
-   "reference_seconds": 0.65
+   "reference_seconds": 0.53
   },
   {
    "id": "c03_ttl_cache",
@@ -120,7 +120,7 @@
    "stub_status": "wrong answer",
    "stub_tests_failed": 14,
    "given_status": null,
-   "reference_seconds": 0.62
+   "reference_seconds": 0.45
   },
   {
    "id": "d01_ring_buffer",
@@ -131,7 +131,7 @@
    "stub_status": "exception",
    "stub_tests_failed": 13,
    "given_status": null,
-   "reference_seconds": 0.64
+   "reference_seconds": 0.45
   },
   {
    "id": "d02_task_queue",
@@ -142,7 +142,7 @@
    "stub_status": "wrong answer",
    "stub_tests_failed": 11,
    "given_status": null,
-   "reference_seconds": 1.23
+   "reference_seconds": 0.95
   },
   {
    "id": "d03_bimap",
@@ -153,7 +153,7 @@
    "stub_status": "exception",
    "stub_tests_failed": 11,
    "given_status": null,
-   "reference_seconds": 0.78
+   "reference_seconds": 0.6
   },
   {
    "id": "d04_sparse_vector",
@@ -164,7 +164,7 @@
    "stub_status": "exception",
    "stub_tests_failed": 15,
    "given_status": null,
-   "reference_seconds": 0.65
+   "reference_seconds": 0.44
   },
   {
    "id": "m01_rle_mask",
@@ -175,7 +175,7 @@
    "stub_status": "wrong answer",
    "stub_tests_failed": 12,
    "given_status": null,
-   "reference_seconds": 0.68
+   "reference_seconds": 0.45
   },
   {
    "id": "m02_map_tiles",
@@ -186,7 +186,7 @@
    "stub_status": "wrong answer",
    "stub_tests_failed": 17,
    "given_status": null,
-   "reference_seconds": 0.77
+   "reference_seconds": 0.57
   },
   {
    "id": "m03_log_summary",
@@ -197,7 +197,7 @@
    "stub_status": "wrong answer",
    "stub_tests_failed": 7,
    "given_status": null,
-   "reference_seconds": 0.67
+   "reference_seconds": 0.53
   },
   {
    "id": "n01_fill_gaps",
@@ -208,7 +208,7 @@
    "stub_status": "wrong answer",
    "stub_tests_failed": 13,
    "given_status": null,
-   "reference_seconds": 0.65
+   "reference_seconds": 0.42
   },
   {
    "id": "n02_stable_variance",
@@ -219,7 +219,7 @@
    "stub_status": "wrong answer",
    "stub_tests_failed": 13,
    "given_status": null,
-   "reference_seconds": 0.58
+   "reference_seconds": 0.43
   },
   {
    "id": "n03_round_to_step",
@@ -230,7 +230,7 @@
    "stub_status": "wrong answer",
    "stub_tests_failed": 27,
    "given_status": null,
-   "reference_seconds": 0.7
+   "reference_seconds": 0.51
   },
   {
    "id": "n04_parse_number",
@@ -241,7 +241,7 @@
    "stub_status": "wrong answer",
    "stub_tests_failed": 39,
    "given_status": null,
-   "reference_seconds": 0.78
+   "reference_seconds": 0.58
   },
   {
    "id": "r01_iterative_depth",
@@ -252,7 +252,7 @@
    "stub_status": "wrong answer",
    "stub_tests_failed": 17,
    "given_status": "exception",
-   "reference_seconds": 2.21
+   "reference_seconds": 1.59
   },
   {
    "id": "r02_close_pairs",
@@ -263,7 +263,7 @@
    "stub_status": "wrong answer",
    "stub_tests_failed": 13,
    "given_status": "timeout",
-   "reference_seconds": 1.69
+   "reference_seconds": 1.02
   },
   {
    "id": "r03_unit_registry",
@@ -274,7 +274,7 @@
    "stub_status": "wrong answer",
    "stub_tests_failed": 17,
    "given_status": "missing name",
-   "reference_seconds": 1.24
+   "reference_seconds": 0.68
   },
   {
    "id": "s01_parse_duration",
@@ -285,7 +285,7 @@
    "stub_status": "wrong answer",
    "stub_tests_failed": 25,
    "given_status": null,
-   "reference_seconds": 0.97
+   "reference_seconds": 0.61
   },
   {
    "id": "s02_parse_coordinate",
@@ -296,7 +296,7 @@
    "stub_status": "wrong answer",
    "stub_tests_failed": 31,
    "given_status": null,
-   "reference_seconds": 1.37
+   "reference_seconds": 0.55
   },
   {
    "id": "s03_semver_compare",
@@ -307,7 +307,7 @@
    "stub_status": "wrong answer",
    "stub_tests_failed": 28,
    "given_status": null,
-   "reference_seconds": 1.37
+   "reference_seconds": 0.5
   },
   {
    "id": "s04_format_table",
@@ -318,7 +318,7 @@
    "stub_status": "wrong answer",
    "stub_tests_failed": 11,
    "given_status": null,
-   "reference_seconds": 0.71
+   "reference_seconds": 0.43
   }
  ]
 }
