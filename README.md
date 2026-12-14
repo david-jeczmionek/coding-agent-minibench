@@ -239,9 +239,9 @@ prompt is unchanged. To regenerate a committed model from scratch, move `results
 server works for `minibench.run`: set `LLM_URL` (the audit's server checks use llama-server's
 `/apply-template`, `/tokenize` and `/completion`).
 `python -m minibench.rescore` re-scores the stored code with the current tests and sandbox, no
-server needed; it runs every stored attempt through the sandbox and rewrites
-`results/<model>/samples.jsonl`, and a run on this machine did not finish within two hours, so
-no run time is recorded. It is not needed to reproduce the tables. `python -m pytest -q -m slow`
+server needed; it runs every stored attempt (including every repair round) through the sandbox
+again and rewrites `results/<model>/samples.jsonl`, so it takes much longer than `analyze` (no run
+time recorded). It is not needed to reproduce the tables. `python -m pytest -q -m slow`
 checks the chat template and end of turn against a running server.
 
 ## Repository layout
