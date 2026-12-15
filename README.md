@@ -43,7 +43,7 @@ answers and exceptions dominate for all three models; Qwen2.5-Coder 7B passes 14
 3. `c02_money`: validates the currency with `len(c) == 3 and c.isupper()`, which accepts `"E1R"` (`isupper()` ignores the digit), and the class is not immutable (assigning an attribute raises nothing).
 4. `a05_greedy_cover`: the only `crash` in the 7B runs. The loop `while covered != target` adds every cell of a chosen scene to `covered`, including cells outside the target, so it never terminates when a scene covers more than the target. The process ends at the 10 s test limit with pytest exit code 3 and is classified `crash`; it counts as a failure either way.
 
-**Systematic misses.** Some rules are missed by every model. `b03_fix_merge_config`: all three return a result that shares nested dicts with the inputs. `d03_bimap`: all three mishandle a duplicate value (the map must reject it and stay unchanged). `b02_fix_flatten`: both Qwen models recurse and hit `RecursionError` (the 7B only on the 10,000-level test, the 1.5B on every test), Llama times out. Exact decimal rounding (`n03_round_to_step`, `c02_money`) fails for all three models.
+**Systematic misses.** Some rules are missed by every model. `b03_fix_merge_config`: all three return a result that shares nested dicts with the inputs. `d03_bimap`: all three mishandle a duplicate value (the map must reject it and stay unchanged). `b02_fix_flatten`: both Qwen models recurse and hit `RecursionError` (the 7B only on the 10,000-level test, the 1.5B on 5 of the 10 tests, both prompt examples among them), Llama times out. Exact decimal rounding (`n03_round_to_step`, `c02_money`) fails for all three models.
 
 ## Method
 
@@ -116,7 +116,7 @@ exited before all tests ran).
 | Llama 3.2 3B | 29 | 87 | 3 | greedy 10 first session + 19 new; samples in two sessions (72 jobs, then the 15 that failed in the crash) |
 | Qwen2.5-Coder 7B | 29 | 87 | 3 | greedy 24 first session + 5 regenerated; samples one session |
 
-Run logs per model are in `results/<model>/run_meta.json` (dates, wall time, threads, server build). All sampled runs and the regenerated greedy runs used 3 CPU threads, 4 parallel slots and a 1,024-token reply cap; throughput (tokens per second, all slots together, 1 / 4 parallel requests, [`results/throughput.json`](results/throughput.json)): 18.0 / 13.2 (1.5B), 14.6 / 10.0 (3B), 11.7 / 6.8 (7B).
+Run logs per model are in `results/<model>/run_meta.json` (dates, wall time, threads, server build); the first session of Llama 3.2 3B, which produced 10 of its greedy records, is not in its log. All sampled runs and the regenerated greedy runs used 3 CPU threads, 4 parallel slots and a 1,024-token reply cap; throughput (tokens per second, all slots together, 1 / 4 parallel requests, [`results/throughput.json`](results/throughput.json)): 18.0 / 13.2 (1.5B), 14.6 / 10.0 (3B), 11.7 / 6.8 (7B). The warm-up request caches the prompt in one slot only, so the 4-request figure can include prompt evaluation on the other three slots and is a lower bound on decoding speed.
 
 ## Validation
 
@@ -211,7 +211,7 @@ git status --short                         # empty: the outputs are identical to
 | Throughput (`results/throughput.json`) | `python -m minibench.throughput --tag <model>` | minutes | model server |
 | Greedy run with repair rounds, per model | `python -m minibench.run --tag <model> --samples 0` | 1.5B: 16 min (29 tasks, 4 threads); 3B: 37 min (19 tasks); 7B: 33 min (29 tasks, 4 threads) | model server |
 | Sampled runs, per model | `python -m minibench.run --tag <model> --no-greedy --samples N --sample-repair-rounds 0 --order task` | 1.5B (N = 5): 18 min; 7B (N = 3): 39 min; 3B (N = 3): 18 min plus a 5 min rerun | model server |
-| Everything, from the model download to the figures | `make all` | about 3 h of generation for the three models (10,384 s, the sum of `wall_seconds` in `results/*/run_meta.json`, plus audit and throughput) | Docker, 7.8 GB of model files, network |
+| Everything, from the model download to the figures | `make all` | at least 3 h of generation for the three models (10,384 s, the sum of `wall_seconds` in `results/*/run_meta.json`, which lacks Llama's first session; plus audit and throughput) | Docker, 7.8 GB of model files, network |
 
 Times for model runs are the `wall_seconds` recorded in `results/<model>/run_meta.json`; they were
 measured on a machine shared with other jobs. A new run does not reproduce the committed numbers

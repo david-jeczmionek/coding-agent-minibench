@@ -5,7 +5,9 @@ Usage: python -m minibench.throughput --tag <model>
 Sends one request, then `parallel` concurrent requests, each forced to generate `tokens` tokens
 (ignore_eos), with a real task prompt. Reports tokens per second per request and in total, and
 appends the numbers to results/throughput.json. The total rate with parallel requests is what
-the budget for the sampled runs is planned from.
+the budget for the sampled runs is planned from. The warm-up caches the prompt in one server slot
+only, so the parallel measurement can include prompt evaluation on the other slots: it is a lower
+bound on the decoding rate.
 """
 
 from __future__ import annotations
