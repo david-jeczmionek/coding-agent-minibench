@@ -31,7 +31,10 @@ Why the sample counts differ: the plan was n = 5 for every model. With the compu
 
 *Each cell is 3 to 5 tasks, so a cell moves by 20 to 33 points per task. Treat the category view as anecdote.*
 
-![Outcome of every single-shot run, by failure type](docs/images/failure_types.png)
+![Outcome of every single-shot run on the hidden tests, by first failure reason](docs/images/failure_types.png)
+
+*Every single-shot run (greedy round 0 plus the samples), by its first failure reason. Wrong
+answers and exceptions dominate for all three models; Qwen2.5-Coder 7B passes 14% of its runs.*
 
 **Four failures, read by hand** (Qwen2.5-Coder 7B, greedy, round 0):
 
@@ -246,7 +249,7 @@ checks the chat template and end of turn against a running server.
 
 ## Repository layout
 
-```
+```text
 tasks/<id>/            prompt.md, reference.py, test_public.py, test_hidden.py, task.json (+ given.py)
 minibench/
   tasks.py             loads and checks tasks, builds the None-returning stub
