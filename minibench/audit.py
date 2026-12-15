@@ -139,7 +139,7 @@ SPEC_REVIEW = {
         {
             "task": "n04_parse_number",
             "test": "test_valid, test_invalid",
-            "why": "every case follows the table and the " "grouping rules in the prompt",
+            "why": "every case follows the table and the grouping rules in the prompt",
         },
         {
             "task": "the other failing tests",
