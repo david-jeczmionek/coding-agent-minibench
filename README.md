@@ -211,7 +211,7 @@ git status --short                         # empty: the outputs are identical to
 | Throughput (`results/throughput.json`) | `python -m minibench.throughput --tag <model>` | minutes | model server |
 | Greedy run with repair rounds, per model | `python -m minibench.run --tag <model> --samples 0` | 1.5B: 16 min (29 tasks, 4 threads); 3B: 37 min (19 tasks); 7B: 33 min (29 tasks, 4 threads) | model server |
 | Sampled runs, per model | `python -m minibench.run --tag <model> --no-greedy --samples N --sample-repair-rounds 0 --order task` | 1.5B (N = 5): 18 min; 7B (N = 3): 39 min; 3B (N = 3): 18 min plus a 5 min rerun | model server |
-| Everything, from the model download to the figures | `make all` | at least 3 h of generation for the three models (10,384 s, the sum of `wall_seconds` in `results/*/run_meta.json`, which lacks Llama's first session; plus audit and throughput) | Docker, 7.8 GB of model files, network |
+| Everything, from the model download to the figures | `make all` | more than 10,384 s of generation for the three models (the sum of `wall_seconds` in `results/*/run_meta.json`, which lacks Llama's first session), plus audit and throughput | Docker, 7.8 GB of model files, network |
 
 Times for model runs are the `wall_seconds` recorded in `results/<model>/run_meta.json`; they were
 measured on a machine shared with other jobs. A new run does not reproduce the committed numbers
