@@ -173,11 +173,12 @@ Every record stores a hash of its prompt. The records of these five tasks that w
 
 ## Quick start
 
-**Prerequisites.** Python 3.11 or newer (`python3 --version`; the system Python on older macOS and
-Linux images is often 3.8 to 3.10, which fails at `pip install`). Tested on macOS 15 (Apple M3
+**Prerequisites.** Python 3.11, which CI and the committed outputs use (`python3 --version`; the
+system Python on older macOS and Linux images is often 3.8 to 3.10, which fails at `pip install`). Tested on macOS 15 (Apple M3
 Pro) and, in CI, `ubuntu-latest`; the sandbox uses `sandbox-exec` on macOS and `unshare` on Linux
 when available. The offline steps need no GPU, no credentials, no Docker and no downloads except
-the three PyPI packages in `requirements.txt` (httpx, matplotlib, pytest), under 1 GB of disk
+the PyPI packages in `requirements.txt` (httpx, matplotlib, pytest and their dependencies, all
+pinned to exact versions), under 1 GB of disk
 and 2 GB of RAM. Running a model additionally needs Docker (3 CPUs; the committed runs used a
 Docker VM with 8.3 GB memory), `curl`, `shasum`, 1.1 to 4.7 GB of disk per model in `~/models/`
 and a network connection for the one-time download. No account or token is needed: the model
@@ -188,7 +189,7 @@ Offline: install, test, and rebuild the audit, tables and figures from the store
 ```bash
 git clone https://github.com/david-jeczmionek/coding-agent-minibench.git
 cd coding-agent-minibench
-python3.11 -m venv .venv && source .venv/bin/activate    # any Python >= 3.11 works
+python3.11 -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt        # adds ruff, pinned, for make lint
 make lint                                  # ruff check and ruff format --check
 make test                                  # 61 tests incl. validation of all 29 tasks, about 80 s
