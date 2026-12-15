@@ -237,8 +237,10 @@ python -m minibench.analyze
 ```
 
 Model names for `MODEL_NAME` and `--tag`: `qwen2.5-coder-1.5b`, `llama-3.2-3b`, `qwen2.5-coder-7b`.
-`make all` does this for the three models in turn (`SAMPLES=5 SAMPLES_7B=3` by default). A rerun
-of `minibench.run` with the same tag resumes: it skips the runs already in `samples.jsonl` whose
+`make all` does this for the three models in turn (`SAMPLES=5 SAMPLES_7B=3` by default) and
+stops at the first failed step. A job whose request fails is skipped and logged as
+`jobs_failed` in `run_meta.json`, and `minibench.run` then exits with an error. A rerun of
+`minibench.run` with the same tag resumes: it skips the runs already in `samples.jsonl` whose
 prompt is unchanged. To regenerate a committed model from scratch, move `results/<model>/` away first. Any OpenAI-compatible
 server works for `minibench.run`: set `LLM_URL` (the audit's server checks use llama-server's
 `/apply-template`, `/tokenize` and `/completion`).

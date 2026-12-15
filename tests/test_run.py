@@ -87,3 +87,38 @@ def test_a_failed_request_does_not_stop_the_chain():
     written = []
     failed = run_chain(runner, [(0, 0, TASK), (1, 0, TASK)], written.append)
     assert failed == 1 and [r["sample"] for r in written] == [1] and written[0]["single_shot_pass"]
+
+
+def test_failed_jobs_make_the_run_exit_with_an_error(tmp_path, monkeypatch):
+    import json
+    import shutil
+    import sys
+
+    import httpx
+    import pytest
+
+    from minibench import run
+
+    class Client(FakeClient):
+        def __init__(self, url):
+            super().__init__([fence(TASK.reference)])
+
+        def wait_ready(self):
+            pass
+
+        def server_props(self):
+            return {}
+
+        def complete(self, messages, **kw):
+            raise httpx.ConnectError("server went away")
+
+    (tmp_path / "results").mkdir()
+    shutil.copy(run.ROOT / "results" / "validation.json", tmp_path / "results")
+    monkeypatch.setattr(run, "ROOT", tmp_path)
+    monkeypatch.setattr(run, "ChatClient", Client)
+    argv = ["run", "--tag", "fake", "--no-greedy", "--samples", "1", "--tasks", TASK.id]
+    monkeypatch.setattr(sys, "argv", argv)
+    with pytest.raises(SystemExit, match="1 job"):
+        run.main()
+    meta = json.loads((tmp_path / "results" / "fake" / "run_meta.json").read_text())
+    assert meta["runs"][-1]["jobs_failed"] == 1 and meta["runs"][-1]["jobs_done"] == 0

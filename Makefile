@@ -7,9 +7,11 @@ PY ?= .venv/bin/python
 SAMPLES ?= 5
 SAMPLES_7B ?= 3
 MODELS ?= qwen2.5-coder-1.5b llama-3.2-3b qwen2.5-coder-7b
+SERVE ?= ./scripts/serve_model.sh
+DOCKER ?= docker
 export LLM_URL ?= http://127.0.0.1:8082
 
-.PHONY: help all venv lint format test validate run audit analyze
+.PHONY: help all venv lint format test validate run run-models audit analyze
 
 help:  ## list the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-10s %s\n", $$1, $$2}'
@@ -32,14 +34,19 @@ validate:  ## check every task: reference passes, stub fails, examples match
 	$(PY) -m minibench.validate
 
 run: validate  ## serve each model in turn and generate and score (needs Docker)
+	$(MAKE) run-models
+
+# Stops at the first failed step (a failed job included) and stops that model's server first.
+run-models:  ## the model part of `run`, without the task validation
 	for m in $(MODELS); do \
 	  n=$(SAMPLES); [ $$m = qwen2.5-coder-7b ] && n=$(SAMPLES_7B); \
-	  MODEL_NAME=$$m ./scripts/serve_model.sh && \
+	  MODEL_NAME=$$m $(SERVE) || exit 1; \
 	  $(PY) -m minibench.throughput --tag $$m && \
 	  $(PY) -m minibench.run --tag $$m --samples 0 && \
 	  $(PY) -m minibench.audit --serving $$m && \
 	  $(PY) -m minibench.run --tag $$m --no-greedy --samples $$n --sample-repair-rounds 0 --order task; \
-	  docker stop minibench-llm; \
+	  status=$$?; $(DOCKER) stop minibench-llm; \
+	  [ $$status -eq 0 ] || exit $$status; \
 	done
 
 audit:  ## harness audit written to results/harness_audit.json

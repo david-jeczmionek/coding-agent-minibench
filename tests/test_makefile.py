@@ -1,0 +1,60 @@
+"""`make run-models` with stand-ins for the model server, Docker and Python (no model needed)."""
+
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+
+pytestmark = pytest.mark.skipif(shutil.which("make") is None, reason="needs make")
+
+
+def run_models(tmp_path: Path, python_exit: int, serve_exit: int = 0):
+    """Runs the target for two models; every stand-in logs its command line and exits as told."""
+    log = tmp_path / "calls.log"
+    stubs = {}
+    for name, code in (("serve", serve_exit), ("docker", 0), ("python", python_exit)):
+        path = tmp_path / name
+        path.write_text(f'#!/bin/sh\necho "{name} $*" >> "{log}"\nexit {code}\n')
+        path.chmod(0o755)
+        stubs[name] = path
+    result = subprocess.run(
+        [
+            "make",
+            "--no-print-directory",
+            "run-models",
+            "MODELS=model-a model-b",
+            f"PY={stubs['python']}",
+            f"SERVE={stubs['serve']}",
+            f"DOCKER={stubs['docker']}",
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+    )
+    calls = log.read_text().splitlines() if log.exists() else []
+    return result.returncode, calls
+
+
+def test_every_model_runs_when_all_steps_succeed(tmp_path):
+    code, calls = run_models(tmp_path, python_exit=0)
+    assert code == 0
+    assert calls.count("docker stop minibench-llm") == 2
+    assert sum(c.startswith("python -m minibench.run --tag model-b") for c in calls) == 2
+
+
+def test_a_failed_step_stops_the_server_and_the_loop(tmp_path):
+    code, calls = run_models(tmp_path, python_exit=1)
+    assert code != 0
+    assert calls == [
+        "serve ",
+        "python -m minibench.throughput --tag model-a",
+        "docker stop minibench-llm",
+    ]
+
+
+def test_a_failed_server_start_stops_before_any_step(tmp_path):
+    code, calls = run_models(tmp_path, python_exit=0, serve_exit=1)
+    assert code != 0 and calls == ["serve "]

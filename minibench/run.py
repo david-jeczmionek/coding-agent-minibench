@@ -298,15 +298,18 @@ def main() -> None:
                     flush=True,
                 )
 
-        for fut in as_completed(
-            [pool.submit(run_chain, runner, c, write, deadline) for c in chains]
-        ):
+        failed = sum(
             fut.result()
+            for fut in as_completed(
+                [pool.submit(run_chain, runner, c, write, deadline) for c in chains]
+            )
+        )
     meta["runs"].append(
         {
             "date": time.strftime("%Y-%m-%d %H:%M"),
             "jobs_planned": len(jobs),
             "jobs_done": n_done,
+            "jobs_failed": failed,
             "wall_seconds": round(time.monotonic() - started),
             "samples_requested": args.samples,
             "deadline": args.deadline or None,
@@ -320,6 +323,8 @@ def main() -> None:
         }
     )
     meta_path.write_text(json.dumps(meta, indent=1) + "\n")
+    if failed:
+        raise SystemExit(f"{failed} job(s) failed; rerun the same command to run them again")
 
 
 if __name__ == "__main__":
