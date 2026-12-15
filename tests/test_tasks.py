@@ -1,4 +1,5 @@
-"""Every task is well-formed: reference passes, stub and given code fail (see minibench.validate)."""
+"""Every task is well-formed: the reference passes, the stub and given code fail."""
+
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest

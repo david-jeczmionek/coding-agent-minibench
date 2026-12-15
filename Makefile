@@ -9,18 +9,29 @@ SAMPLES_7B ?= 3
 MODELS ?= qwen2.5-coder-1.5b llama-3.2-3b qwen2.5-coder-7b
 export LLM_URL ?= http://127.0.0.1:8082
 
-.PHONY: all venv test validate run audit analyze
+.PHONY: help all venv lint format test validate run audit analyze
 
-venv:
-	python3.11 -m venv .venv && $(PY) -m pip install -r requirements.txt
+help:  ## list the targets
+	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-10s %s\n", $$1, $$2}'
 
-test:
+venv:  ## create .venv with the runtime and lint dependencies
+	python3.11 -m venv .venv && $(PY) -m pip install -r requirements-dev.txt
+
+lint:  ## ruff check and ruff format --check
+	$(PY) -m ruff check .
+	$(PY) -m ruff format --check .
+
+format:  ## apply ruff format and the safe ruff fixes
+	$(PY) -m ruff check --fix .
+	$(PY) -m ruff format .
+
+test:  ## fast tests, including validation of every task (what CI runs)
 	$(PY) -m pytest -q -m "not slow"
 
-validate:
+validate:  ## check every task: reference passes, stub fails, examples match
 	$(PY) -m minibench.validate
 
-run: validate
+run: validate  ## serve each model in turn and generate and score (needs Docker)
 	for m in $(MODELS); do \
 	  n=$(SAMPLES); [ $$m = qwen2.5-coder-7b ] && n=$(SAMPLES_7B); \
 	  MODEL_NAME=$$m ./scripts/serve_model.sh && \
@@ -31,10 +42,10 @@ run: validate
 	  docker stop minibench-llm; \
 	done
 
-audit:
+audit:  ## harness audit written to results/harness_audit.json
 	$(PY) -m minibench.audit
 
-analyze:
+analyze:  ## summary.json, summary.md and figures from the stored results
 	$(PY) -m minibench.analyze
 
-all: test run audit analyze
+all: test run audit analyze  ## the whole reproduction

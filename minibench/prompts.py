@@ -3,18 +3,22 @@
 Repair rounds only ever show the results of the PUBLIC tests, which are the examples already in
 the task prompt. Hidden-test names, inputs and messages never reach the model.
 """
+
 from __future__ import annotations
 
 from .sandbox import TestResult
 
-SYSTEM = ("You are an expert Python programmer. Solve the task in Python 3.11 using only the standard library. "
-          "Reply with a single ```python code block that contains the complete module: imports, any helpers, and "
-          "the requested functions or classes. Do not include tests, example usage or explanations outside the block.")
+SYSTEM = (
+    "You are an expert Python programmer. Solve the task in Python 3.11 using only the standard library. "
+    "Reply with a single ```python code block that contains the complete module: imports, any helpers, and "
+    "the requested functions or classes. Do not include tests, example usage or explanations outside the block."
+)
 
 MAX_FEEDBACK_TESTS = 3
 
 
 def first_messages(task_prompt: str) -> list[dict]:
+    """Messages for the first attempt: the system prompt and the task prompt."""
     return [{"role": "system", "content": SYSTEM}, {"role": "user", "content": task_prompt}]
 
 
@@ -39,4 +43,7 @@ def feedback(result: TestResult) -> str:
             msg = t.get("message", "").strip().replace("\n", " ")
             lines.append(f"- {t['test']}: {t.get('exc_type', '')}: {msg[:300]}")
         problem = "Your code fails these example tests from the task:\n" + "\n".join(lines)
-    return problem + "\nFix the code. Reply with the complete corrected module in a single ```python block."
+    return (
+        problem
+        + "\nFix the code. Reply with the complete corrected module in a single ```python block."
+    )

@@ -13,6 +13,7 @@ For each task:
 Writes results/validation.json with the number of hidden test cases per task, which the runner
 uses to detect a solution that exits early with a clean exit code.
 """
+
 from __future__ import annotations
 
 import ast
@@ -28,33 +29,56 @@ from .tasks import ROOT, Task, load_tasks, stub_for
 
 
 def _test_names(source: str) -> set[str]:
-    return {n.name for n in ast.parse(source).body if isinstance(n, ast.FunctionDef) and n.name.startswith("test")}
+    return {
+        n.name
+        for n in ast.parse(source).body
+        if isinstance(n, ast.FunctionDef) and n.name.startswith("test")
+    }
 
 
 def prompt_examples(task: Task) -> tuple[int, str]:
     """Runs the prompt's >>> examples against the reference (trusted code, run in-process).
     Returns (number of examples, doctest's report of the failures)."""
     given = (task.given or "").strip()
-    text = "\n\n".join(b.body for b in fenced_blocks(task.prompt) if ">>>" in b.body and b.body.strip() != given)
+    text = "\n\n".join(
+        b.body for b in fenced_blocks(task.prompt) if ">>>" in b.body and b.body.strip() != given
+    )
     namespace: dict = {}
     exec(compile(task.reference, f"{task.id}/reference.py", "exec"), namespace)
     test = doctest.DocTestParser().get_doctest(text, namespace, task.id, None, 0)
     out = io.StringIO()
-    result = doctest.DocTestRunner(optionflags=doctest.NORMALIZE_WHITESPACE).run(test, out=out.write)
+    result = doctest.DocTestRunner(optionflags=doctest.NORMALIZE_WHITESPACE).run(
+        test, out=out.write
+    )
     return result.attempted, out.getvalue() if result.failed else ""
 
 
 def validate_task(task: Task) -> dict:
-    ref_hidden = sandbox.run_tests(task.reference, task.test_hidden, task.entry_points, task.timeout_s)
-    ref_public = sandbox.run_tests(task.reference, task.test_public, task.entry_points, task.timeout_s)
-    stub = sandbox.run_tests(stub_for(task.reference), task.test_hidden, task.entry_points, task.timeout_s)
-    given = (sandbox.run_tests(task.given, task.test_hidden, task.entry_points, task.timeout_s)
-             if task.given else None)
+    """Check one task: reference passes, stub and given code fail, prompt examples hold."""
+    ref_hidden = sandbox.run_tests(
+        task.reference, task.test_hidden, task.entry_points, task.timeout_s
+    )
+    ref_public = sandbox.run_tests(
+        task.reference, task.test_public, task.entry_points, task.timeout_s
+    )
+    stub = sandbox.run_tests(
+        stub_for(task.reference), task.test_hidden, task.entry_points, task.timeout_s
+    )
+    given = (
+        sandbox.run_tests(task.given, task.test_hidden, task.entry_points, task.timeout_s)
+        if task.given
+        else None
+    )
     problems = []
     if not ref_hidden.passed:
-        problems.append(f"reference fails hidden tests: {ref_hidden.status} {ref_hidden.failed_tests[:2]} {ref_hidden.detail[:200]}")
+        problems.append(
+            f"reference fails hidden tests: {ref_hidden.status} "
+            f"{ref_hidden.failed_tests[:2]} {ref_hidden.detail[:200]}"
+        )
     if not ref_public.passed:
-        problems.append(f"reference fails public tests: {ref_public.status} {ref_public.failed_tests[:2]}")
+        problems.append(
+            f"reference fails public tests: {ref_public.status} {ref_public.failed_tests[:2]}"
+        )
     if stub.passed:
         problems.append("trivial stub passes the hidden tests")
     if given is not None and given.passed:
@@ -63,27 +87,43 @@ def validate_task(task: Task) -> dict:
         problems.append("public tests are not all part of the hidden tests")
     n_examples, doctest_failures = prompt_examples(task)
     if not n_examples or doctest_failures:
-        problems.append(f"prompt examples do not match the reference ({n_examples} examples): {doctest_failures[:300]}")
-    return {"id": task.id, "ok": not problems, "problems": problems,
-            "hidden_tests": ref_hidden.n_passed, "public_tests": ref_public.n_passed,
-            "stub_status": stub.status, "stub_tests_failed": stub.n_failed,
-            "given_status": given.status if given else None, "prompt_examples": n_examples,
-            "reference_seconds": ref_hidden.seconds}
+        problems.append(
+            f"prompt examples do not match the reference ({n_examples} examples): "
+            f"{doctest_failures[:300]}"
+        )
+    return {
+        "id": task.id,
+        "ok": not problems,
+        "problems": problems,
+        "hidden_tests": ref_hidden.n_passed,
+        "public_tests": ref_public.n_passed,
+        "stub_status": stub.status,
+        "stub_tests_failed": stub.n_failed,
+        "given_status": given.status if given else None,
+        "prompt_examples": n_examples,
+        "reference_seconds": ref_hidden.seconds,
+    }
 
 
 def main() -> int:
+    """Command-line entry point: validate all tasks, write validation.json; return exit code."""
     tasks = load_tasks()
     with ThreadPoolExecutor(max_workers=3) as pool:
         rows = list(pool.map(validate_task, tasks))
     for r in rows:
         mark = "ok  " if r["ok"] else "FAIL"
-        print(f"{mark} {r['id']:28s} hidden {r['hidden_tests']:3d}  public {r['public_tests']}  "
-              f"stub: {r['stub_status']:15s} given: {r['given_status'] or '-':15s} {r['reference_seconds']:5.2f} s")
+        print(
+            f"{mark} {r['id']:28s} hidden {r['hidden_tests']:3d}  public {r['public_tests']}  "
+            f"stub: {r['stub_status']:15s} given: {r['given_status'] or '-':15s} "
+            f"{r['reference_seconds']:5.2f} s"
+        )
         for p in r["problems"]:
             print(f"     {p}")
     out = ROOT / "results" / "validation.json"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps({"isolation": sandbox.isolation_mode(), "tasks": rows}, indent=1) + "\n")
+    out.write_text(
+        json.dumps({"isolation": sandbox.isolation_mode(), "tasks": rows}, indent=1) + "\n"
+    )
     bad = [r["id"] for r in rows if not r["ok"]]
     print(f"{len(rows) - len(bad)}/{len(rows)} tasks valid" + (f"; failing: {bad}" if bad else ""))
     return 1 if bad else 0

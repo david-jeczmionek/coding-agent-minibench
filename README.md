@@ -189,7 +189,8 @@ Offline: install, test, and rebuild the audit, tables and figures from the store
 git clone https://github.com/david-jeczmionek/coding-agent-minibench.git
 cd coding-agent-minibench
 python3.11 -m venv .venv && source .venv/bin/activate    # any Python >= 3.11 works
-pip install -r requirements.txt
+pip install -r requirements-dev.txt        # adds ruff, pinned, for make lint
+make lint                                  # ruff check and ruff format --check
 make test                                  # 61 tests incl. validation of all 29 tasks, about 80 s
 python -m minibench.audit                  # offline harness audit, about 30 s
 python -m minibench.analyze                # results/summary.*, docs/images/, about 3 s
@@ -264,6 +265,7 @@ minibench/
   passk.py             unbiased pass@k and bootstrap intervals
   analyze.py           tables (results/summary.json, summary.md) and figures
   throughput.py        tokens per second before a run -> results/throughput.json
+  jsonl.py             reader for the JSON-lines result files
 results/<model>/       samples.jsonl (current records), superseded.jsonl (replaced after a prompt fix), run_meta.json
 scripts/serve_model.sh pinned model download and llama-server in Docker
 tests/                 harness tests (test_serving.py needs a model server and is marked slow)

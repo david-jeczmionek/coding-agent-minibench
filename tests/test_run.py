@@ -1,4 +1,5 @@
 """The agent loop, prompt versioning and job planning, with a fake model (no server needed)."""
+
 import dataclasses
 
 from minibench.run import Runner, plan_chains, prompt_sha
@@ -16,8 +17,13 @@ class FakeClient:
     def complete(self, messages, **kw):
         self.calls.append(messages)
         text = self.replies.pop(0) if len(self.replies) > 1 else self.replies[0]
-        return {"text": text, "finish_reason": "stopped_by_client", "prompt_tokens": 10, "completion_tokens": 5,
-                "seconds": 0.0}
+        return {
+            "text": text,
+            "finish_reason": "stopped_by_client",
+            "prompt_tokens": 10,
+            "completion_tokens": 5,
+            "seconds": 0.0,
+        }
 
 
 def fence(code):
@@ -32,14 +38,22 @@ def test_reference_passes_in_one_round():
 
 
 def test_repair_rounds_only_see_public_failures_and_samples_can_skip_them():
-    wrong = "def to_metres(v, u):\n    return 0\n\ndef register_unit(n, f):\n    pass\n\ndef convert(v, a, b):\n    return 0\n"
+    wrong = (
+        "def to_metres(v, u):\n    return 0\n\n"
+        "def register_unit(n, f):\n    pass\n\n"
+        "def convert(v, a, b):\n    return 0\n"
+    )
     client = FakeClient([fence(wrong)])
     greedy = Runner(client, {}, repair_rounds=2, sample_repair_rounds=0).run_job(TASK, 0, None)
     assert greedy["rounds"] == 3 and not greedy["repair_pass"]
     feedback = client.calls[1][-1]["content"]
     assert "example tests" in feedback and "hidden" not in feedback.lower()
-    sampled = Runner(FakeClient([fence(wrong)]), {}, repair_rounds=2, sample_repair_rounds=0).run_job(TASK, 0, 3)
-    assert sampled["rounds"] == 1 and sampled["repair_rounds"] == 0 and sampled["temperature"] == 0.8
+    sampled = Runner(
+        FakeClient([fence(wrong)]), {}, repair_rounds=2, sample_repair_rounds=0
+    ).run_job(TASK, 0, 3)
+    assert (
+        sampled["rounds"] == 1 and sampled["repair_rounds"] == 0 and sampled["temperature"] == 0.8
+    )
 
 
 def test_prompt_hash_changes_with_the_prompt():

@@ -13,6 +13,7 @@ opening fence. That matters because models copy the prompt's fenced ``>>>`` exam
 docstrings: an indented "```python" or "```" line inside a docstring is code, not the end of the
 block. A regex that closes the block at the first "```" anywhere cuts such a solution in half.
 """
+
 from __future__ import annotations
 
 import re
@@ -24,6 +25,8 @@ _OPEN = re.compile(r"^(?P<indent>[ \t]*)(?P<ticks>`{3,}|~{3,})[ \t]*(?P<lang>[^`
 
 @dataclass(frozen=True)
 class Block:
+    """A fenced code block of a model reply: its language tag, body and whether it was closed."""
+
     lang: str
     body: str
     closed: bool
@@ -48,7 +51,7 @@ def fenced_blocks(reply: str) -> list[Block]:
         body, j, closed = [], i + 1, False
         while j < len(lines):
             line = lines[j]
-            if close.match(line) and _expand(line[:len(line) - len(line.lstrip())]) <= indent + 3:
+            if close.match(line) and _expand(line[: len(line) - len(line.lstrip())]) <= indent + 3:
                 closed = True
                 break
             # strip the fence's own indentation (a fence inside a Markdown list item)
@@ -63,7 +66,14 @@ def fenced_blocks(reply: str) -> list[Block]:
 
 
 def _defines(code: str, name: str) -> bool:
-    return re.search(rf"^\s*(?:async\s+def|def|class)\s+{re.escape(name)}\b|^{re.escape(name)}\s*[:=]", code, re.M) is not None
+    return (
+        re.search(
+            rf"^\s*(?:async\s+def|def|class)\s+{re.escape(name)}\b|^{re.escape(name)}\s*[:=]",
+            code,
+            re.M,
+        )
+        is not None
+    )
 
 
 def _compiles(code: str) -> bool:
@@ -75,6 +85,7 @@ def _compiles(code: str) -> bool:
 
 
 def python_blocks(reply: str) -> list[str]:
+    """Bodies of the Python-tagged (or untagged) fenced blocks of `reply`, in order."""
     return [b.body for b in fenced_blocks(reply) if b.lang in _PYTHON]
 
 
@@ -99,5 +110,10 @@ def has_complete_solution(text: str, entry_points: tuple[str, ...] | list[str]) 
     unless the model would have written a second, corrected solution after the first (the
     system prompt asks for a single block). A closed block that does not compile does not stop
     the stream, so a model that notices its own mistake can still write the fixed version."""
-    return any(b.closed and b.lang in _PYTHON and all(_defines(b.body, n) for n in entry_points) and _compiles(b.body)
-               for b in fenced_blocks(text))
+    return any(
+        b.closed
+        and b.lang in _PYTHON
+        and all(_defines(b.body, n) for n in entry_points)
+        and _compiles(b.body)
+        for b in fenced_blocks(text)
+    )

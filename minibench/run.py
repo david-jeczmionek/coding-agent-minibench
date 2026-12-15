@@ -23,6 +23,7 @@ no longer count as done (and the analysis skips them), so a rerun regenerates ex
 `--sample-repair-rounds 0` scores the sampled runs single-shot only, which costs about a third of
 the tokens of a run with two repair rounds.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -32,16 +33,18 @@ import platform
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from pathlib import Path
 
 from . import prompts, sandbox
 from .client import LLM_URL, ChatClient
 from .extract import extract_code, has_complete_solution
+from .jsonl import read_jsonl
 from .tasks import ROOT, Task, load_tasks
 
 TEMPERATURE = 0.8
 TOP_P = 0.95
-MAX_TOKENS = 1024  # the longest greedy reply used 726 tokens; a 768 cap left no room for sampled ones
+MAX_TOKENS = (
+    1024  # the longest greedy reply used 726 tokens; a 768 cap left no room for sampled ones
+)
 REPAIR_ROUNDS = 2
 SANDBOX_SLOTS = 2  # concurrent test processes (CPU budget shared with the model server)
 
@@ -57,23 +60,40 @@ def prompt_sha(task: Task) -> str:
 
 
 class Runner:
-    def __init__(self, client: ChatClient, expected: dict, repair_rounds: int = REPAIR_ROUNDS,
-                 max_tokens: int = MAX_TOKENS, sample_repair_rounds: int | None = None):
+    """Runs one task through the first attempt and the repair rounds, scoring every attempt."""
+
+    def __init__(
+        self,
+        client: ChatClient,
+        expected: dict,
+        repair_rounds: int = REPAIR_ROUNDS,
+        max_tokens: int = MAX_TOKENS,
+        sample_repair_rounds: int | None = None,
+    ):
         """repair_rounds applies to the greedy run, sample_repair_rounds (default: the same) to the
         sampled runs, so that a tight budget can spend its tokens on more single-shot samples."""
         self.client, self.expected = client, expected
         self.repair_rounds, self.max_tokens = repair_rounds, max_tokens
-        self.sample_repair_rounds = repair_rounds if sample_repair_rounds is None else sample_repair_rounds
+        self.sample_repair_rounds = (
+            repair_rounds if sample_repair_rounds is None else sample_repair_rounds
+        )
         self._sandbox = threading.Semaphore(SANDBOX_SLOTS)
 
     def _score(self, task: Task, code: str) -> tuple[sandbox.TestResult, sandbox.TestResult]:
         with self._sandbox:
             public = sandbox.run_tests(code, task.test_public, task.entry_points, task.timeout_s)
-            hidden = sandbox.run_tests(code, task.test_hidden, task.entry_points, task.timeout_s,
-                                       expected_tests=self.expected.get(task.id))
+            hidden = sandbox.run_tests(
+                code,
+                task.test_hidden,
+                task.entry_points,
+                task.timeout_s,
+                expected_tests=self.expected.get(task.id),
+            )
         return public, hidden
 
-    def run_job(self, task: Task, task_index: int, sample: int | None, deadline: float | None = None) -> dict | None:
+    def run_job(
+        self, task: Task, task_index: int, sample: int | None, deadline: float | None = None
+    ) -> dict | None:
         """sample None is the greedy run. Sampled runs that would start after `deadline` (a
         time.time() value) are skipped and return None; greedy runs always run."""
         if sample is not None and deadline is not None and time.time() > deadline:
@@ -83,26 +103,52 @@ class Runner:
         messages = prompts.first_messages(task.prompt)
         attempts = []
         for round_ in range(repair_rounds + 1):
-            reply = self.client.complete(messages, temperature=temperature, top_p=TOP_P, max_tokens=self.max_tokens,
-                                         seed=_seed(task_index, -1 if sample is None else sample, round_),
-                                         stop_when=lambda text: has_complete_solution(text, task.entry_points))
+            reply = self.client.complete(
+                messages,
+                temperature=temperature,
+                top_p=TOP_P,
+                max_tokens=self.max_tokens,
+                seed=_seed(task_index, -1 if sample is None else sample, round_),
+                stop_when=lambda text: has_complete_solution(text, task.entry_points),
+            )
             code, method = extract_code(reply["text"], task.entry_points)
             public, hidden = self._score(task, code)
-            attempts.append({"round": round_, "reply": reply["text"], "code": code, "extraction": method,
-                             "finish_reason": reply["finish_reason"], "prompt_tokens": reply["prompt_tokens"],
-                             "max_tokens": self.max_tokens,
-                             "completion_tokens": reply["completion_tokens"], "llm_seconds": reply["seconds"],
-                             "public": public.to_dict(), "hidden": hidden.to_dict()})
+            attempts.append(
+                {
+                    "round": round_,
+                    "reply": reply["text"],
+                    "code": code,
+                    "extraction": method,
+                    "finish_reason": reply["finish_reason"],
+                    "prompt_tokens": reply["prompt_tokens"],
+                    "max_tokens": self.max_tokens,
+                    "completion_tokens": reply["completion_tokens"],
+                    "llm_seconds": reply["seconds"],
+                    "public": public.to_dict(),
+                    "hidden": hidden.to_dict(),
+                }
+            )
             if public.passed or round_ == repair_rounds:
                 break
-            messages = messages + [{"role": "assistant", "content": reply["text"]},
-                                   {"role": "user", "content": prompts.feedback(public)}]
-        return {"task": task.id, "category": task.category, "difficulty": task.difficulty,
-                "sample": "greedy" if sample is None else sample, "temperature": temperature,
-                "prompt_sha": prompt_sha(task), "repair_rounds": repair_rounds,
-                "single_shot_pass": attempts[0]["hidden"]["passed"], "repair_pass": attempts[-1]["hidden"]["passed"],
-                "single_shot_status": attempts[0]["hidden"]["status"], "final_status": attempts[-1]["hidden"]["status"],
-                "rounds": len(attempts), "attempts": attempts}
+            messages = messages + [
+                {"role": "assistant", "content": reply["text"]},
+                {"role": "user", "content": prompts.feedback(public)},
+            ]
+        return {
+            "task": task.id,
+            "category": task.category,
+            "difficulty": task.difficulty,
+            "sample": "greedy" if sample is None else sample,
+            "temperature": temperature,
+            "prompt_sha": prompt_sha(task),
+            "repair_rounds": repair_rounds,
+            "single_shot_pass": attempts[0]["hidden"]["passed"],
+            "repair_pass": attempts[-1]["hidden"]["passed"],
+            "single_shot_status": attempts[0]["hidden"]["status"],
+            "final_status": attempts[-1]["hidden"]["status"],
+            "rounds": len(attempts),
+            "attempts": attempts,
+        }
 
 
 def plan_chains(jobs: list[tuple], tasks: list[Task], order: str) -> list[list[tuple]]:
@@ -130,7 +176,10 @@ def run_chain(runner: Runner, chain: list[tuple], write, deadline: float | None 
         try:
             rec = runner.run_job(t, i, s, deadline)
         except Exception as e:  # noqa: BLE001
-            print(f"job {t.id}/{s} failed and is left for a rerun: {type(e).__name__}: {e}", flush=True)
+            print(
+                f"job {t.id}/{s} failed and is left for a rerun: {type(e).__name__}: {e}",
+                flush=True,
+            )
             failed += 1
             continue
         if rec is not None:
@@ -139,6 +188,7 @@ def run_chain(runner: Runner, chain: list[tuple], write, deadline: float | None 
 
 
 def expected_counts() -> dict:
+    """Return the per-task test counts recorded by `minibench.validate`; exit if it has not run."""
     path = ROOT / "results" / "validation.json"
     if not path.exists():
         raise SystemExit("run `python -m minibench.validate` first")
@@ -146,23 +196,41 @@ def expected_counts() -> dict:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    """Command-line entry point: generate and score the selected tasks and samples."""
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     ap.add_argument("--tag", required=True, help="results/<tag>/")
     ap.add_argument("--model-label", default="")
     ap.add_argument("--url", default=LLM_URL)
     ap.add_argument("--samples", type=int, default=10, help="temperature-0.8 samples per task")
     ap.add_argument("--no-greedy", action="store_true")
-    ap.add_argument("--repair-rounds", type=int, default=REPAIR_ROUNDS, help="repair rounds of the greedy run")
-    ap.add_argument("--sample-repair-rounds", type=int, default=None,
-                    help="repair rounds of the sampled runs (default: --repair-rounds)")
+    ap.add_argument(
+        "--repair-rounds", type=int, default=REPAIR_ROUNDS, help="repair rounds of the greedy run"
+    )
+    ap.add_argument(
+        "--sample-repair-rounds",
+        type=int,
+        default=None,
+        help="repair rounds of the sampled runs (default: --repair-rounds)",
+    )
     ap.add_argument("--max-tokens", type=int, default=MAX_TOKENS)
-    ap.add_argument("--workers", type=int, default=4, help="concurrent requests (match llama-server -np)")
+    ap.add_argument(
+        "--workers", type=int, default=4, help="concurrent requests (match llama-server -np)"
+    )
     ap.add_argument("--tasks", default="", help="comma-separated task ids (default: all)")
     ap.add_argument("--hardware", default=f"{platform.machine()} CPU")
-    ap.add_argument("--deadline", default="", help="HH:MM local time: start no new sampled runs after it")
-    ap.add_argument("--order", choices=("breadth", "task"), default="breadth",
-                    help="breadth: sample 0 of every task, then sample 1, ... (a run stopped early stays balanced); "
-                         "task: all samples of a task in a row (reuses the server's prompt cache)")
+    ap.add_argument(
+        "--deadline", default="", help="HH:MM local time: start no new sampled runs after it"
+    )
+    ap.add_argument(
+        "--order",
+        choices=("breadth", "task"),
+        default="breadth",
+        help="breadth: sample 0 of every task, then sample 1, ... "
+        "(a run stopped early stays balanced); "
+        "task: all samples of a task in a row (reuses the server's prompt cache)",
+    )
     args = ap.parse_args()
     deadline = None
     if args.deadline:
@@ -181,25 +249,40 @@ def main() -> None:
     current = {t.id: prompt_sha(t) for t in tasks}
     done = set()
     if samples_path.exists():
-        for line in open(samples_path):
-            r = json.loads(line)
+        for r in read_jsonl(samples_path):
             if r.get("prompt_sha") == current.get(r["task"]):
                 done.add((r["task"], r["sample"]))
 
     order = ([None] if not args.no_greedy else []) + list(range(args.samples))
-    jobs = [(s, i, t) for s in order for i, t in enumerate(tasks) if (t.id, "greedy" if s is None else s) not in done]
+    jobs = [
+        (s, i, t)
+        for s in order
+        for i, t in enumerate(tasks)
+        if (t.id, "greedy" if s is None else s) not in done
+    ]
     chains = plan_chains(jobs, tasks, args.order)
     client = ChatClient(args.url)
     client.wait_ready()
-    runner = Runner(client, expected, args.repair_rounds, args.max_tokens, args.sample_repair_rounds)
+    runner = Runner(
+        client, expected, args.repair_rounds, args.max_tokens, args.sample_repair_rounds
+    )
     meta_path = out_dir / "run_meta.json"
     meta = json.loads(meta_path.read_text()) if meta_path.exists() else {"runs": []}
-    meta.update(model=args.model_label or args.tag, hardware=args.hardware, server=client.server_props(),
-                isolation=sandbox.isolation_mode(), temperature=TEMPERATURE, top_p=TOP_P,
-                max_tokens=args.max_tokens, repair_rounds=args.repair_rounds, workers=args.workers)
+    meta.update(
+        model=args.model_label or args.tag,
+        hardware=args.hardware,
+        server=client.server_props(),
+        isolation=sandbox.isolation_mode(),
+        temperature=TEMPERATURE,
+        top_p=TOP_P,
+        max_tokens=args.max_tokens,
+        repair_rounds=args.repair_rounds,
+        workers=args.workers,
+    )
     print(f"{len(jobs)} jobs to run ({len(done)} already done)", flush=True)
     started, lock, n_done = time.monotonic(), threading.Lock(), 0
     with ThreadPoolExecutor(max_workers=args.workers) as pool, open(samples_path, "a") as f:
+
         def write(rec: dict) -> None:
             nonlocal n_done
             with lock:
@@ -207,18 +290,35 @@ def main() -> None:
                 f.flush()
                 n_done += 1
                 tokens = sum(a["completion_tokens"] for a in rec["attempts"])
-                print(f"{n_done:4d}/{len(jobs)} {rec['task']:28s} {str(rec['sample']):6s} "
-                      f"single {int(rec['single_shot_pass'])} repair {int(rec['repair_pass'])} rounds {rec['rounds']} "
-                      f"{rec['single_shot_status']:15s} {tokens:4d} tok  {time.monotonic() - started:6.0f} s", flush=True)
+                print(
+                    f"{n_done:4d}/{len(jobs)} {rec['task']:28s} {str(rec['sample']):6s} "
+                    f"single {int(rec['single_shot_pass'])} repair {int(rec['repair_pass'])} "
+                    f"rounds {rec['rounds']} {rec['single_shot_status']:15s} {tokens:4d} tok  "
+                    f"{time.monotonic() - started:6.0f} s",
+                    flush=True,
+                )
 
-        for fut in as_completed([pool.submit(run_chain, runner, c, write, deadline) for c in chains]):
+        for fut in as_completed(
+            [pool.submit(run_chain, runner, c, write, deadline) for c in chains]
+        ):
             fut.result()
-    meta["runs"].append({"date": time.strftime("%Y-%m-%d %H:%M"), "jobs_planned": len(jobs), "jobs_done": n_done,
-                         "wall_seconds": round(time.monotonic() - started), "samples_requested": args.samples,
-                         "deadline": args.deadline or None, "greedy": not args.no_greedy,
-                         "repair_rounds": args.repair_rounds, "sample_repair_rounds": runner.sample_repair_rounds,
-                         "max_tokens": args.max_tokens, "order": args.order, "hardware": args.hardware,
-                         "server": meta["server"]})
+    meta["runs"].append(
+        {
+            "date": time.strftime("%Y-%m-%d %H:%M"),
+            "jobs_planned": len(jobs),
+            "jobs_done": n_done,
+            "wall_seconds": round(time.monotonic() - started),
+            "samples_requested": args.samples,
+            "deadline": args.deadline or None,
+            "greedy": not args.no_greedy,
+            "repair_rounds": args.repair_rounds,
+            "sample_repair_rounds": runner.sample_repair_rounds,
+            "max_tokens": args.max_tokens,
+            "order": args.order,
+            "hardware": args.hardware,
+            "server": meta["server"],
+        }
+    )
     meta_path.write_text(json.dumps(meta, indent=1) + "\n")
 
 

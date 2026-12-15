@@ -18,6 +18,7 @@ This keeps a buggy or careless solution (infinite loop, huge output, stray netwo
 writes) from affecting the machine or the benchmark. It is not a security boundary against code
 written to escape it; for that, run the harness inside a container with --network none.
 """
+
 from __future__ import annotations
 
 import ast
@@ -34,11 +35,11 @@ from dataclasses import asdict, dataclass, field
 from functools import lru_cache
 from pathlib import Path
 
-MEMORY_LIMIT_BYTES = 2 * 1024 ** 3
+MEMORY_LIMIT_BYTES = 2 * 1024**3
 # The test file's time limit is enforced inside the process (see CONFTEST); the parent kills the
 # process group only this many seconds later, for code that never returns to the interpreter.
 KILL_GRACE_S = 3.0
-FILE_SIZE_LIMIT_BYTES = 50 * 1024 ** 2
+FILE_SIZE_LIMIT_BYTES = 50 * 1024**2
 OUTPUT_LIMIT_CHARS = 4000
 
 CONFTEST = r'''
@@ -54,14 +55,25 @@ import pytest
 
 # Tasks allow the standard library only. Block anything else, so a solution that imports numpy
 # fails the same way on every machine, whatever happens to be installed next to pytest.
-_ALLOWED = set(sys.stdlib_module_names) | {"pytest", "_pytest", "pluggy", "iniconfig", "packaging", "py",
-                                            "solution", "test_task", "conftest"}
+_ALLOWED = set(sys.stdlib_module_names) | {
+    "pytest",
+    "_pytest",
+    "pluggy",
+    "iniconfig",
+    "packaging",
+    "py",
+    "solution",
+    "test_task",
+    "conftest",
+}
 
 
 class _StdlibOnly(importlib.abc.MetaPathFinder):
     def find_spec(self, fullname, path=None, target=None):
         if fullname.split(".")[0] not in _ALLOWED:
-            raise ModuleNotFoundError(f"No module named {fullname!r} (only the standard library is available)")
+            raise ModuleNotFoundError(
+                f"No module named {fullname!r} (only the standard library is available)"
+            )
         return None
 
 
@@ -151,12 +163,13 @@ SANDBOX_PROFILE = """(version 1)
 (deny network*)
 (deny file-write*)
 (allow file-write* (subpath "{workdir}") (literal "/dev/null") (literal "/dev/tty") (regex #"^/dev/fd/"))
-"""
+"""  # noqa: E501
 
 
 @dataclass
 class TestResult:
     """Outcome of one test run. status is "passed" or the reason for failing (see classify)."""
+
     status: str
     passed: bool = False
     n_passed: int = 0
@@ -202,7 +215,12 @@ def isolation_mode() -> str:
         return "sandbox-exec"
     if sys.platform.startswith("linux") and shutil.which("unshare"):
         try:
-            ok = subprocess.run(["unshare", "-rn", "true"], capture_output=True, timeout=5).returncode == 0
+            ok = (
+                subprocess.run(
+                    ["unshare", "-rn", "true"], capture_output=True, timeout=5
+                ).returncode
+                == 0
+            )
         except (OSError, subprocess.SubprocessError):
             ok = False
         if ok:
@@ -220,15 +238,22 @@ def _limits(cpu_seconds: int):
         resource.setrlimit(resource.RLIMIT_NOFILE, (256, 256))
         if sys.platform.startswith("linux"):  # macOS does not enforce RLIMIT_AS
             resource.setrlimit(resource.RLIMIT_AS, (MEMORY_LIMIT_BYTES, MEMORY_LIMIT_BYTES))
+
     return apply
 
 
 def _last_error_line(text: str) -> str:
-    lines = [ln.strip()[1:].strip() for ln in text.splitlines() if re.match(r"^E\s+\w*(Error|Exception)", ln)]
+    lines = [
+        ln.strip()[1:].strip()
+        for ln in text.splitlines()
+        if re.match(r"^E\s+\w*(Error|Exception)", ln)
+    ]
     return lines[-1] if lines else text.strip().splitlines()[-1] if text.strip() else ""
 
 
-def classify(report: dict | None, returncode: int | None, timed_out: bool, expected_tests: int | None) -> tuple[str, str]:
+def classify(
+    report: dict | None, returncode: int | None, timed_out: bool, expected_tests: int | None
+) -> tuple[str, str]:
     """Maps a pytest run to one failure reason (or "passed").
 
     syntax error / missing name are decided before running (see run_tests). Here:
@@ -270,8 +295,14 @@ def classify(report: dict | None, returncode: int | None, timed_out: bool, expec
     return "passed", ""
 
 
-def run_tests(code: str, test_source: str, entry_points: list[str] = (), timeout_s: float = 10.0,
-              expected_tests: int | None = None, isolation: str | None = None) -> TestResult:
+def run_tests(
+    code: str,
+    test_source: str,
+    entry_points: list[str] = (),
+    timeout_s: float = 10.0,
+    expected_tests: int | None = None,
+    isolation: str | None = None,
+) -> TestResult:
     """Runs test_source (a pytest module that imports from `solution`) against code."""
     if not code.strip():
         return TestResult(status="no code")
@@ -289,20 +320,44 @@ def run_tests(code: str, test_source: str, entry_points: list[str] = (), timeout
         (workdir / "solution.py").write_text(code)
         (workdir / "test_task.py").write_text(test_source)
         (workdir / "conftest.py").write_text(CONFTEST)
-        cmd = [sys.executable, "-I", "-B", "-m", "pytest", "-q", "-p", "no:cacheprovider", "--no-header",
-               "-o", "console_output_style=classic", "test_task.py"]
+        cmd = [
+            sys.executable,
+            "-I",
+            "-B",
+            "-m",
+            "pytest",
+            "-q",
+            "-p",
+            "no:cacheprovider",
+            "--no-header",
+            "-o",
+            "console_output_style=classic",
+            "test_task.py",
+        ]
         if mode == "sandbox-exec":
             profile = workdir / "_sandbox.sb"
             profile.write_text(SANDBOX_PROFILE.format(workdir=workdir))
             cmd = ["sandbox-exec", "-f", str(profile)] + cmd
         elif mode == "unshare-net":
             cmd = ["unshare", "-rn"] + cmd
-        env = {"PATH": "/usr/bin:/bin", "HOME": str(workdir), "LANG": "C.UTF-8", "TMPDIR": str(workdir),
-               "MINIBENCH_DEADLINE": repr(time.time() + timeout_s)}
+        env = {
+            "PATH": "/usr/bin:/bin",
+            "HOME": str(workdir),
+            "LANG": "C.UTF-8",
+            "TMPDIR": str(workdir),
+            "MINIBENCH_DEADLINE": repr(time.time() + timeout_s),
+        }
         started = time.monotonic()
-        proc = subprocess.Popen(cmd, cwd=workdir, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                                stderr=subprocess.STDOUT, start_new_session=True,
-                                preexec_fn=_limits(int(timeout_s + KILL_GRACE_S) + 1))
+        proc = subprocess.Popen(
+            cmd,
+            cwd=workdir,
+            env=env,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            start_new_session=True,
+            preexec_fn=_limits(int(timeout_s + KILL_GRACE_S) + 1),
+        )
         timed_out = False
         try:
             out, _ = proc.communicate(timeout=timeout_s + KILL_GRACE_S)
@@ -312,15 +367,27 @@ def run_tests(code: str, test_source: str, entry_points: list[str] = (), timeout
             out, _ = proc.communicate()
         seconds = time.monotonic() - started
         report_path = workdir / "_report.json"
-        report = json.loads(report_path.read_text()) if report_path.exists() and not timed_out else None
+        report = (
+            json.loads(report_path.read_text()) if report_path.exists() and not timed_out else None
+        )
         status, detail = classify(report, proc.returncode, timed_out, expected_tests)
         tests = report["tests"] if report else []
-        failed = [{k: t.get(k, "") for k in ("test", "exc_type", "message")} for t in tests if t["outcome"] == "failed"]
+        failed = [
+            {k: t.get(k, "") for k in ("test", "exc_type", "message")}
+            for t in tests
+            if t["outcome"] == "failed"
+        ]
         if status in ("crash", "error at import", "import error") and not detail:
             detail = out.decode(errors="replace")[-OUTPUT_LIMIT_CHARS:]
-        return TestResult(status=status, passed=status == "passed",
-                          n_passed=sum(t["outcome"] == "passed" for t in tests), n_failed=len(failed),
-                          failed_tests=failed, detail=detail[:OUTPUT_LIMIT_CHARS], seconds=round(seconds, 2),
-                          isolation=mode)
+        return TestResult(
+            status=status,
+            passed=status == "passed",
+            n_passed=sum(t["outcome"] == "passed" for t in tests),
+            n_failed=len(failed),
+            failed_tests=failed,
+            detail=detail[:OUTPUT_LIMIT_CHARS],
+            seconds=round(seconds, 2),
+            isolation=mode,
+        )
     finally:
         shutil.rmtree(workdir, ignore_errors=True)
