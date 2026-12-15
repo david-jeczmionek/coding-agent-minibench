@@ -77,6 +77,18 @@
     "missing name": 1,
     "no code": 1
    },
+   "single_shot_exception_types": {
+    "ValueError": 19,
+    "AttributeError": 15,
+    "TypeError": 15,
+    "IndexError": 9,
+    "RecursionError": 5,
+    "KeyError": 4,
+    "InvalidOperation": 3,
+    "NameError": 3,
+    "CycleError": 2,
+    "UnboundLocalError": 1
+   },
    "repair": {
     "runs": 174,
     "public_failed_round0": 146,
@@ -187,6 +199,15 @@
     "import error": 1,
     "missing name": 1
    },
+   "single_shot_exception_types": {
+    "ValueError": 17,
+    "TypeError": 13,
+    "AttributeError": 7,
+    "KeyError": 4,
+    "IndexError": 3,
+    "RecursionError": 2,
+    "error": 1
+   },
    "repair": {
     "runs": 116,
     "public_failed_round0": 104,
@@ -296,6 +317,19 @@
     "timeout": 2,
     "syntax error": 2,
     "error at import": 1
+   },
+   "single_shot_exception_types": {
+    "ValueError": 16,
+    "TypeError": 7,
+    "KeyError": 5,
+    "NameError": 5,
+    "IndexError": 4,
+    "RecursionError": 3,
+    "CycleError": 1,
+    "ModuleNotFoundError": 1,
+    "InvalidOperation": 1,
+    "AttributeError": 1,
+    "UnboundLocalError": 1
    },
    "repair": {
     "runs": 116,

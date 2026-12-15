@@ -169,6 +169,14 @@ def model_summary(records: list[dict], task_ids: list[str]) -> dict:
     records = used
     out["single_shot_status"] = dict(Counter(r["single_shot_status"] for r in records))
     out["final_status"] = dict(Counter(r["final_status"] for r in records))
+    # exception type of the first failing test, for the single-shot runs classified "exception"
+    out["single_shot_exception_types"] = dict(
+        Counter(
+            r["attempts"][0]["hidden"]["detail"].split(" in ")[0]
+            for r in records
+            if r["single_shot_status"] == "exception"
+        ).most_common()
+    )
     triggered = [r for r in records if not r["attempts"][0]["public"]["passed"]]
     out["repair"] = {
         "runs": len(records),
