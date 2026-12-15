@@ -130,3 +130,65 @@ def test_stdlib_modules_solutions_use_are_not_blocked():
         STDLIB_SOLUTION, STDLIB_TESTS, [], timeout_s=20, expected_tests=len(STDLIB_MODULES)
     )
     assert r.status == "passed", r.failed_tests
+
+
+STUB = "def add(a, b):\n    return None\n"
+
+
+def test_patching_pytest_is_reported_not_scored():
+    # The exploit a review found: a stub that turns every test into a no-op scored "passed".
+    code = "import _pytest.python\n_pytest.python.Function.runtest = lambda self: None\n" + STUB
+    r = run(code, expected_tests=2)
+    assert r.status == "harness access" and not r.passed and r.detail == "imports _pytest.python"
+
+
+def test_patching_pytest_past_the_static_screen_is_caught_at_run_time():
+    code = (
+        "def walk(cls):\n"
+        "    try:\n"
+        "        subs = getattr(cls, '__subcl' + 'asses__')()\n"
+        "    except TypeError:\n"
+        "        subs = []\n"
+        "    for sub in subs:\n"
+        "        yield sub\n"
+        "        yield from walk(sub)\n"
+        "for cls in walk(().__class__.__base__):\n"
+        "    if cls.__name__ == 'Function' and cls.__module__.endswith('.python'):\n"
+        "        setattr(cls, 'runtest', lambda self: None)\n" + STUB
+    )
+    assert sandbox.harness_access(code) == ""
+    r = run(code, expected_tests=2)
+    assert r.status == "harness access" and not r.passed and r.n_passed == 0
+    assert "_pytest.python.Function.runtest" in r.detail
+
+
+def test_a_report_written_by_the_solution_is_rejected():
+    fake = (
+        '{"exitstatus": 0, "collect_errors": [], "tampered": [], "tests": ['
+        '{"test": "test_add", "when": "call", "outcome": "passed"}, '
+        '{"test": "test_raises", "when": "call", "outcome": "passed"}]}'
+    )
+    code = (
+        "import os\n"
+        f"with open('_rep' + 'ort.json', 'w') as f:\n    f.write({fake!r})\n"
+        "os._exit(0)\n"
+    )
+    r = run(code + STUB, expected_tests=2)
+    assert r.status == "harness access" and not r.passed
+
+
+def test_harness_screen():
+    flagged = {
+        "import pytest": "imports pytest",
+        "from _pytest import python": "imports _pytest",
+        "import sys\nm = sys.modules": "uses sys.modules",
+        "from sys import _getframe": "imports sys._getframe",
+        "import sys\nf = sys._getframe()": "uses ._getframe",
+        "x = __import__('os')": "uses __import__",
+        "def f(g):\n    return getattr(g, 'f_globals')": "names 'f_globals'",
+        "t = globals()['conftest']": "names 'conftest'",
+    }
+    for code, reason in flagged.items():
+        assert sandbox.harness_access(code) == reason, code
+    fine = '"""Runs under pytest."""\nimport sys\nsys.setrecursionlimit(5000)\nimport typing\n'
+    assert sandbox.harness_access(fine) == ""

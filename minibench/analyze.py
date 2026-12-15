@@ -39,6 +39,7 @@ STATUSES = [
     "error at import",
     "no code",
     "crash",
+    "harness access",
 ]
 STATUS_COLORS = {
     "passed": "#257de0",
@@ -52,6 +53,7 @@ STATUS_COLORS = {
     "error at import": "#cfe1f7",
     "no code": "#ffffff",
     "crash": "#555555",
+    "harness access": "#8c1d40",
 }
 TEXT, MUTED, GRID = "#1f1f1f", "#6b6b6b", "#e6e6e6"
 IMAGES = ROOT / "docs" / "images"

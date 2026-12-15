@@ -94,8 +94,8 @@ streamed and cut once a closed block defines every entry point and compiles, so 
 spent on text the harness would throw away (the server-side audit below checks that nothing
 useful came after the cut).
 
-**Sandbox.** Each test run gets a fresh temporary directory and a separate process:
-`python -I -B -m pytest` with a minimal environment, CPU-time, file-size and open-file limits, an
+**Sandbox.** Each test run gets a fresh temporary directory and a separate process: pytest under
+`python -I -B` with a minimal environment, CPU-time, file-size and open-file limits, an
 import hook that allows only the standard library, and a socket guard. The task's time limit
 covers the whole test file and is enforced inside the process (SIGALRM, raised as a
 `BaseException` that `except Exception` cannot swallow), so the tests that passed before a slow
@@ -105,8 +105,23 @@ allows file writes only inside its own directory. On Linux, an unprivileged netw
 (`unshare -rn`) is used when the kernel allows it. A `conftest.py` records every test outcome as
 JSON, and the run is classified as one of: passed, wrong answer (an assertion failed), no error
 raised (the test expected an exception), exception (the solution raised inside a test), timeout,
-syntax error, missing name, import error, error at import, no code, or crash (the process died or
-exited before all tests ran).
+syntax error, missing name, import error, error at import, no code, crash (the process died or
+exited before all tests ran), or harness access (below).
+
+**Grading code that runs in the same process.** The hidden tests call the solution directly (they
+check identity, mutation of the inputs and raised exceptions), so the solution and pytest share
+one process, and the solution could change how it is graded. Three checks guard against that.
+Code that imports pytest, pluggy, the conftest, `builtins`, `gc`, `ctypes`, `importlib`, `atexit`
+or `signal`, or touches `sys.modules`, frames, closures or tracing, is rejected before it runs.
+Before the solution is imported, the conftest records every function, class and method of pytest,
+pluggy and builtins by identity, and checks them before each test and at the end. The report must
+carry a per-run token that the conftest reads from a pipe and closes before the solution is
+imported. Any of these gives the status *harness access*: a failure, with no partial credit.
+`tests/test_sandbox.py` has three exploits that scored *passed* before these checks (a stub that
+turns `Function.runtest` into a no-op, the same patch made without naming pytest, and a report
+file written by the solution). No stored solution trips a check: re-scoring every stored attempt
+with them changed no status and no test count
+([`results/sandbox_rescore.json`](results/sandbox_rescore.json)).
 
 ## Data and runs
 
@@ -126,14 +141,15 @@ Run logs per model are in `results/<model>/run_meta.json` (dates, wall time, thr
   the public tests are a subset of the hidden tests, and every `>>>` example in the prompt gives
   the shown output when run against the reference (doctest). All 29 tasks pass these checks
   ([`results/validation.json`](results/validation.json)); it also runs in CI.
-- `python -m pytest -q -m "not slow"` (61 tests, about 80 s; the CI set) covers pass@k
+- `python -m pytest -q -m "not slow"` (the CI set) covers pass@k
   against hand-computed and brute-force values, the bootstrap, code extraction (multiple blocks,
   test blocks, truncated replies, fences inside docstrings, fences in list items, blocks that do
   not compile), the streaming cut-off and token counts, every sandbox failure class (including an
   infinite loop at import, a hang in one test that must not erase the tests before it, a blocked
   network call, a blocked third-party import, `os._exit(0)` before the tests finish, 5 MB of
-  output), the standard-library modules a solution may use, the agent loop with a fake model,
-  prompt versioning, offline re-scoring, the aggregation, and the task validation.
+  output, the three grading exploits), the standard-library modules a solution may use, the agent
+  loop with a fake model, failed jobs and the `make run` loop, prompt versioning, offline
+  re-scoring, the aggregation, and the task validation.
   `python -m pytest -q -m slow` adds two checks against a running model server (chat template,
   end of turn).
 
@@ -192,7 +208,7 @@ cd coding-agent-minibench
 python3.11 -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt        # adds ruff, pinned, for make lint
 make lint                                  # ruff check and ruff format --check
-make test                                  # 61 tests incl. validation of all 29 tasks, about 80 s
+make test                                  # fast tests incl. validation of all 29 tasks, about 80 s
 python -m minibench.audit                  # offline harness audit, about 30 s
 python -m minibench.analyze                # results/summary.*, docs/images/, about 3 s
 git status --short                         # empty: the outputs are identical to the committed ones
@@ -207,7 +223,7 @@ git status --short                         # empty: the outputs are identical to
 | Table of the opening, `results/summary.json`, `summary.md`, all figures in `docs/images/` | `python -m minibench.analyze` | 3 s | stored outputs in `results/` only |
 | Harness audit, offline part (`results/harness_audit.json`) | `python -m minibench.audit` | 30 s | stored outputs only |
 | Task validation (`results/validation.json`), 29 / 29 tasks | `python -m minibench.validate` | 70 s of CPU, 1 to 4 min wall depending on load; the per-task `reference_seconds` differ between runs | nothing |
-| The 61 fast tests | `make test` | 80 s | nothing |
+| The fast tests | `make test` | 80 s | nothing |
 | Throughput (`results/throughput.json`) | `python -m minibench.throughput --tag <model>` | minutes | model server |
 | Greedy run with repair rounds, per model | `python -m minibench.run --tag <model> --samples 0` | 1.5B: 16 min (29 tasks, 4 threads); 3B: 37 min (19 tasks); 7B: 33 min (29 tasks, 4 threads) | model server |
 | Sampled runs, per model | `python -m minibench.run --tag <model> --no-greedy --samples N --sample-repair-rounds 0 --order task` | 1.5B (N = 5): 18 min; 7B (N = 3): 39 min; 3B (N = 3): 18 min plus a 5 min rerun | model server |
@@ -285,7 +301,7 @@ tests/                 harness tests (test_serving.py needs a model server and i
 - **Repair was tested on greedy runs only,** with feedback from the prompt's own examples. Feedback from the hidden tests, a larger model or a different prompt may behave differently. Sample runs were not repaired.
 - **Difficulty and category are my own labels,** set before any model ran and not calibrated against human solve rates.
 - **Contamination.** The prompts, reference solutions and tests are original and not in a public dataset, but the ideas (binary search, ring buffers, Welford's variance, semantic-version ordering, bin packing) are common in public code. The benchmark measures following a precise specification with its edge cases more than inventing an algorithm.
-- **The sandbox is a guard against accidents, not against an adversary.** It is a restricted subprocess, not a container. On macOS the memory limit (`RLIMIT_AS`) is not enforced and `sandbox-exec` is deprecated by Apple. On Linux the network namespace needs unprivileged user namespaces; without them only the in-process socket guard remains.
+- **The sandbox is a guard against accidents, not against an adversary.** It is a restricted subprocess, not a container. The grading checks stop the obvious ways to game pytest from inside the process, but code written to defeat them could still succeed, because the solution and the tests share one interpreter. On macOS the memory limit (`RLIMIT_AS`) is not enforced and `sandbox-exec` is deprecated by Apple. On Linux the network namespace needs unprivileged user namespaces; without them only the in-process socket guard remains.
 - **A `crash` can hide a hang.** A time-out that fires inside pytest's own machinery ends the process with exit code 3 and is labelled `crash`, not `timeout` (one 7B greedy run, `a05`, see above).
 - **4-bit models on a CPU.** All models are Q4_K_M quantisations served by llama.cpp. Full-precision weights or a GPU server may score differently. The harness stops reading when a code block that defines every entry point and compiles is closed; the audit found no reply where continuing would have changed the outcome.
 - **Throughput numbers** were measured under shared-machine load and are only useful to compare the three models with each other.
