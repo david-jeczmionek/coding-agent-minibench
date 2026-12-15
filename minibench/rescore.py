@@ -1,6 +1,13 @@
 """Re-scores stored model code with the current tests and sandbox, without a model server.
 
-    python -m minibench.rescore            # every results/<tag>/samples.jsonl
+    python -m minibench.rescore                  # check every results/<tag>/samples.jsonl
+    python -m minibench.rescore --tag llama-3.2-3b
+    python -m minibench.rescore --write          # apply the changes to the result files
+
+By default nothing is written: the command reports what a re-score would change and exits with
+status 1 if anything would. --write updates samples.jsonl and appends to superseded.jsonl.
+results/rescore.json is the record of the re-score after the prompt fixes and is never
+overwritten; --report PATH writes this run's report to another file.
 
 For every record:
   - if the task's prompt has changed since the record was generated (prompt hash differs), the
@@ -17,8 +24,10 @@ and moved to superseded.jsonl as well, so they are regenerated rather than silen
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 from . import sandbox
 from .jsonl import read_jsonl
@@ -66,18 +75,16 @@ def rescore_record(rec: dict, task, expected: dict) -> tuple[dict, list[str], bo
     return rec, changes, valid
 
 
-def main() -> None:
-    """Command-line entry point: re-score stored records and write results/rescore.json."""
-    argparse.ArgumentParser(
-        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
-    ).parse_args()
-    tasks = {t.id: t for t in load_tasks()}
+def rescore_results(
+    results: Path, tasks: dict, expected: dict, write: bool, tags=(), workers: int = 3
+) -> dict:
+    """Re-score every results/<tag>/samples.jsonl (or only `tags`) and return the report. The
+    result files change only with write=True; otherwise every record is scored on a copy."""
     current = {i: prompt_sha(t) for i, t in tasks.items()}
-    expected = expected_counts()
     report = {}
-    for tag_dir in sorted(
-        p for p in (ROOT / "results").iterdir() if (p / "samples.jsonl").exists()
-    ):
+    for tag_dir in sorted(p for p in results.iterdir() if (p / "samples.jsonl").exists()):
+        if tags and tag_dir.name not in tags:
+            continue
         path = tag_dir / "samples.jsonl"
         recs = read_jsonl(path)
         keep = [r for r in recs if r.get("prompt_sha") == current.get(r["task"])]
@@ -86,8 +93,12 @@ def main() -> None:
             for r in recs
             if r.get("prompt_sha") != current.get(r["task"])
         ]
-        with ThreadPoolExecutor(max_workers=3) as pool:
-            done = list(pool.map(lambda r: rescore_record(r, tasks[r["task"]], expected), keep))
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            done = list(
+                pool.map(
+                    lambda r: rescore_record(copy.deepcopy(r), tasks[r["task"]], expected), keep
+                )
+            )
         kept, changed = [], {}
         for rec, changes, valid in done:
             if changes:
@@ -95,10 +106,11 @@ def main() -> None:
             (kept if valid else stale).append(
                 rec if valid else dict(rec, superseded="repair rounds no longer valid")
             )
-        path.write_text("".join(json.dumps(r) + "\n" for r in kept))
-        if stale:
-            with open(tag_dir / "superseded.jsonl", "a") as f:
-                f.writelines(json.dumps(r) + "\n" for r in stale)
+        if write:
+            path.write_text("".join(json.dumps(r) + "\n" for r in kept))
+            if stale:
+                with open(tag_dir / "superseded.jsonl", "a") as f:
+                    f.writelines(json.dumps(r) + "\n" for r in stale)
         report[tag_dir.name] = {
             "records": len(recs),
             "kept": len(kept),
@@ -106,14 +118,38 @@ def main() -> None:
             "superseded_tasks": sorted({f"{r['task']}/{r['sample']}" for r in stale}),
             "changed": changed,
         }
+    return report
+
+
+def main() -> None:
+    """Command-line entry point: check (or with --write, update) the stored scores."""
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    ap.add_argument("--write", action="store_true", help="update the result files")
+    ap.add_argument("--tag", action="append", default=[], help="only this results/<tag>/")
+    ap.add_argument("--report", default="", help="write the report as JSON to this path")
+    ap.add_argument("--workers", type=int, default=3, help="concurrent records")
+    args = ap.parse_args()
+    report = rescore_results(
+        ROOT / "results",
+        {t.id: t for t in load_tasks()},
+        expected_counts(),
+        write=args.write,
+        tags=args.tag,
+        workers=args.workers,
+    )
+    for tag, r in report.items():
         print(
-            f"{tag_dir.name}: {len(kept)} kept, {len(stale)} superseded, "
-            f"{len(changed)} re-scored with a change"
+            f"{tag}: {r['kept']} kept, {r['superseded']} superseded, "
+            f"{len(r['changed'])} re-scored with a change"
         )
-        for k, v in changed.items():
+        for k, v in r["changed"].items():
             print(f"  {k}: {'; '.join(v)}")
-    out = ROOT / "results" / "rescore.json"
-    out.write_text(json.dumps(report, indent=1) + "\n")
+    if args.report:
+        Path(args.report).write_text(json.dumps(report, indent=1) + "\n")
+    if not args.write and any(r["superseded"] or r["changed"] for r in report.values()):
+        raise SystemExit("a re-score would change the results; rerun with --write to apply it")
 
 
 if __name__ == "__main__":

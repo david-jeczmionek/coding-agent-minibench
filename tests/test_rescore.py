@@ -1,9 +1,11 @@
 """Offline re-scoring of stored code and the harness audit's reply-path check."""
 
 import copy
+import json
 
 from minibench import audit
-from minibench.rescore import rescore_record
+from minibench.rescore import rescore_record, rescore_results
+from minibench.run import prompt_sha
 from minibench.tasks import load_tasks
 
 TASKS = {t.id: t for t in load_tasks()}
@@ -56,6 +58,36 @@ def test_rescore_flags_records_whose_repair_rounds_no_longer_follow_the_rule():
     )  # stored as passing the examples, it does not
     _, changes, valid = rescore_record(rec, task, {task.id: 17})
     assert not valid and any("public pass flag flipped" in c for c in changes)
+
+
+def results_dir(tmp_path, records):
+    tag = tmp_path / "results" / "some-model"
+    tag.mkdir(parents=True)
+    (tag / "samples.jsonl").write_text("".join(json.dumps(r) + "\n" for r in records))
+    return tmp_path / "results", tag
+
+
+def test_rescore_checks_by_default_and_writes_only_when_asked(tmp_path):
+    task = TASKS["r03_unit_registry"]
+    rec = dict(stored_record(task, task.reference, "wrong answer", 0, True), prompt_sha="old")
+    current = dict(stored_record(task, task.reference, "wrong answer", 0, True), sample=0)
+    current["prompt_sha"] = prompt_sha(task)
+    results, tag = results_dir(tmp_path, [rec, current])
+    before = (tag / "samples.jsonl").read_text()
+    tasks, expected = {task.id: task}, {task.id: 17}
+
+    report = rescore_results(results, tasks, expected, write=False)["some-model"]
+    assert report["superseded_tasks"] == ["r03_unit_registry/greedy"]
+    change = "round 0 hidden: wrong answer 0 -> passed 17"
+    assert report["changed"] == {"r03_unit_registry/0": [change]}
+    assert (tag / "samples.jsonl").read_text() == before and not (tag / "superseded.jsonl").exists()
+
+    rescore_results(results, tasks, expected, write=True)
+    kept = [json.loads(line) for line in (tag / "samples.jsonl").read_text().splitlines()]
+    assert len(kept) == 1 and kept[0]["single_shot_pass"] and kept[0]["rescored"]
+    moved = json.loads((tag / "superseded.jsonl").read_text())
+    assert moved["superseded"] == "prompt changed"
+    assert not (results / "rescore.json").exists()  # the committed record is never overwritten
 
 
 def test_reference_goes_through_the_reply_path():

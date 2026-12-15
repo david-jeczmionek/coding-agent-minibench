@@ -243,10 +243,12 @@ prompt is unchanged. To regenerate a committed model from scratch, move `results
 server works for `minibench.run`: set `LLM_URL` (the audit's server checks use llama-server's
 `/apply-template`, `/tokenize` and `/completion`).
 `python -m minibench.rescore` re-scores the stored code with the current tests and sandbox, no
-server needed; it runs every stored attempt (including every repair round) through the sandbox
-again and rewrites `results/<model>/samples.jsonl`, so it takes much longer than `analyze` (no run
-time recorded). It is not needed to reproduce the tables. `python -m pytest -q -m slow`
-checks the chat template and end of turn against a running server.
+server needed: it runs every stored attempt (including every repair round) through the sandbox
+again, prints what would change and exits with status 1 if anything would. It writes nothing
+unless given `--write` (which updates `samples.jsonl` and `superseded.jsonl`); `results/rescore.json`,
+the record of the re-score after the prompt fixes, is never overwritten. It takes much longer
+than `analyze` and is not needed to reproduce the tables. `python -m pytest -q -m slow` checks
+the chat template and end of turn against a running server.
 
 ## Repository layout
 
@@ -260,7 +262,7 @@ minibench/
   client.py            OpenAI-compatible client, streaming with early stop, token counts
   prompts.py           system prompt and repair feedback (public tests only)
   run.py               greedy + sampled runs with repair rounds -> results/<model>/samples.jsonl
-  rescore.py           re-scores stored code offline, supersedes records of changed prompts
+  rescore.py           re-scores stored code offline (a check unless --write), supersedes stale records
   audit.py             harness audit (offline and against the server) -> results/harness_audit.json
   passk.py             unbiased pass@k and bootstrap intervals
   analyze.py           tables (results/summary.json, summary.md) and figures
