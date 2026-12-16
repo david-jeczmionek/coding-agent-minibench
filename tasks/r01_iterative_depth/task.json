@@ -1,1 +1,17 @@
-{"id": "r01_iterative_depth", "title": "Remove recursion from a depth function", "category": "refactor with constraints", "difficulty": "medium", "entry_points": ["max_depth"], "timeout_s": 20}
+{
+  "id": "r01_iterative_depth",
+  "title": "Remove recursion from a depth function",
+  "category": "refactor with constraints",
+  "difficulty": "medium",
+  "entry_points": ["max_depth"],
+  "timeout_s": 20,
+  "test_rules": {
+    "test_example_mixed": "example",
+    "test_example_non_containers": "example",
+    "test_same_as_original": "main behaviour",
+    "test_random_structures": "main behaviour",
+    "test_deep_list": "scale",
+    "test_deep_dict_and_list_mix": "scale",
+    "test_wide_structure": "scale"
+  }
+}

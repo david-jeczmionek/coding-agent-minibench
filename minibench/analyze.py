@@ -17,7 +17,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 from .jsonl import read_jsonl  # noqa: E402
 from .passk import bootstrap_ci, paired_bootstrap_diff, pass_at_k  # noqa: E402
 from .run import prompt_sha  # noqa: E402
-from .tasks import CATEGORIES, DIFFICULTIES, ROOT, load_tasks  # noqa: E402
+from .tasks import CATEGORIES, DIFFICULTIES, ROOT, RULE_KINDS, load_tasks  # noqa: E402
 
 KS = (1, 3, 5, 10)
 
@@ -201,6 +201,40 @@ def model_summary(records: list[dict], task_ids: list[str]) -> dict:
         "completion_tokens_total": sum(a["completion_tokens"] for a in every),
     }
     return out
+
+
+# Statuses of a run in which every hidden test ran to an outcome (no syntax error, import failure,
+# time limit, crash or harness access), so a failed test is a rule the code got wrong.
+ALL_TESTS_RAN = ("passed", "wrong answer", "no error raised", "exception")
+
+
+def rule_following(records: list[dict], tasks) -> dict:
+    """Per rule kind (tasks/<id>/task.json, test_rules): of the hidden test functions of that
+    kind, the share that pass in every case, over the single-shot (round-0) runs in which all
+    tests ran. A test function counts as passed when no stored failed test has its name."""
+    by_id = {t.id: t for t in tasks}
+    checks: Counter = Counter()
+    passed: Counter = Counter()
+    runs = [r for r in records if r["single_shot_status"] in ALL_TESTS_RAN]
+    for r in runs:
+        task = by_id[r["task"]]
+        failed = {t["test"].split("[")[0] for t in r["attempts"][0]["hidden"]["failed_tests"]}
+        for test, kind in task.test_rules:
+            checks[kind] += 1
+            passed[kind] += test not in failed
+    return {
+        "runs": len(runs),
+        "runs_excluded": len(records) - len(runs),
+        "by_kind": {
+            k: {
+                "checks": checks[k],
+                "passed": passed[k],
+                "pct": round(100 * passed[k] / checks[k], 1),
+            }
+            for k in RULE_KINDS
+            if checks[k]
+        },
+    }
 
 
 def by_group(records: list[dict], tasks, field: str, groups) -> dict:
@@ -475,6 +509,35 @@ def markdown(summary: dict) -> str:
             + " | ".join(cell(s.get("single_shot", {}).get(f"pass@{k}")) for k in (1, 3, 5))
             + " |"
         )
+    rf = summary.get("rule_following", {})
+    tags = [t for t, _ in MODELS if t in rf]
+    if tags:
+        lines += [
+            "",
+            "## Rule following",
+            "",
+            "Share of hidden test functions that pass in every case, by the kind of prompt rule "
+            "they check (task.json, test_rules), over the single-shot runs (greedy and the n "
+            "samples) in which every test ran.",
+            "",
+            "| Rule kind | " + " | ".join(dict(MODELS)[t] for t in tags) + " |",
+            "|---|" + "---|" * len(tags),
+        ]
+        for kind in RULE_KINDS:
+            cells = [rf[t]["by_kind"].get(kind) for t in tags]
+            if any(cells):
+                lines.append(
+                    f"| {kind} | "
+                    + " | ".join(
+                        f"{c['pct']} ({c['passed']}/{c['checks']})" if c else "-" for c in cells
+                    )
+                    + " |"
+                )
+        lines.append(
+            "| runs (left out) | "
+            + " | ".join(f"{rf[t]['runs']} ({rf[t]['runs_excluded']})" for t in tags)
+            + " |"
+        )
     lines += [
         "",
         "## Per task",
@@ -502,6 +565,7 @@ def main() -> None:
         "models": {},
         "by_category": {},
         "by_difficulty": {},
+        "rule_following": {},
         "per_task": [],
     }
     current = {t.id: prompt_sha(t) for t in tasks}
@@ -531,6 +595,9 @@ def main() -> None:
                 }
                 for r in runs
             ]
+        greedy, samples, _ = _split(recs, ids)
+        used = list(greedy.values()) + [r for t in ids for r in samples[t]]
+        summary["rule_following"][tag] = rule_following(used, tasks)
         summary["by_category"][tag] = by_group(recs, tasks, "category", CATEGORIES)
         summary["by_difficulty"][tag] = by_group(recs, tasks, "difficulty", DIFFICULTIES)
     for t in tasks:

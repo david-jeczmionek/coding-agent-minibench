@@ -1,1 +1,16 @@
-{"id": "s03_semver_compare", "title": "Semantic-version precedence", "category": "string parsing", "difficulty": "medium", "entry_points": ["compare_versions"], "timeout_s": 10}
+{
+  "id": "s03_semver_compare",
+  "title": "Semantic-version precedence",
+  "category": "string parsing",
+  "difficulty": "medium",
+  "entry_points": ["compare_versions"],
+  "timeout_s": 10,
+  "test_rules": {
+    "test_example_prerelease_lower": "example",
+    "test_example_numeric_identifiers": "example",
+    "test_total_order_of_chain": "main behaviour",
+    "test_equal_precedence": "edge case",
+    "test_more_orderings": "main behaviour",
+    "test_invalid": "invalid input"
+  }
+}

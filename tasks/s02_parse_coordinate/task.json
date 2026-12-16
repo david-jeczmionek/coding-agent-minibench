@@ -1,1 +1,17 @@
-{"id": "s02_parse_coordinate", "title": "Parse latitude/longitude in three notations", "category": "string parsing", "difficulty": "hard", "entry_points": ["parse_coordinate"], "timeout_s": 10}
+{
+  "id": "s02_parse_coordinate",
+  "title": "Parse latitude/longitude in three notations",
+  "category": "string parsing",
+  "difficulty": "hard",
+  "entry_points": ["parse_coordinate"],
+  "timeout_s": 10,
+  "test_rules": {
+    "test_example_decimal": "example",
+    "test_example_dms": "example",
+    "test_returns_tuple_of_floats": "types and precision",
+    "test_decimal": "main behaviour",
+    "test_hemisphere": "main behaviour",
+    "test_dms": "main behaviour",
+    "test_invalid": "invalid input"
+  }
+}

@@ -1,1 +1,24 @@
-{"id": "n01_fill_gaps", "title": "Interpolate short gaps in a series", "category": "numeric edge cases", "difficulty": "medium", "entry_points": ["fill_gaps"], "timeout_s": 10}
+{
+  "id": "n01_fill_gaps",
+  "title": "Interpolate short gaps in a series",
+  "category": "numeric edge cases",
+  "difficulty": "medium",
+  "entry_points": ["fill_gaps"],
+  "timeout_s": 10,
+  "test_rules": {
+    "test_example_long_gap_kept": "example",
+    "test_example_edge_gap_kept": "example",
+    "test_exact_fractions": "types and precision",
+    "test_gap_equal_to_max_is_filled": "edge case",
+    "test_nan_is_missing": "edge case",
+    "test_nan_becomes_none_when_not_filled": "edge case",
+    "test_max_gap_zero_changes_nothing": "edge case",
+    "test_empty_and_all_missing": "edge case",
+    "test_negative_and_decreasing": "main behaviour",
+    "test_filled_values_are_floats": "types and precision",
+    "test_present_values_unchanged_types": "types and precision",
+    "test_input_not_modified": "no mutation",
+    "test_several_gaps": "main behaviour",
+    "test_negative_max_gap": "invalid input"
+  }
+}

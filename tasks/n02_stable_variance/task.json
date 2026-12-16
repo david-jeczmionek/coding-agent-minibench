@@ -1,1 +1,21 @@
-{"id": "n02_stable_variance", "title": "Numerically stable one-pass variance", "category": "numeric edge cases", "difficulty": "medium", "entry_points": ["variance"], "timeout_s": 10}
+{
+  "id": "n02_stable_variance",
+  "title": "Numerically stable one-pass variance",
+  "category": "numeric edge cases",
+  "difficulty": "medium",
+  "entry_points": ["variance"],
+  "timeout_s": 10,
+  "test_rules": {
+    "test_example_population": "example",
+    "test_example_large_offset": "example",
+    "test_sample_variance_default_ddof": "main behaviour",
+    "test_very_large_offset_many_values": "types and precision",
+    "test_tiny_spread_around_big_mean": "types and precision",
+    "test_generator_consumed_once": "edge case",
+    "test_not_enough_values": "invalid input",
+    "test_constant_values": "edge case",
+    "test_ints_and_negative": "main behaviour",
+    "test_non_finite": "invalid input",
+    "test_returns_float": "types and precision"
+  }
+}

@@ -1,1 +1,21 @@
-{"id": "c03_ttl_cache", "title": "Size-bounded cache with expiring entries", "category": "class/API design", "difficulty": "medium", "entry_points": ["TTLCache"], "timeout_s": 10}
+{
+  "id": "c03_ttl_cache",
+  "title": "Size-bounded cache with expiring entries",
+  "category": "class/API design",
+  "difficulty": "medium",
+  "entry_points": ["TTLCache"],
+  "timeout_s": 10,
+  "test_rules": {
+    "test_example": "example",
+    "test_expires_exactly_at_ttl": "edge case",
+    "test_per_entry_ttl_and_default": "main behaviour",
+    "test_replace_existing_updates_expiry_without_eviction": "main behaviour",
+    "test_expired_entries_free_space_before_eviction": "main behaviour",
+    "test_eviction_tie_goes_to_earliest_set": "edge case",
+    "test_get_does_not_refresh": "main behaviour",
+    "test_len_and_contains_ignore_expired": "main behaviour",
+    "test_delete": "main behaviour",
+    "test_stores_none_and_falsy_values": "edge case",
+    "test_invalid": "invalid input"
+  }
+}

@@ -1,1 +1,14 @@
-{"id": "s01_parse_duration", "title": "Parse a compact duration", "category": "string parsing", "difficulty": "easy", "entry_points": ["parse_duration"], "timeout_s": 10}
+{
+  "id": "s01_parse_duration",
+  "title": "Parse a compact duration",
+  "category": "string parsing",
+  "difficulty": "easy",
+  "entry_points": ["parse_duration"],
+  "timeout_s": 10,
+  "test_rules": {
+    "test_example_hours_minutes": "example",
+    "test_example_days_seconds_comma": "example",
+    "test_valid": "main behaviour",
+    "test_invalid": "invalid input"
+  }
+}

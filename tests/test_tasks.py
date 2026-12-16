@@ -8,12 +8,13 @@ import pytest
 from minibench.tasks import (
     CATEGORIES,
     DIFFICULTIES,
+    RULE_KINDS,
     always_equal_stub,
     load_tasks,
     raise_everything_stub,
     stub_for,
 )
-from minibench.validate import prompt_examples, validate_task
+from minibench.validate import _test_names, prompt_examples, validate_task
 
 TASKS = load_tasks()
 
@@ -30,6 +31,15 @@ def test_prompts_have_examples_and_no_placeholders():
         assert "{{" not in t.prompt and ">>>" in t.prompt, t.id
         if t.given:
             assert t.given.strip().splitlines()[0] in t.prompt, t.id
+
+
+def test_every_hidden_test_is_tagged_with_one_rule_kind():
+    for t in TASKS:
+        tagged = dict(t.test_rules)
+        assert set(tagged) == _test_names(t.test_hidden), t.id
+        assert set(tagged.values()) <= set(RULE_KINDS), t.id
+        # the public tests are the prompt's examples, and only they are tagged "example"
+        assert {n for n, k in tagged.items() if k == "example"} == _test_names(t.test_public), t.id
 
 
 def test_stub_keeps_interface():

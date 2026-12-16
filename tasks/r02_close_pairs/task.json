@@ -1,1 +1,16 @@
-{"id": "r02_close_pairs", "title": "Make a quadratic pair count fast without changing results", "category": "refactor with constraints", "difficulty": "hard", "entry_points": ["count_close_pairs"], "timeout_s": 30}
+{
+  "id": "r02_close_pairs",
+  "title": "Make a quadratic pair count fast without changing results",
+  "category": "refactor with constraints",
+  "difficulty": "hard",
+  "entry_points": ["count_close_pairs"],
+  "timeout_s": 30,
+  "test_rules": {
+    "test_example_ints": "example",
+    "test_example_float_rounding": "example",
+    "test_same_as_original": "main behaviour",
+    "test_random_ints_and_floats": "main behaviour",
+    "test_input_not_modified": "no mutation",
+    "test_fast_on_200k_values": "scale"
+  }
+}

@@ -1,1 +1,22 @@
-{"id": "m01_rle_mask", "title": "Column-major run-length encoding of binary masks", "category": "multi-function", "difficulty": "medium", "entry_points": ["rle_encode", "rle_decode"], "timeout_s": 10}
+{
+  "id": "m01_rle_mask",
+  "title": "Column-major run-length encoding of binary masks",
+  "category": "multi-function",
+  "difficulty": "medium",
+  "entry_points": ["rle_encode", "rle_decode"],
+  "timeout_s": 10,
+  "test_rules": {
+    "test_example_encode": "example",
+    "test_example_decode": "example",
+    "test_column_major_not_row_major": "main behaviour",
+    "test_starts_with_one": "edge case",
+    "test_all_zeros_and_all_ones": "edge case",
+    "test_empty_mask": "edge case",
+    "test_single_column_runs": "edge case",
+    "test_round_trip_random": "main behaviour",
+    "test_decode_zero_length_runs": "edge case",
+    "test_encode_errors": "invalid input",
+    "test_decode_errors": "invalid input",
+    "test_large_mask": "scale"
+  }
+}

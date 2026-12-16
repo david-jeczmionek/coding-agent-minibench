@@ -1,1 +1,21 @@
-{"id": "d03_bimap", "title": "One-to-one mapping with reverse lookup", "category": "data structures", "difficulty": "easy", "entry_points": ["BiMap"], "timeout_s": 10}
+{
+  "id": "d03_bimap",
+  "title": "One-to-one mapping with reverse lookup",
+  "category": "data structures",
+  "difficulty": "easy",
+  "entry_points": ["BiMap"],
+  "timeout_s": 10,
+  "test_rules": {
+    "test_example": "example",
+    "test_empty": "edge case",
+    "test_reassign_key_releases_old_value": "main behaviour",
+    "test_duplicate_value_rejected_and_map_unchanged": "invalid input",
+    "test_same_pair_again_is_fine": "main behaviour",
+    "test_constructor_with_duplicate_values": "invalid input",
+    "test_delete": "main behaviour",
+    "test_missing_lookups": "invalid input",
+    "test_insertion_order_kept_on_reassign": "main behaviour",
+    "test_inverse_is_independent_copy": "no mutation",
+    "test_none_and_tuple_keys_values": "edge case"
+  }
+}

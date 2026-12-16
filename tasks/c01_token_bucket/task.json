@@ -1,1 +1,21 @@
-{"id": "c01_token_bucket", "title": "Token-bucket rate limiter with an injectable clock", "category": "class/API design", "difficulty": "medium", "entry_points": ["TokenBucket"], "timeout_s": 10}
+{
+  "id": "c01_token_bucket",
+  "title": "Token-bucket rate limiter with an injectable clock",
+  "category": "class/API design",
+  "difficulty": "medium",
+  "entry_points": ["TokenBucket"],
+  "timeout_s": 10,
+  "test_rules": {
+    "test_example": "example",
+    "test_starts_full_and_caps_at_capacity": "main behaviour",
+    "test_refused_request_consumes_nothing": "main behaviour",
+    "test_fractional_costs_and_refill": "main behaviour",
+    "test_wait_time_zero_when_available_and_no_consumption": "edge case",
+    "test_wait_time_then_allow": "main behaviour",
+    "test_clock_going_backwards": "edge case",
+    "test_tokens_is_read_only": "no mutation",
+    "test_invalid_construction": "invalid input",
+    "test_invalid_cost": "invalid input",
+    "test_default_clock_works": "main behaviour"
+  }
+}

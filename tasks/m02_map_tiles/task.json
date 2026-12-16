@@ -1,1 +1,25 @@
-{"id": "m02_map_tiles", "title": "Web-Mercator tile indices for points and boxes", "category": "multi-function", "difficulty": "hard", "entry_points": ["lonlat_to_tile", "tile_bounds", "tiles_for_bbox"], "timeout_s": 10}
+{
+  "id": "m02_map_tiles",
+  "title": "Web-Mercator tile indices for points and boxes",
+  "category": "multi-function",
+  "difficulty": "hard",
+  "entry_points": ["lonlat_to_tile", "tile_bounds", "tiles_for_bbox"],
+  "timeout_s": 10,
+  "test_rules": {
+    "test_example_point": "example",
+    "test_example_antimeridian": "example",
+    "test_zoom_zero": "edge case",
+    "test_quadrants_zoom_one": "main behaviour",
+    "test_clamping": "edge case",
+    "test_returns_ints": "types and precision",
+    "test_bounds_of_world_tile": "main behaviour",
+    "test_bounds_known_tile": "main behaviour",
+    "test_bounds_and_point_agree": "main behaviour",
+    "test_bbox_plain": "main behaviour",
+    "test_bbox_single_point": "edge case",
+    "test_bbox_sorted_and_count": "main behaviour",
+    "test_bbox_antimeridian_high_zoom": "edge case",
+    "test_bad_zoom": "invalid input",
+    "test_south_above_north": "invalid input"
+  }
+}

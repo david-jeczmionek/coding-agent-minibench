@@ -1,1 +1,21 @@
-{"id": "d02_task_queue", "title": "Priority queue with updatable priorities", "category": "data structures", "difficulty": "medium", "entry_points": ["TaskQueue"], "timeout_s": 10}
+{
+  "id": "d02_task_queue",
+  "title": "Priority queue with updatable priorities",
+  "category": "data structures",
+  "difficulty": "medium",
+  "entry_points": ["TaskQueue"],
+  "timeout_s": 10,
+  "test_rules": {
+    "test_example": "example",
+    "test_fifo_among_equal_priorities": "edge case",
+    "test_update_moves_to_back_of_ties": "edge case",
+    "test_raising_priority": "main behaviour",
+    "test_remove_and_contains": "main behaviour",
+    "test_peek_does_not_remove": "main behaviour",
+    "test_empty_errors": "invalid input",
+    "test_tasks_of_mixed_types_never_compared": "edge case",
+    "test_float_priorities": "edge case",
+    "test_random_against_model": "main behaviour",
+    "test_large_queue_is_fast": "scale"
+  }
+}

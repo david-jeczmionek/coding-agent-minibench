@@ -1,1 +1,15 @@
-{"id": "n04_parse_number", "title": "Parse numbers with locale-specific separators", "category": "numeric edge cases", "difficulty": "medium", "entry_points": ["parse_number"], "timeout_s": 10}
+{
+  "id": "n04_parse_number",
+  "title": "Parse numbers with locale-specific separators",
+  "category": "numeric edge cases",
+  "difficulty": "medium",
+  "entry_points": ["parse_number"],
+  "timeout_s": 10,
+  "test_rules": {
+    "test_example_de": "example",
+    "test_example_percent": "example",
+    "test_valid": "main behaviour",
+    "test_invalid": "invalid input",
+    "test_returns_float": "types and precision"
+  }
+}

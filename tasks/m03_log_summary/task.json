@@ -1,1 +1,18 @@
-{"id": "m03_log_summary", "title": "Parse and summarise application log lines", "category": "multi-function", "difficulty": "medium", "entry_points": ["parse_line", "summarize"], "timeout_s": 10}
+{
+  "id": "m03_log_summary",
+  "title": "Parse and summarise application log lines",
+  "category": "multi-function",
+  "difficulty": "medium",
+  "entry_points": ["parse_line", "summarize"],
+  "timeout_s": 10,
+  "test_rules": {
+    "test_example": "example",
+    "test_parse_valid_line": "main behaviour",
+    "test_parse_invalid": "invalid input",
+    "test_summarize_empty": "edge case",
+    "test_blank_lines_ignored_and_generator_input": "edge case",
+    "test_out_of_order_first_last": "main behaviour",
+    "test_error_counts_per_component": "main behaviour",
+    "test_impossible_dates_count_as_malformed": "invalid input"
+  }
+}

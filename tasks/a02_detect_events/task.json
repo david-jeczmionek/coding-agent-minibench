@@ -1,1 +1,22 @@
-{"id": "a02_detect_events", "title": "Threshold events in a time series with gaps", "category": "algorithms", "difficulty": "medium", "entry_points": ["detect_events"], "timeout_s": 10}
+{
+  "id": "a02_detect_events",
+  "title": "Threshold events in a time series with gaps",
+  "category": "algorithms",
+  "difficulty": "medium",
+  "entry_points": ["detect_events"],
+  "timeout_s": 10,
+  "test_rules": {
+    "test_example_plain": "example",
+    "test_example_merge_and_min_length": "example",
+    "test_empty_and_all_missing": "edge case",
+    "test_equal_to_threshold_is_not_exceedance": "edge case",
+    "test_missing_sample_breaks_run_and_blocks_merge": "edge case",
+    "test_event_at_the_end": "edge case",
+    "test_chained_merges": "main behaviour",
+    "test_large_gap_merges_everything_present": "main behaviour",
+    "test_min_length_after_merge": "main behaviour",
+    "test_negative_threshold_and_floats": "edge case",
+    "test_returns_tuples": "types and precision",
+    "test_long_series": "scale"
+  }
+}

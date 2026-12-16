@@ -1,1 +1,19 @@
-{"id": "r03_unit_registry", "title": "Turn an if/elif unit converter into a registry", "category": "refactor with constraints", "difficulty": "easy", "entry_points": ["to_metres", "register_unit", "convert"], "timeout_s": 10}
+{
+  "id": "r03_unit_registry",
+  "title": "Turn an if/elif unit converter into a registry",
+  "category": "refactor with constraints",
+  "difficulty": "easy",
+  "entry_points": ["to_metres", "register_unit", "convert"],
+  "timeout_s": 10,
+  "test_rules": {
+    "test_example": "example",
+    "test_original_units": "main behaviour",
+    "test_unknown_unit_message": "invalid input",
+    "test_case_sensitive": "edge case",
+    "test_register_and_replace": "main behaviour",
+    "test_register_existing_unit_overrides": "main behaviour",
+    "test_register_invalid": "invalid input",
+    "test_convert_between_units": "main behaviour",
+    "test_convert_unknown": "invalid input"
+  }
+}

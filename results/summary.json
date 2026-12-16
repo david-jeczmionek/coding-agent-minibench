@@ -587,6 +587,131 @@
    }
   }
  },
+ "rule_following": {
+  "qwen2.5-coder-1.5b": {
+   "runs": 150,
+   "runs_excluded": 24,
+   "by_kind": {
+    "example": {
+     "checks": 240,
+     "passed": 59,
+     "pct": 24.6
+    },
+    "main behaviour": {
+     "checks": 448,
+     "passed": 118,
+     "pct": 26.3
+    },
+    "edge case": {
+     "checks": 323,
+     "passed": 103,
+     "pct": 31.9
+    },
+    "invalid input": {
+     "checks": 214,
+     "passed": 97,
+     "pct": 45.3
+    },
+    "no mutation": {
+     "checks": 79,
+     "passed": 38,
+     "pct": 48.1
+    },
+    "types and precision": {
+     "checks": 81,
+     "passed": 34,
+     "pct": 42.0
+    },
+    "scale": {
+     "checks": 67,
+     "passed": 10,
+     "pct": 14.9
+    }
+   }
+  },
+  "llama-3.2-3b": {
+   "runs": 104,
+   "runs_excluded": 12,
+   "by_kind": {
+    "example": {
+     "checks": 164,
+     "passed": 35,
+     "pct": 21.3
+    },
+    "main behaviour": {
+     "checks": 309,
+     "passed": 50,
+     "pct": 16.2
+    },
+    "edge case": {
+     "checks": 224,
+     "passed": 55,
+     "pct": 24.6
+    },
+    "invalid input": {
+     "checks": 146,
+     "passed": 75,
+     "pct": 51.4
+    },
+    "no mutation": {
+     "checks": 54,
+     "passed": 22,
+     "pct": 40.7
+    },
+    "types and precision": {
+     "checks": 52,
+     "passed": 18,
+     "pct": 34.6
+    },
+    "scale": {
+     "checks": 48,
+     "passed": 7,
+     "pct": 14.6
+    }
+   }
+  },
+  "qwen2.5-coder-7b": {
+   "runs": 110,
+   "runs_excluded": 6,
+   "by_kind": {
+    "example": {
+     "checks": 173,
+     "passed": 73,
+     "pct": 42.2
+    },
+    "main behaviour": {
+     "checks": 335,
+     "passed": 177,
+     "pct": 52.8
+    },
+    "edge case": {
+     "checks": 233,
+     "passed": 128,
+     "pct": 54.9
+    },
+    "invalid input": {
+     "checks": 158,
+     "passed": 110,
+     "pct": 69.6
+    },
+    "no mutation": {
+     "checks": 57,
+     "passed": 37,
+     "pct": 64.9
+    },
+    "types and precision": {
+     "checks": 52,
+     "passed": 26,
+     "pct": 50.0
+    },
+    "scale": {
+     "checks": 50,
+     "passed": 22,
+     "pct": 44.0
+    }
+   }
+  }
+ },
  "per_task": [
   {
    "task": "a01_build_stages",

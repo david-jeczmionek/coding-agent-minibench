@@ -1,1 +1,19 @@
-{"id": "a04_first_fit_decreasing", "title": "First-fit-decreasing bin packing", "category": "algorithms", "difficulty": "easy", "entry_points": ["pack"], "timeout_s": 10}
+{
+  "id": "a04_first_fit_decreasing",
+  "title": "First-fit-decreasing bin packing",
+  "category": "algorithms",
+  "difficulty": "easy",
+  "entry_points": ["pack"],
+  "timeout_s": 10,
+  "test_rules": {
+    "test_example": "example",
+    "test_empty": "edge case",
+    "test_ties_alphabetical": "edge case",
+    "test_exact_fit_and_float_tolerance": "types and precision",
+    "test_first_fit_not_best_fit": "main behaviour",
+    "test_zero_size_items": "edge case",
+    "test_one_item_per_bin_when_large": "edge case",
+    "test_returns_new_lists_input_unchanged": "no mutation",
+    "test_invalid": "invalid input"
+  }
+}

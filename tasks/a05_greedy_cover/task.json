@@ -1,1 +1,20 @@
-{"id": "a05_greedy_cover", "title": "Greedy scene selection to cover grid cells", "category": "algorithms", "difficulty": "medium", "entry_points": ["choose_scenes"], "timeout_s": 10}
+{
+  "id": "a05_greedy_cover",
+  "title": "Greedy scene selection to cover grid cells",
+  "category": "algorithms",
+  "difficulty": "medium",
+  "entry_points": ["choose_scenes"],
+  "timeout_s": 10,
+  "test_rules": {
+    "test_example_single_big_scene": "example",
+    "test_example_footprint_tie_break": "example",
+    "test_empty_target": "edge case",
+    "test_name_tie_break": "edge case",
+    "test_counts_only_target_cells": "main behaviour",
+    "test_greedy_order_and_stop": "main behaviour",
+    "test_useless_scene_never_picked": "main behaviour",
+    "test_impossible_reports_smallest_missing_cell": "invalid input",
+    "test_input_not_mutated": "no mutation",
+    "test_many_scenes": "scale"
+  }
+}

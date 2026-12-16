@@ -1,1 +1,18 @@
-{"id": "a03_edit_script", "title": "Shortest edit script between two lists", "category": "algorithms", "difficulty": "hard", "entry_points": ["edit_script", "apply_script"], "timeout_s": 20}
+{
+  "id": "a03_edit_script",
+  "title": "Shortest edit script between two lists",
+  "category": "algorithms",
+  "difficulty": "hard",
+  "entry_points": ["edit_script", "apply_script"],
+  "timeout_s": 20,
+  "test_rules": {
+    "test_example_apply": "example",
+    "test_example_kitten": "example",
+    "test_edge_cases": "edge case",
+    "test_non_string_items": "edge case",
+    "test_random_small_alphabet": "main behaviour",
+    "test_long_lists": "scale",
+    "test_apply_rejects_mismatch": "invalid input",
+    "test_apply_only_inserts_on_empty": "edge case"
+  }
+}

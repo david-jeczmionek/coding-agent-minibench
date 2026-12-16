@@ -1,8 +1,11 @@
 """The aggregation on synthetic run records (no model needed)."""
 
+import dataclasses
+
 import pytest
 
-from minibench.analyze import model_summary
+from minibench.analyze import model_summary, rule_following
+from minibench.tasks import RULE_KINDS, load_tasks
 
 
 def record(task, sample, single, repair, status="wrong answer", public_round0=None):
@@ -53,3 +56,36 @@ def test_uneven_samples_use_common_n():
     s = model_summary(recs, ["a", "b"])
     assert s["samples_per_task"] == 2 and s["records_beyond_n"] == 1
     assert s["single_shot"]["pass@1"]["value"] == 50.0
+
+
+def test_rule_following_counts_test_functions_and_skips_runs_that_did_not_run_every_test():
+    task = dataclasses.replace(
+        load_tasks()[0],
+        id="t",
+        test_rules=(
+            ("test_example", "example"),
+            ("test_bad", "invalid input"),
+            ("test_x", "edge case"),
+        ),
+    )
+
+    def run(status, failed):
+        failed_tests = [{"test": name} for name in failed]
+        return {
+            "task": "t",
+            "single_shot_status": status,
+            "attempts": [{"hidden": {"failed_tests": failed_tests}}],
+        }
+
+    out = rule_following(
+        [
+            run("passed", []),
+            run("wrong answer", ["test_bad[1]", "test_bad[2]", "test_x"]),  # two cases, one test
+            run("syntax error", []),  # no test ran: left out
+        ],
+        [task],
+    )
+    assert out["runs"] == 2 and out["runs_excluded"] == 1
+    assert out["by_kind"]["example"] == {"checks": 2, "passed": 2, "pct": 100.0}
+    assert out["by_kind"]["invalid input"] == {"checks": 2, "passed": 1, "pct": 50.0}
+    assert list(out["by_kind"]) == [k for k in RULE_KINDS if k in out["by_kind"]]

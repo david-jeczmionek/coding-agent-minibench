@@ -8,6 +8,21 @@ Share of tasks whose hidden tests all pass, in %, with the 95 % bootstrap interv
 | Llama 3.2 3B | 29 | 3.4 (0.0-10.3) | 3.4 (0.0-10.3) | 40.6 | 3 | 3.4 (0.0-9.2) | 6.9 (0.0-17.2) | - |
 | Qwen2.5-Coder 7B | 29 | 24.1 (10.3-41.4) | 24.1 (10.3-41.4) | 67.8 | 3 | 10.3 (3.4-19.5) | 20.7 (6.9-37.9) | - |
 
+## Rule following
+
+Share of hidden test functions that pass in every case, by the kind of prompt rule they check (task.json, test_rules), over the single-shot runs (greedy and the n samples) in which every test ran.
+
+| Rule kind | Qwen2.5-Coder 1.5B | Llama 3.2 3B | Qwen2.5-Coder 7B |
+|---|---|---|---|
+| example | 24.6 (59/240) | 21.3 (35/164) | 42.2 (73/173) |
+| main behaviour | 26.3 (118/448) | 16.2 (50/309) | 52.8 (177/335) |
+| edge case | 31.9 (103/323) | 24.6 (55/224) | 54.9 (128/233) |
+| invalid input | 45.3 (97/214) | 51.4 (75/146) | 69.6 (110/158) |
+| no mutation | 48.1 (38/79) | 40.7 (22/54) | 64.9 (37/57) |
+| types and precision | 42.0 (34/81) | 34.6 (18/52) | 50.0 (26/52) |
+| scale | 14.9 (10/67) | 14.6 (7/48) | 44.0 (22/50) |
+| runs (left out) | 150 (24) | 104 (12) | 110 (6) |
+
 ## Per task
 
 Greedy single-shot status; in brackets, how many of the n samples passed.

@@ -1,1 +1,23 @@
-{"id": "d04_sparse_vector", "title": "Sparse vector", "category": "data structures", "difficulty": "easy", "entry_points": ["SparseVector"], "timeout_s": 10}
+{
+  "id": "d04_sparse_vector",
+  "title": "Sparse vector",
+  "category": "data structures",
+  "difficulty": "easy",
+  "entry_points": ["SparseVector"],
+  "timeout_s": 10,
+  "test_rules": {
+    "test_example": "example",
+    "test_get_set_and_zero_removes": "edge case",
+    "test_zeros_in_constructor_not_stored": "edge case",
+    "test_items_sorted": "main behaviour",
+    "test_index_errors": "invalid input",
+    "test_constructor_index_error": "invalid input",
+    "test_add_cancels_to_zero": "edge case",
+    "test_subtract": "main behaviour",
+    "test_scalar_multiplication_both_sides": "main behaviour",
+    "test_operands_not_mutated": "no mutation",
+    "test_length_mismatch": "invalid input",
+    "test_equality": "main behaviour",
+    "test_dot_disjoint_and_large": "scale"
+  }
+}

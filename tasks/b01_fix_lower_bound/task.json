@@ -1,1 +1,15 @@
-{"id": "b01_fix_lower_bound", "title": "Fix a binary search that hangs", "category": "fix the bug", "difficulty": "easy", "entry_points": ["first_at_least"], "timeout_s": 10}
+{
+  "id": "b01_fix_lower_bound",
+  "title": "Fix a binary search that hangs",
+  "category": "fix the bug",
+  "difficulty": "easy",
+  "entry_points": ["first_at_least"],
+  "timeout_s": 10,
+  "test_rules": {
+    "test_example_duplicates": "example",
+    "test_example_past_the_end": "example",
+    "test_cases": "main behaviour",
+    "test_matches_bisect_on_random_lists": "main behaviour",
+    "test_logarithmic_reads": "scale"
+  }
+}

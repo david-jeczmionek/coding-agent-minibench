@@ -1,1 +1,18 @@
-{"id": "n03_round_to_step", "title": "Exact decimal rounding to a step, ties to even", "category": "numeric edge cases", "difficulty": "hard", "entry_points": ["round_to_step"], "timeout_s": 10}
+{
+  "id": "n03_round_to_step",
+  "title": "Exact decimal rounding to a step, ties to even",
+  "category": "numeric edge cases",
+  "difficulty": "hard",
+  "entry_points": ["round_to_step"],
+  "timeout_s": 10,
+  "test_rules": {
+    "test_example_tie_to_even_multiple": "example",
+    "test_example_float_as_written": "example",
+    "test_ties_go_to_even_k": "edge case",
+    "test_nearest": "main behaviour",
+    "test_places_follow_step_as_written": "types and precision",
+    "test_no_negative_zero": "types and precision",
+    "test_negative_values": "main behaviour",
+    "test_invalid": "invalid input"
+  }
+}

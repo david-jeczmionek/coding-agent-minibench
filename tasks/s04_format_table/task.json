@@ -1,1 +1,20 @@
-{"id": "s04_format_table", "title": "Render a plain-text table", "category": "string parsing", "difficulty": "medium", "entry_points": ["format_table"], "timeout_s": 10}
+{
+  "id": "s04_format_table",
+  "title": "Render a plain-text table",
+  "category": "string parsing",
+  "difficulty": "medium",
+  "entry_points": ["format_table"],
+  "timeout_s": 10,
+  "test_rules": {
+    "test_example": "example",
+    "test_header_only": "edge case",
+    "test_none_and_int_and_bool": "edge case",
+    "test_negative_float_and_rounding": "types and precision",
+    "test_cut_long_cells_and_headers": "main behaviour",
+    "test_exact_width_not_cut": "edge case",
+    "test_no_trailing_spaces_and_no_final_newline": "main behaviour",
+    "test_number_header_left_aligned": "main behaviour",
+    "test_wrong_row_length": "invalid input",
+    "test_max_width_too_small": "invalid input"
+  }
+}

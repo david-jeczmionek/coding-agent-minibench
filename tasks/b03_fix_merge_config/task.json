@@ -1,1 +1,21 @@
-{"id": "b03_fix_merge_config", "title": "Fix a config merge that mutates its inputs", "category": "fix the bug", "difficulty": "medium", "entry_points": ["merge_config"], "timeout_s": 10}
+{
+  "id": "b03_fix_merge_config",
+  "title": "Fix a config merge that mutates its inputs",
+  "category": "fix the bug",
+  "difficulty": "medium",
+  "entry_points": ["merge_config"],
+  "timeout_s": 10,
+  "test_rules": {
+    "test_example": "example",
+    "test_inputs_not_modified": "no mutation",
+    "test_result_shares_nothing_with_inputs": "no mutation",
+    "test_delete_missing_key_is_fine": "edge case",
+    "test_nested_delete": "main behaviour",
+    "test_lists_replaced_not_merged": "main behaviour",
+    "test_dict_replaces_scalar_and_scalar_replaces_dict": "main behaviour",
+    "test_only_base_returns_equal_copy": "no mutation",
+    "test_default_argument_not_shared_between_calls": "no mutation",
+    "test_falsy_values_are_not_deletions": "edge case",
+    "test_deep_three_levels": "main behaviour"
+  }
+}

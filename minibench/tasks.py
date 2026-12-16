@@ -1,7 +1,8 @@
 """Loads the benchmark tasks from tasks/<id>/.
 
 Each task directory holds:
-  task.json        id, title, category, difficulty, entry_points, timeout_s
+  task.json        id, title, category, difficulty, entry_points, timeout_s, and test_rules: the
+                   kind of prompt rule (RULE_KINDS) that each hidden test function checks
   prompt.md        what the model sees: spec, signature, 1-2 examples
                    ({{given}} is replaced by given.py)
   reference.py     a solution that passes every hidden test
@@ -30,6 +31,20 @@ CATEGORIES = (
     "multi-function",
 )
 DIFFICULTIES = ("easy", "medium", "hard")
+# What a hidden test checks, as stated in the prompt: one of its worked examples, the main
+# behaviour on ordinary input, an edge case (empty input, ties, boundaries, NULL-like values), the
+# error raised for invalid input, that inputs are not modified and results share nothing with them
+# (or that an object is immutable), the type or precision of a result, or that the code copes with
+# large or deeply nested input within the time limit and without hitting the recursion limit.
+RULE_KINDS = (
+    "example",
+    "main behaviour",
+    "edge case",
+    "invalid input",
+    "no mutation",
+    "types and precision",
+    "scale",
+)
 
 
 @dataclass(frozen=True)
@@ -47,6 +62,7 @@ class Task:
     test_public: str
     test_hidden: str
     given: str | None = None
+    test_rules: tuple[tuple[str, str], ...] = ()  # (hidden test function, rule kind)
 
 
 def load_task(path: Path) -> Task:
@@ -70,11 +86,14 @@ def load_task(path: Path) -> Task:
         test_public=(path / "test_public.py").read_text(),
         test_hidden=(path / "test_hidden.py").read_text(),
         given=given,
+        test_rules=tuple(meta.get("test_rules", {}).items()),
     )
     if task.id != path.name:
         raise ValueError(f"task id {task.id!r} does not match directory {path.name!r}")
     if task.category not in CATEGORIES or task.difficulty not in DIFFICULTIES:
         raise ValueError(f"{task.id}: unknown category or difficulty")
+    if any(kind not in RULE_KINDS for _, kind in task.test_rules):
+        raise ValueError(f"{task.id}: unknown rule kind in test_rules")
     return task
 
 

@@ -1,1 +1,21 @@
-{"id": "d01_ring_buffer", "title": "Fixed-capacity ring buffer", "category": "data structures", "difficulty": "easy", "entry_points": ["RingBuffer"], "timeout_s": 10}
+{
+  "id": "d01_ring_buffer",
+  "title": "Fixed-capacity ring buffer",
+  "category": "data structures",
+  "difficulty": "easy",
+  "entry_points": ["RingBuffer"],
+  "timeout_s": 10,
+  "test_rules": {
+    "test_example": "example",
+    "test_not_full_until_capacity": "main behaviour",
+    "test_many_wraps": "main behaviour",
+    "test_capacity_one": "edge case",
+    "test_index_errors": "invalid input",
+    "test_index_error_when_empty": "invalid input",
+    "test_clear": "main behaviour",
+    "test_stores_none_items": "edge case",
+    "test_full_is_read_only_property": "no mutation",
+    "test_invalid_capacity": "invalid input",
+    "test_iteration_is_repeatable": "main behaviour"
+  }
+}

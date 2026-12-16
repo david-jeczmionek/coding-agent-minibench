@@ -1,1 +1,21 @@
-{"id": "a01_build_stages", "title": "Group packages into parallel build stages", "category": "algorithms", "difficulty": "medium", "entry_points": ["build_stages", "CycleError"], "timeout_s": 10}
+{
+  "id": "a01_build_stages",
+  "title": "Group packages into parallel build stages",
+  "category": "algorithms",
+  "difficulty": "medium",
+  "entry_points": ["build_stages", "CycleError"],
+  "timeout_s": 10,
+  "test_rules": {
+    "test_example": "example",
+    "test_empty": "edge case",
+    "test_all_independent_sorted": "main behaviour",
+    "test_diamond": "main behaviour",
+    "test_stage_waits_for_slowest_dependency": "main behaviour",
+    "test_duplicate_dependencies": "edge case",
+    "test_cycle_reports_blocked_packages": "invalid input",
+    "test_self_dependency_is_a_cycle": "invalid input",
+    "test_cycle_error_is_value_error": "invalid input",
+    "test_does_not_mutate_input": "no mutation",
+    "test_long_chain": "scale"
+  }
+}

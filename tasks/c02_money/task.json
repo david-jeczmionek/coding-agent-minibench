@@ -1,1 +1,25 @@
-{"id": "c02_money", "title": "Immutable money value with exact allocation", "category": "class/API design", "difficulty": "hard", "entry_points": ["Money"], "timeout_s": 10}
+{
+  "id": "c02_money",
+  "title": "Immutable money value with exact allocation",
+  "category": "class/API design",
+  "difficulty": "hard",
+  "entry_points": ["Money"],
+  "timeout_s": 10,
+  "test_rules": {
+    "test_example_allocate": "example",
+    "test_example_rounding_and_add": "example",
+    "test_half_even_rounding": "types and precision",
+    "test_float_rejected": "invalid input",
+    "test_bad_currency": "invalid input",
+    "test_immutable": "no mutation",
+    "test_equality_and_hash": "main behaviour",
+    "test_add_sub_neg": "main behaviour",
+    "test_currency_mismatch_and_type_errors": "invalid input",
+    "test_multiply": "main behaviour",
+    "test_allocate_sums_exactly": "main behaviour",
+    "test_allocate_largest_remainder": "main behaviour",
+    "test_allocate_zero_ratio_and_negative_amount": "edge case",
+    "test_allocate_invalid": "invalid input",
+    "test_str_formats": "main behaviour"
+  }
+}
