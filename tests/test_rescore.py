@@ -3,7 +3,7 @@
 import copy
 import json
 
-from minibench import audit
+from minibench import audit, rescore, sandbox
 from minibench.rescore import rescore_record, rescore_results
 from minibench.run import prompt_sha
 from minibench.tasks import load_tasks
@@ -98,3 +98,24 @@ def test_reference_goes_through_the_reply_path():
     assert out["all_pass"] == 2
     row = out["rows"][0]["prose, block, explanation, usage block"]
     assert row["stopped_early"] and row["code_identical"] and row["hidden"] == "passed"
+
+
+def test_a_change_counts_only_if_it_repeats(monkeypatch):
+    task = TASKS["r03_unit_registry"]
+    rec = stored_record(task, task.reference, "wrong answer", 3, True)
+    stall = sandbox.TestResult(status="timeout")
+    same = sandbox.TestResult(status="wrong answer", n_passed=3)
+    public = sandbox.TestResult(status="passed", passed=True)
+
+    def fake_runs(hidden_results):
+        runs = iter(hidden_results)
+        return lambda code, tests, *a, **kw: next(runs) if tests == task.test_hidden else public
+
+    # one stalled run, then the stored result again: no change
+    monkeypatch.setattr(rescore.sandbox, "run_tests", fake_runs([stall, same]))
+    assert rescore_record(copy.deepcopy(rec), task, {task.id: 17})[1] == []
+    # every run gives the new result: a change
+    monkeypatch.setattr(rescore.sandbox, "run_tests", fake_runs([stall] * (1 + rescore.RETRIES)))
+    assert rescore_record(copy.deepcopy(rec), task, {task.id: 17})[1] == [
+        "round 0 hidden: wrong answer 3 -> timeout 0"
+    ]

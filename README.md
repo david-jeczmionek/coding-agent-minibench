@@ -266,7 +266,9 @@ server needed: it runs every stored attempt (including every repair round) throu
 again, prints what would change and exits with status 1 if anything would. It writes nothing
 unless given `--write` (which updates `samples.jsonl` and `superseded.jsonl`); `results/rescore.json`,
 the record of the re-score after the prompt fixes, is never overwritten. It takes much longer
-than `analyze` and is not needed to reproduce the tables. `python -m pytest -q -m slow` checks
+than `analyze` and is not needed to reproduce the tables. The time limits are wall-clock, so a
+process that stalls once can turn a fast run into a timeout; a result that differs from the stored
+one is therefore run twice more and counts as a change only if no rerun gives the stored result. `python -m pytest -q -m slow` checks
 the chat template and end of turn against a running server.
 
 ## Repository layout

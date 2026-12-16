@@ -15,6 +15,9 @@ For every record:
     runner regenerates it on its next run;
   - otherwise the code of every attempt runs again against the current public and hidden tests,
     and the scores, statuses and pass flags are updated. The replies and the code are not touched.
+    A result that differs from the stored one is run up to RETRIES more times and counts as a
+    change only if no rerun gives the stored result: the time limits are wall-clock, so a process
+    that stalls once (a busy machine, a slow start) can turn a fast run into a timeout.
 
 Repair rounds were triggered by the public result of the round before. If re-scoring flips a
 public result, the stored rounds no longer follow the harness rule; such records are reported
@@ -34,22 +37,45 @@ from .jsonl import read_jsonl
 from .run import expected_counts, prompt_sha
 from .tasks import ROOT, load_tasks
 
+RETRIES = 2
+
+
+def _run_tests(old: dict, key, *args, **kwargs) -> dict:
+    """sandbox.run_tests(*args, **kwargs) as a dict, rerun up to RETRIES times while key() of the
+    result differs from key() of the stored result `old`."""
+    new = sandbox.run_tests(*args, **kwargs).to_dict()
+    for _ in range(RETRIES):
+        if key(new) == key(old):
+            break
+        new = sandbox.run_tests(*args, **kwargs).to_dict()
+    return new
+
+
+def _score(result: dict) -> tuple:
+    return result["status"], result["n_passed"]
+
+
+def _public_pass(result: dict) -> bool:
+    return result["passed"]
+
 
 def rescore_record(rec: dict, task, expected: dict) -> tuple[dict, list[str], bool]:
     """Return (updated record, list of changes, whether the repair-round sequence is valid)."""
     changes, valid = [], True
     for a in rec["attempts"]:
-        public = sandbox.run_tests(
-            a["code"], task.test_public, task.entry_points, task.timeout_s
-        ).to_dict()
-        hidden = sandbox.run_tests(
+        old_h, old_p = a["hidden"], a["public"]
+        public = _run_tests(
+            old_p, _public_pass, a["code"], task.test_public, task.entry_points, task.timeout_s
+        )
+        hidden = _run_tests(
+            old_h,
+            _score,
             a["code"],
             task.test_hidden,
             task.entry_points,
             task.timeout_s,
             expected_tests=expected.get(task.id),
-        ).to_dict()
-        old_h, old_p = a["hidden"], a["public"]
+        )
         if (old_h["status"], old_h["n_passed"]) != (hidden["status"], hidden["n_passed"]):
             changes.append(
                 f"round {a['round']} hidden: {old_h['status']} {old_h['n_passed']} -> "
