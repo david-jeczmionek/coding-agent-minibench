@@ -3,8 +3,8 @@
     python -m minibench.run --tag qwen2.5-coder-1.5b --samples 5
     python -m minibench.run --tag qwen2.5-coder-1.5b --samples 5   # rerun: resumes, skips done jobs
 
-For every task: one greedy run (temperature 0) and `samples` runs at temperature 0.8 (top-p 0.95,
-a different seed each). Each run is an agent loop:
+For every task: one greedy run (temperature 0) and `samples` runs at --temperature (0.8 unless
+given; top-p 0.95, a different seed each). Each run is an agent loop:
 
   round 0   the model answers the task prompt; the code runs against the public tests (the
             prompt's examples) and the hidden tests
@@ -69,10 +69,12 @@ class Runner:
         repair_rounds: int = REPAIR_ROUNDS,
         max_tokens: int = MAX_TOKENS,
         sample_repair_rounds: int | None = None,
+        temperature: float = TEMPERATURE,
     ):
         """repair_rounds applies to the greedy run, sample_repair_rounds (default: the same) to the
-        sampled runs, so that a tight budget can spend its tokens on more single-shot samples."""
-        self.client, self.expected = client, expected
+        sampled runs, so that a tight budget can spend its tokens on more single-shot samples.
+        temperature is the sampled runs' temperature (the greedy run uses 0)."""
+        self.client, self.expected, self.temperature = client, expected, temperature
         self.repair_rounds, self.max_tokens = repair_rounds, max_tokens
         self.sample_repair_rounds = (
             repair_rounds if sample_repair_rounds is None else sample_repair_rounds
@@ -98,7 +100,7 @@ class Runner:
         time.time() value) are skipped and return None; greedy runs always run."""
         if sample is not None and deadline is not None and time.time() > deadline:
             return None
-        temperature = 0.0 if sample is None else TEMPERATURE
+        temperature = 0.0 if sample is None else self.temperature
         repair_rounds = self.repair_rounds if sample is None else self.sample_repair_rounds
         messages = prompts.first_messages(task.prompt)
         attempts = []
@@ -203,7 +205,13 @@ def main() -> None:
     ap.add_argument("--tag", required=True, help="results/<tag>/")
     ap.add_argument("--model-label", default="")
     ap.add_argument("--url", default=LLM_URL)
-    ap.add_argument("--samples", type=int, default=10, help="temperature-0.8 samples per task")
+    ap.add_argument("--samples", type=int, default=10, help="sampled runs per task")
+    ap.add_argument(
+        "--temperature",
+        type=float,
+        default=TEMPERATURE,
+        help="temperature of the sampled runs (use a separate --tag per temperature)",
+    )
     ap.add_argument("--no-greedy", action="store_true")
     ap.add_argument(
         "--repair-rounds", type=int, default=REPAIR_ROUNDS, help="repair rounds of the greedy run"
@@ -264,7 +272,12 @@ def main() -> None:
     client = ChatClient(args.url)
     client.wait_ready()
     runner = Runner(
-        client, expected, args.repair_rounds, args.max_tokens, args.sample_repair_rounds
+        client,
+        expected,
+        args.repair_rounds,
+        args.max_tokens,
+        args.sample_repair_rounds,
+        temperature=args.temperature,
     )
     meta_path = out_dir / "run_meta.json"
     meta = json.loads(meta_path.read_text()) if meta_path.exists() else {"runs": []}
@@ -273,7 +286,7 @@ def main() -> None:
         hardware=args.hardware,
         server=client.server_props(),
         isolation=sandbox.isolation_mode(),
-        temperature=TEMPERATURE,
+        temperature=args.temperature,
         top_p=TOP_P,
         max_tokens=args.max_tokens,
         repair_rounds=args.repair_rounds,

@@ -56,6 +56,13 @@ def test_repair_rounds_only_see_public_failures_and_samples_can_skip_them():
     )
 
 
+def test_sampled_runs_use_the_given_temperature_and_greedy_stays_at_zero():
+    client = FakeClient([fence(TASK.reference)])
+    runner = Runner(client, {}, sample_repair_rounds=0, temperature=0.2)
+    assert runner.run_job(TASK, 0, 1)["temperature"] == 0.2
+    assert runner.run_job(TASK, 0, None)["temperature"] == 0.0
+
+
 def test_prompt_hash_changes_with_the_prompt():
     changed = dataclasses.replace(TASK, prompt=TASK.prompt + "One more rule.\n")
     reloaded = next(t for t in load_tasks() if t.id == TASK.id)
