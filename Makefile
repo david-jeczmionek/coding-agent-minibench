@@ -6,12 +6,16 @@
 PY ?= .venv/bin/python
 SAMPLES ?= 5
 SAMPLES_7B ?= 3
+# The low-temperature runs: LOW_T_SAMPLES samples per task at LOW_T, into results/<model>-t<LOW_T>/.
+LOW_T ?= 0.2
+LOW_T_SAMPLES ?= 3
+HARDWARE ?= $(shell uname -m) CPU, llama.cpp in Docker
 MODELS ?= qwen2.5-coder-1.5b llama-3.2-3b qwen2.5-coder-7b
 SERVE ?= ./scripts/serve_model.sh
 DOCKER ?= docker
 export LLM_URL ?= http://127.0.0.1:8082
 
-.PHONY: help all venv lint format test validate run run-models audit analyze
+.PHONY: help all venv lint format test validate run run-models run-low-temperature audit analyze
 
 help:  ## list the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-10s %s\n", $$1, $$2}'
@@ -45,6 +49,16 @@ run-models:  ## the model part of `run`, without the task validation
 	  $(PY) -m minibench.run --tag $$m --samples 0 && \
 	  $(PY) -m minibench.audit --serving $$m && \
 	  $(PY) -m minibench.run --tag $$m --no-greedy --samples $$n --sample-repair-rounds 0 --order task; \
+	  status=$$?; $(DOCKER) stop minibench-llm; \
+	  [ $$status -eq 0 ] || exit $$status; \
+	done
+
+# Sampled runs only, scored single-shot like the temperature-0.8 samples; same failure handling.
+run-low-temperature:  ## samples at LOW_T for every model, in results/<model>-t<LOW_T>/
+	for m in $(MODELS); do \
+	  MODEL_NAME=$$m $(SERVE) || exit 1; \
+	  $(PY) -m minibench.run --tag $$m-t$(LOW_T) --no-greedy --samples $(LOW_T_SAMPLES) \
+	    --temperature $(LOW_T) --sample-repair-rounds 0 --order task --hardware "$(HARDWARE)"; \
 	  status=$$?; $(DOCKER) stop minibench-llm; \
 	  [ $$status -eq 0 ] || exit $$status; \
 	done

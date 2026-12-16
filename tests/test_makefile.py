@@ -1,4 +1,5 @@
-"""`make run-models` with stand-ins for the model server, Docker and Python (no model needed)."""
+"""`make run-models` and `make run-low-temperature` with stand-ins for the model server, Docker
+and Python (no model needed)."""
 
 import shutil
 import subprocess
@@ -11,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 pytestmark = pytest.mark.skipif(shutil.which("make") is None, reason="needs make")
 
 
-def run_models(tmp_path: Path, python_exit: int, serve_exit: int = 0):
+def run_models(tmp_path: Path, python_exit: int, serve_exit: int = 0, target: str = "run-models"):
     """Runs the target for two models; every stand-in logs its command line and exits as told."""
     log = tmp_path / "calls.log"
     stubs = {}
@@ -24,8 +25,9 @@ def run_models(tmp_path: Path, python_exit: int, serve_exit: int = 0):
         [
             "make",
             "--no-print-directory",
-            "run-models",
+            target,
             "MODELS=model-a model-b",
+            "HARDWARE=test box",
             f"PY={stubs['python']}",
             f"SERVE={stubs['serve']}",
             f"DOCKER={stubs['docker']}",
@@ -58,3 +60,13 @@ def test_a_failed_step_stops_the_server_and_the_loop(tmp_path):
 def test_a_failed_server_start_stops_before_any_step(tmp_path):
     code, calls = run_models(tmp_path, python_exit=0, serve_exit=1)
     assert code != 0 and calls == ["serve "]
+
+
+def test_low_temperature_runs_go_to_their_own_tag_and_stop_on_failure(tmp_path):
+    code, calls = run_models(tmp_path, python_exit=0, target="run-low-temperature")
+    assert code == 0 and calls.count("docker stop minibench-llm") == 2
+    run_a = next(c for c in calls if c.startswith("python -m minibench.run --tag model-a-t0.2 "))
+    assert "--temperature 0.2" in run_a and "--no-greedy --samples 3" in run_a
+    (tmp_path / "again").mkdir()
+    code, calls = run_models(tmp_path / "again", python_exit=1, target="run-low-temperature")
+    assert code != 0 and calls[-1] == "docker stop minibench-llm" and len(calls) == 3
