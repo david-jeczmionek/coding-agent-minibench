@@ -136,11 +136,24 @@ Run logs per model are in `results/<model>/run_meta.json` (dates, wall time, thr
 ## Validation
 
 - `python -m minibench.validate` checks every task before any model is run: the reference
-  passes all public and hidden tests, a stub in which every function returns `None` fails, the
-  given code of every fix-the-bug and refactor task fails (otherwise there is nothing to fix),
-  the public tests are a subset of the hidden tests, and every `>>>` example in the prompt gives
-  the shown output when run against the reference (doctest). All 29 tasks pass these checks
+  passes all public and hidden tests; three stubs with the reference's interface and no task
+  logic fail (every function returns `None`; every function returns an object that compares
+  equal to anything; every function raises one exception that is a ValueError, TypeError,
+  KeyError, IndexError, AttributeError, ZeroDivisionError and RuntimeError at once); the given
+  code of every fix-the-bug and refactor task fails (otherwise there is nothing to fix); the
+  public tests are a subset of the hidden tests; and every `>>>` example in the prompt gives the
+  shown output when run against the reference (doctest). All 29 tasks pass these checks
   ([`results/validation.json`](results/validation.json)); it also runs in CI.
+- The stubs solve no task. On average they pass 4.5% (`None`), 2.5% (always equal) and 0.0%
+  (raise everything) of a task's hidden tests (`stub_mean_share_pct`), so the hidden-test
+  shares in the table above start near zero. About half of the `None` stub's 4.5% is
+  m03_log_summary, where it passes 13 of 20 tests (they check that a malformed line gives
+  `None`). The hidden
+  tests compare results with `same(result, expected)`, which also checks the type at every
+  level (int and float count as one type, set and frozenset too), and check exceptions with
+  `raises_only`, which rejects an exception that is also an unrelated standard error; a test in
+  `tests/test_tasks.py` keeps every hidden test file free of bare `==` asserts and bare
+  `pytest.raises`.
 - `python -m pytest -q -m "not slow"` (the CI set) covers pass@k
   against hand-computed and brute-force values, the bootstrap, code extraction (multiple blocks,
   test blocks, truncated replies, fences inside docstrings, fences in list items, blocks that do
@@ -277,7 +290,7 @@ the chat template and end of turn against a running server.
 tasks/<id>/            prompt.md, reference.py, test_public.py, test_hidden.py, task.json (+ given.py)
 minibench/
   tasks.py             loads and checks tasks, builds the None-returning stub
-  validate.py          reference passes, stub and given code fail, prompt examples -> results/validation.json
+  validate.py          reference passes, stubs and given code fail, prompt examples -> results/validation.json
   sandbox.py           restricted pytest run, in-process time limit, failure classification
   extract.py           Markdown fence parser, finds the code in a reply, streaming stop rule
   client.py            OpenAI-compatible client, streaming with early stop, token counts

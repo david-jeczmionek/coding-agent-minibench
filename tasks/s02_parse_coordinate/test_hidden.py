@@ -1,6 +1,49 @@
+import contextlib
 import pytest
 
 from solution import parse_coordinate
+
+
+def same(result, expected):
+    """`result == expected`, and `result` has the expected type at every level, so an object that
+    compares equal to anything fails. int and float count as one type, and so do set and
+    frozenset; True and False must be bools and None must be None."""
+    shape = expected
+    if type(expected).__module__.startswith("_pytest"):  # pytest.approx(...)
+        shape = expected.expected
+    return _types_match(result, shape) and result == expected
+
+
+def _types_match(result, expected):
+    if isinstance(expected, bool) or expected is None:
+        return result is expected
+    for family in ((int, float), (set, frozenset)):
+        if isinstance(expected, family):
+            return isinstance(result, family) and not isinstance(result, bool)
+    if not isinstance(result, type(expected)):
+        return False
+    if isinstance(expected, dict):
+        return result.keys() == expected.keys() and all(
+            _types_match(result[k], v) for k, v in expected.items()
+        )
+    if isinstance(expected, (list, tuple)):
+        return len(result) == len(expected) and all(map(_types_match, result, expected))
+    return True
+
+
+_USUAL_ERRORS = (ValueError, TypeError, KeyError, IndexError, AttributeError, ZeroDivisionError)
+
+
+@contextlib.contextmanager
+def raises_only(expected, match=None):
+    """pytest.raises(expected), and the exception is not also an unrelated usual error: one class
+    that inherits from all of them would pass every pytest.raises."""
+    with pytest.raises(expected, match=match) as info:
+        yield info
+    unrelated = tuple(
+        e for e in _USUAL_ERRORS if not issubclass(e, expected) and not issubclass(expected, e)
+    )
+    assert not isinstance(info.value, unrelated), f"{type(info.value).__name__} is too many things"
 
 
 def approx(lat, lon):
@@ -8,16 +51,16 @@ def approx(lat, lon):
 
 
 def test_example_decimal():
-    assert parse_coordinate("47.3769, 8.5417") == approx(47.3769, 8.5417)
+    assert same(parse_coordinate("47.3769, 8.5417"), approx(47.3769, 8.5417))
 
 
 def test_example_dms():
-    assert parse_coordinate("33°51'35.9\"S 151°12'40.0\"E") == approx(-33.859972, 151.211111)
+    assert same(parse_coordinate("33°51'35.9\"S 151°12'40.0\"E"), approx(-33.859972, 151.211111))
 
 
 def test_returns_tuple_of_floats():
     out = parse_coordinate("1, 2")
-    assert isinstance(out, tuple) and len(out) == 2 and all(isinstance(v, float) for v in out)
+    assert isinstance(out, tuple) and same(len(out), 2) and all(isinstance(v, float) for v in out)
 
 
 @pytest.mark.parametrize("text, expected", [
@@ -27,7 +70,7 @@ def test_returns_tuple_of_floats():
     ("0.1234567, 0.1234564", (0.123457, 0.123456)),
 ])
 def test_decimal(text, expected):
-    assert parse_coordinate(text) == approx(*expected)
+    assert same(parse_coordinate(text), approx(*expected))
 
 
 @pytest.mark.parametrize("text, expected", [
@@ -38,7 +81,7 @@ def test_decimal(text, expected):
     ("47.5 N   8.25 W", (47.5, -8.25)),
 ])
 def test_hemisphere(text, expected):
-    assert parse_coordinate(text) == approx(*expected)
+    assert same(parse_coordinate(text), approx(*expected))
 
 
 @pytest.mark.parametrize("text, expected", [
@@ -48,7 +91,7 @@ def test_hemisphere(text, expected):
     ("51°28'38\"n 0°0'5.3\"w", (51.477222, -0.001472)),
 ])
 def test_dms(text, expected):
-    assert parse_coordinate(text) == approx(*expected)
+    assert same(parse_coordinate(text), approx(*expected))
 
 
 @pytest.mark.parametrize("text", [
@@ -57,5 +100,5 @@ def test_dms(text, expected):
     "47°60'0\"N 8°0'0\"E", "47°10'60\"N 8°0'0\"E", "8°0'0\"E 47°0'0\"N", "47°22'N",
 ])
 def test_invalid(text):
-    with pytest.raises(ValueError):
+    with raises_only(ValueError):
         parse_coordinate(text)

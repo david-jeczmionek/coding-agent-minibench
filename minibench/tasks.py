@@ -91,3 +91,53 @@ def stub_for(reference: str) -> str:
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             node.body = [ast.Return(value=ast.Constant(value=None))]
     return ast.unparse(tree) + "\n"
+
+
+_ALWAYS_EQUAL = """
+class _AlwaysEqual:
+    def __eq__(self, other):
+        return True
+
+    def __ne__(self, other):
+        return False
+
+    def __hash__(self):
+        return 0
+"""
+
+_EVERYTHING = """
+class _Everything(
+    ValueError, TypeError, KeyError, IndexError, AttributeError, ZeroDivisionError, RuntimeError
+):
+    pass
+"""
+
+
+def _stub_with(reference: str, header: str, body: str, init_body: str) -> str:
+    tree = ast.parse(reference)
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            node.body = ast.parse(init_body if node.name == "__init__" else body).body
+    return header.lstrip() + "\n\n" + ast.unparse(tree) + "\n"
+
+
+def always_equal_stub(reference: str) -> str:
+    """The reference's interface with no task logic: every function and method returns an object
+    that compares equal to anything, so it passes any test that only checks `result == expected`.
+    Constructors do nothing."""
+    return _stub_with(reference, _ALWAYS_EQUAL, "return _AlwaysEqual()", "pass")
+
+
+def raise_everything_stub(reference: str) -> str:
+    """The reference's interface with no task logic: every function, method and constructor raises
+    one exception that is a ValueError, TypeError, KeyError, IndexError, AttributeError,
+    ZeroDivisionError and RuntimeError at once, so it passes every test that only checks that the
+    right exception is raised."""
+    return _stub_with(reference, _EVERYTHING, "raise _Everything()", "raise _Everything()")
+
+
+ADVERSARIAL_STUBS = {
+    "none": stub_for,
+    "always equal": always_equal_stub,
+    "raise everything": raise_everything_stub,
+}

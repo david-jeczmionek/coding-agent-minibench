@@ -1,5 +1,11 @@
 {
  "isolation": "sandbox-exec",
+ "stub_max_share": 0.2,
+ "stub_mean_share_pct": {
+  "none": 4.5,
+  "always equal": 2.5,
+  "raise everything": 0.0
+ },
  "tasks": [
   {
    "id": "a01_build_stages",
@@ -7,11 +13,23 @@
    "problems": [],
    "hidden_tests": 11,
    "public_tests": 1,
-   "stub_status": "wrong answer",
-   "stub_tests_failed": 10,
+   "stubs": {
+    "none": {
+     "status": "wrong answer",
+     "tests_passed": 1
+    },
+    "always equal": {
+     "status": "wrong answer",
+     "tests_passed": 1
+    },
+    "raise everything": {
+     "status": "exception",
+     "tests_passed": 0
+    }
+   },
    "given_status": null,
    "prompt_examples": 1,
-   "reference_seconds": 0.92
+   "reference_seconds": 0.56
   },
   {
    "id": "a02_detect_events",
@@ -19,11 +37,23 @@
    "problems": [],
    "hidden_tests": 12,
    "public_tests": 2,
-   "stub_status": "wrong answer",
-   "stub_tests_failed": 12,
+   "stubs": {
+    "none": {
+     "status": "wrong answer",
+     "tests_passed": 0
+    },
+    "always equal": {
+     "status": "wrong answer",
+     "tests_passed": 0
+    },
+    "raise everything": {
+     "status": "exception",
+     "tests_passed": 0
+    }
+   },
    "given_status": null,
    "prompt_examples": 2,
-   "reference_seconds": 0.79
+   "reference_seconds": 0.54
   },
   {
    "id": "a03_edit_script",
@@ -31,11 +61,23 @@
    "problems": [],
    "hidden_tests": 18,
    "public_tests": 2,
-   "stub_status": "wrong answer",
-   "stub_tests_failed": 18,
+   "stubs": {
+    "none": {
+     "status": "wrong answer",
+     "tests_passed": 0
+    },
+    "always equal": {
+     "status": "wrong answer",
+     "tests_passed": 0
+    },
+    "raise everything": {
+     "status": "exception",
+     "tests_passed": 0
+    }
+   },
    "given_status": null,
    "prompt_examples": 3,
-   "reference_seconds": 0.85
+   "reference_seconds": 0.56
   },
   {
    "id": "a04_first_fit_decreasing",
@@ -43,11 +85,23 @@
    "problems": [],
    "hidden_tests": 12,
    "public_tests": 1,
-   "stub_status": "wrong answer",
-   "stub_tests_failed": 12,
+   "stubs": {
+    "none": {
+     "status": "wrong answer",
+     "tests_passed": 0
+    },
+    "always equal": {
+     "status": "wrong answer",
+     "tests_passed": 0
+    },
+    "raise everything": {
+     "status": "exception",
+     "tests_passed": 0
+    }
+   },
    "given_status": null,
    "prompt_examples": 1,
-   "reference_seconds": 0.98
+   "reference_seconds": 0.77
   },
   {
    "id": "a05_greedy_cover",
@@ -55,8 +109,20 @@
    "problems": [],
    "hidden_tests": 10,
    "public_tests": 2,
-   "stub_status": "wrong answer",
-   "stub_tests_failed": 9,
+   "stubs": {
+    "none": {
+     "status": "wrong answer",
+     "tests_passed": 1
+    },
+    "always equal": {
+     "status": "wrong answer",
+     "tests_passed": 1
+    },
+    "raise everything": {
+     "status": "exception",
+     "tests_passed": 0
+    }
+   },
    "given_status": null,
    "prompt_examples": 2,
    "reference_seconds": 0.78
@@ -67,11 +133,23 @@
    "problems": [],
    "hidden_tests": 14,
    "public_tests": 2,
-   "stub_status": "wrong answer",
-   "stub_tests_failed": 14,
+   "stubs": {
+    "none": {
+     "status": "wrong answer",
+     "tests_passed": 0
+    },
+    "always equal": {
+     "status": "wrong answer",
+     "tests_passed": 0
+    },
+    "raise everything": {
+     "status": "exception",
+     "tests_passed": 0
+    }
+   },
    "given_status": "wrong answer",
    "prompt_examples": 2,
-   "reference_seconds": 0.81
+   "reference_seconds": 0.74
   },
   {
    "id": "b02_fix_flatten",
@@ -79,11 +157,23 @@
    "problems": [],
    "hidden_tests": 10,
    "public_tests": 2,
-   "stub_status": "wrong answer",
-   "stub_tests_failed": 9,
+   "stubs": {
+    "none": {
+     "status": "wrong answer",
+     "tests_passed": 1
+    },
+    "always equal": {
+     "status": "wrong answer",
+     "tests_passed": 1
+    },
+    "raise everything": {
+     "status": "exception",
+     "tests_passed": 0
+    }
+   },
    "given_status": "exception",
    "prompt_examples": 2,
-   "reference_seconds": 0.81
+   "reference_seconds": 0.35
   },
   {
    "id": "b03_fix_merge_config",
@@ -91,11 +181,23 @@
    "problems": [],
    "hidden_tests": 11,
    "public_tests": 1,
-   "stub_status": "wrong answer",
-   "stub_tests_failed": 10,
+   "stubs": {
+    "none": {
+     "status": "wrong answer",
+     "tests_passed": 1
+    },
+    "always equal": {
+     "status": "wrong answer",
+     "tests_passed": 1
+    },
+    "raise everything": {
+     "status": "exception",
+     "tests_passed": 0
+    }
+   },
    "given_status": "wrong answer",
    "prompt_examples": 1,
-   "reference_seconds": 0.88
+   "reference_seconds": 0.33
   },
   {
    "id": "c01_token_bucket",
@@ -103,11 +205,23 @@
    "problems": [],
    "hidden_tests": 16,
    "public_tests": 1,
-   "stub_status": "timeout",
-   "stub_tests_failed": 16,
+   "stubs": {
+    "none": {
+     "status": "wrong answer",
+     "tests_passed": 1
+    },
+    "always equal": {
+     "status": "wrong answer",
+     "tests_passed": 2
+    },
+    "raise everything": {
+     "status": "exception",
+     "tests_passed": 0
+    }
+   },
    "given_status": null,
    "prompt_examples": 5,
-   "reference_seconds": 0.76
+   "reference_seconds": 0.35
   },
   {
    "id": "c02_money",
@@ -115,11 +229,23 @@
    "problems": [],
    "hidden_tests": 26,
    "public_tests": 2,
-   "stub_status": "exception",
-   "stub_tests_failed": 26,
+   "stubs": {
+    "none": {
+     "status": "exception",
+     "tests_passed": 0
+    },
+    "always equal": {
+     "status": "exception",
+     "tests_passed": 0
+    },
+    "raise everything": {
+     "status": "exception",
+     "tests_passed": 0
+    }
+   },
    "given_status": null,
    "prompt_examples": 2,
-   "reference_seconds": 0.77
+   "reference_seconds": 0.36
   },
   {
    "id": "c03_ttl_cache",
@@ -127,11 +253,23 @@
    "problems": [],
    "hidden_tests": 14,
    "public_tests": 1,
-   "stub_status": "wrong answer",
-   "stub_tests_failed": 14,
+   "stubs": {
+    "none": {
+     "status": "wrong answer",
+     "tests_passed": 0
+    },
+    "always equal": {
+     "status": "wrong answer",
+     "tests_passed": 0
+    },
+    "raise everything": {
+     "status": "exception",
+     "tests_passed": 0
+    }
+   },
    "given_status": null,
    "prompt_examples": 4,
-   "reference_seconds": 1.14
+   "reference_seconds": 0.43
   },
   {
    "id": "d01_ring_buffer",
@@ -139,11 +277,23 @@
    "problems": [],
    "hidden_tests": 14,
    "public_tests": 1,
-   "stub_status": "exception",
-   "stub_tests_failed": 13,
+   "stubs": {
+    "none": {
+     "status": "exception",
+     "tests_passed": 1
+    },
+    "always equal": {
+     "status": "exception",
+     "tests_passed": 1
+    },
+    "raise everything": {
+     "status": "exception",
+     "tests_passed": 0
+    }
+   },
    "given_status": null,
    "prompt_examples": 3,
-   "reference_seconds": 1.11
+   "reference_seconds": 0.4
   },
   {
    "id": "d02_task_queue",
@@ -151,11 +301,23 @@
    "problems": [],
    "hidden_tests": 11,
    "public_tests": 1,
-   "stub_status": "wrong answer",
-   "stub_tests_failed": 11,
+   "stubs": {
+    "none": {
+     "status": "wrong answer",
+     "tests_passed": 0
+    },
+    "always equal": {
+     "status": "wrong answer",
+     "tests_passed": 0
+    },
+    "raise everything": {
+     "status": "exception",
+     "tests_passed": 0
+    }
+   },
    "given_status": null,
    "prompt_examples": 4,
-   "reference_seconds": 1.93
+   "reference_seconds": 0.58
   },
   {
    "id": "d03_bimap",
@@ -163,11 +325,23 @@
    "problems": [],
    "hidden_tests": 11,
    "public_tests": 1,
-   "stub_status": "exception",
-   "stub_tests_failed": 11,
+   "stubs": {
+    "none": {
+     "status": "exception",
+     "tests_passed": 0
+    },
+    "always equal": {
+     "status": "exception",
+     "tests_passed": 0
+    },
+    "raise everything": {
+     "status": "exception",
+     "tests_passed": 0
+    }
+   },
    "given_status": null,
    "prompt_examples": 2,
-   "reference_seconds": 1.1
+   "reference_seconds": 0.37
   },
   {
    "id": "d04_sparse_vector",
@@ -175,11 +349,23 @@
    "problems": [],
    "hidden_tests": 15,
    "public_tests": 1,
-   "stub_status": "exception",
-   "stub_tests_failed": 15,
+   "stubs": {
+    "none": {
+     "status": "exception",
+     "tests_passed": 0
+    },
+    "always equal": {
+     "status": "exception",
+     "tests_passed": 0
+    },
+    "raise everything": {
+     "status": "exception",
+     "tests_passed": 0
+    }
+   },
    "given_status": null,
    "prompt_examples": 3,
-   "reference_seconds": 1.12
+   "reference_seconds": 0.31
   },
   {
    "id": "m01_rle_mask",
@@ -187,11 +373,23 @@
    "problems": [],
    "hidden_tests": 12,
    "public_tests": 2,
-   "stub_status": "wrong answer",
-   "stub_tests_failed": 12,
+   "stubs": {
+    "none": {
+     "status": "wrong answer",
+     "tests_passed": 0
+    },
+    "always equal": {
+     "status": "wrong answer",
+     "tests_passed": 0
+    },
+    "raise everything": {
+     "status": "exception",
+     "tests_passed": 0
+    }
+   },
    "given_status": null,
    "prompt_examples": 2,
-   "reference_seconds": 1.32
+   "reference_seconds": 0.34
   },
   {
    "id": "m02_map_tiles",
@@ -199,11 +397,23 @@
    "problems": [],
    "hidden_tests": 17,
    "public_tests": 2,
-   "stub_status": "wrong answer",
-   "stub_tests_failed": 17,
+   "stubs": {
+    "none": {
+     "status": "wrong answer",
+     "tests_passed": 0
+    },
+    "always equal": {
+     "status": "wrong answer",
+     "tests_passed": 0
+    },
+    "raise everything": {
+     "status": "exception",
+     "tests_passed": 0
+    }
+   },
    "given_status": null,
    "prompt_examples": 2,
-   "reference_seconds": 0.93
+   "reference_seconds": 0.35
   },
   {
    "id": "m03_log_summary",
@@ -211,11 +421,23 @@
    "problems": [],
    "hidden_tests": 20,
    "public_tests": 1,
-   "stub_status": "wrong answer",
-   "stub_tests_failed": 7,
+   "stubs": {
+    "none": {
+     "status": "wrong answer",
+     "tests_passed": 13
+    },
+    "always equal": {
+     "status": "wrong answer",
+     "tests_passed": 0
+    },
+    "raise everything": {
+     "status": "exception",
+     "tests_passed": 0
+    }
+   },
    "given_status": null,
    "prompt_examples": 1,
-   "reference_seconds": 0.84
+   "reference_seconds": 0.4
   },
   {
    "id": "n01_fill_gaps",
@@ -223,11 +445,23 @@
    "problems": [],
    "hidden_tests": 14,
    "public_tests": 2,
-   "stub_status": "wrong answer",
-   "stub_tests_failed": 13,
+   "stubs": {
+    "none": {
+     "status": "wrong answer",
+     "tests_passed": 1
+    },
+    "always equal": {
+     "status": "wrong answer",
+     "tests_passed": 1
+    },
+    "raise everything": {
+     "status": "exception",
+     "tests_passed": 0
+    }
+   },
    "given_status": null,
    "prompt_examples": 2,
-   "reference_seconds": 0.77
+   "reference_seconds": 0.39
   },
   {
    "id": "n02_stable_variance",
@@ -235,11 +469,23 @@
    "problems": [],
    "hidden_tests": 13,
    "public_tests": 2,
-   "stub_status": "wrong answer",
-   "stub_tests_failed": 13,
+   "stubs": {
+    "none": {
+     "status": "wrong answer",
+     "tests_passed": 0
+    },
+    "always equal": {
+     "status": "wrong answer",
+     "tests_passed": 0
+    },
+    "raise everything": {
+     "status": "exception",
+     "tests_passed": 0
+    }
+   },
    "given_status": null,
    "prompt_examples": 2,
-   "reference_seconds": 0.79
+   "reference_seconds": 0.36
   },
   {
    "id": "n03_round_to_step",
@@ -247,11 +493,23 @@
    "problems": [],
    "hidden_tests": 27,
    "public_tests": 2,
-   "stub_status": "wrong answer",
-   "stub_tests_failed": 27,
+   "stubs": {
+    "none": {
+     "status": "wrong answer",
+     "tests_passed": 0
+    },
+    "always equal": {
+     "status": "wrong answer",
+     "tests_passed": 0
+    },
+    "raise everything": {
+     "status": "exception",
+     "tests_passed": 0
+    }
+   },
    "given_status": null,
    "prompt_examples": 2,
-   "reference_seconds": 0.85
+   "reference_seconds": 0.35
   },
   {
    "id": "n04_parse_number",
@@ -259,11 +517,23 @@
    "problems": [],
    "hidden_tests": 39,
    "public_tests": 2,
-   "stub_status": "wrong answer",
-   "stub_tests_failed": 39,
+   "stubs": {
+    "none": {
+     "status": "wrong answer",
+     "tests_passed": 0
+    },
+    "always equal": {
+     "status": "wrong answer",
+     "tests_passed": 0
+    },
+    "raise everything": {
+     "status": "exception",
+     "tests_passed": 0
+    }
+   },
    "given_status": null,
    "prompt_examples": 2,
-   "reference_seconds": 1.01
+   "reference_seconds": 0.36
   },
   {
    "id": "r01_iterative_depth",
@@ -271,11 +541,23 @@
    "problems": [],
    "hidden_tests": 17,
    "public_tests": 2,
-   "stub_status": "wrong answer",
-   "stub_tests_failed": 17,
+   "stubs": {
+    "none": {
+     "status": "wrong answer",
+     "tests_passed": 0
+    },
+    "always equal": {
+     "status": "wrong answer",
+     "tests_passed": 0
+    },
+    "raise everything": {
+     "status": "exception",
+     "tests_passed": 0
+    }
+   },
    "given_status": "exception",
    "prompt_examples": 2,
-   "reference_seconds": 2.92
+   "reference_seconds": 0.96
   },
   {
    "id": "r02_close_pairs",
@@ -283,11 +565,23 @@
    "problems": [],
    "hidden_tests": 14,
    "public_tests": 2,
-   "stub_status": "wrong answer",
-   "stub_tests_failed": 13,
-   "given_status": "crash",
+   "stubs": {
+    "none": {
+     "status": "wrong answer",
+     "tests_passed": 1
+    },
+    "always equal": {
+     "status": "wrong answer",
+     "tests_passed": 1
+    },
+    "raise everything": {
+     "status": "exception",
+     "tests_passed": 0
+    }
+   },
+   "given_status": "timeout",
    "prompt_examples": 2,
-   "reference_seconds": 1.28
+   "reference_seconds": 0.56
   },
   {
    "id": "r03_unit_registry",
@@ -295,11 +589,23 @@
    "problems": [],
    "hidden_tests": 17,
    "public_tests": 1,
-   "stub_status": "wrong answer",
-   "stub_tests_failed": 17,
+   "stubs": {
+    "none": {
+     "status": "wrong answer",
+     "tests_passed": 0
+    },
+    "always equal": {
+     "status": "wrong answer",
+     "tests_passed": 0
+    },
+    "raise everything": {
+     "status": "exception",
+     "tests_passed": 0
+    }
+   },
    "given_status": "missing name",
    "prompt_examples": 2,
-   "reference_seconds": 0.76
+   "reference_seconds": 0.34
   },
   {
    "id": "s01_parse_duration",
@@ -307,11 +613,23 @@
    "problems": [],
    "hidden_tests": 25,
    "public_tests": 2,
-   "stub_status": "wrong answer",
-   "stub_tests_failed": 25,
+   "stubs": {
+    "none": {
+     "status": "wrong answer",
+     "tests_passed": 0
+    },
+    "always equal": {
+     "status": "wrong answer",
+     "tests_passed": 0
+    },
+    "raise everything": {
+     "status": "exception",
+     "tests_passed": 0
+    }
+   },
    "given_status": null,
    "prompt_examples": 2,
-   "reference_seconds": 1.11
+   "reference_seconds": 0.48
   },
   {
    "id": "s02_parse_coordinate",
@@ -319,11 +637,23 @@
    "problems": [],
    "hidden_tests": 31,
    "public_tests": 2,
-   "stub_status": "wrong answer",
-   "stub_tests_failed": 31,
+   "stubs": {
+    "none": {
+     "status": "wrong answer",
+     "tests_passed": 0
+    },
+    "always equal": {
+     "status": "wrong answer",
+     "tests_passed": 0
+    },
+    "raise everything": {
+     "status": "exception",
+     "tests_passed": 0
+    }
+   },
    "given_status": null,
    "prompt_examples": 2,
-   "reference_seconds": 0.56
+   "reference_seconds": 0.41
   },
   {
    "id": "s03_semver_compare",
@@ -331,11 +661,23 @@
    "problems": [],
    "hidden_tests": 28,
    "public_tests": 2,
-   "stub_status": "wrong answer",
-   "stub_tests_failed": 28,
+   "stubs": {
+    "none": {
+     "status": "wrong answer",
+     "tests_passed": 0
+    },
+    "always equal": {
+     "status": "wrong answer",
+     "tests_passed": 0
+    },
+    "raise everything": {
+     "status": "exception",
+     "tests_passed": 0
+    }
+   },
    "given_status": null,
    "prompt_examples": 2,
-   "reference_seconds": 0.51
+   "reference_seconds": 0.4
   },
   {
    "id": "s04_format_table",
@@ -343,11 +685,23 @@
    "problems": [],
    "hidden_tests": 11,
    "public_tests": 1,
-   "stub_status": "wrong answer",
-   "stub_tests_failed": 11,
+   "stubs": {
+    "none": {
+     "status": "wrong answer",
+     "tests_passed": 0
+    },
+    "always equal": {
+     "status": "wrong answer",
+     "tests_passed": 0
+    },
+    "raise everything": {
+     "status": "exception",
+     "tests_passed": 0
+    }
+   },
    "given_status": null,
    "prompt_examples": 1,
-   "reference_seconds": 0.45
+   "reference_seconds": 0.31
   }
  ]
 }
