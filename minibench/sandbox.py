@@ -193,6 +193,7 @@ def _install():
             "tests": tests,
             "collect_errors": collect,
             "tampered": sorted(changed),
+            "expired": state["expired"],
         }
         with open_("_report.json", "w") as f:
             f.write(dumps(report))
@@ -430,6 +431,10 @@ def classify(
         return "exception", f"{exc} in {first['test']}"
     n_passed = sum(t["outcome"] == "passed" for t in report["tests"])
     if returncode != 0 or (expected_tests is not None and n_passed != expected_tests):
+        if report.get("expired"):
+            # The time limit interrupted the solution where Python has no line number for the
+            # traceback; pytest then fails to format it and stops with an internal error.
+            return "timeout", f"pytest stopped at the time limit, {n_passed} tests passed"
         return "crash", f"exit code {returncode}, {n_passed} tests passed"
     return "passed", ""
 

@@ -113,6 +113,24 @@ def test_slow_test_keeps_the_results_of_earlier_tests():
     assert [t["test"] for t in r.failed_tests] == ["test_raises", "test_after"]
 
 
+def test_a_timeout_that_pytest_cannot_format_is_still_a_timeout():
+    # The deadline can interrupt an instruction that has no line number (here, often, the jumps of
+    # the nested loops). pytest then fails to format the traceback and exits with an internal
+    # error; a stored 7B run was classified "crash" because of it. The signal lands on a different
+    # instruction each time, so run it a few times.
+    code = (
+        "def add(a, b):\n    seen = set()\n    while seen != {1}:\n        best = None\n"
+        "        for k, v in {'x': {2}}.items():\n"
+        "            if len(v - seen) > 0 or best is None:\n                best = k\n"
+        "        seen.update(set())\n    return a + b\n"
+    )
+    statuses = {run(code, timeout_s=0.5).status for _ in range(6)}
+    assert statuses == {"timeout"}
+    report = {"tests": [], "collect_errors": [], "expired": True}
+    assert sandbox.classify(report, 3, False, 2)[0] == "timeout"
+    assert sandbox.classify(dict(report, expired=False), 3, False, 2)[0] == "crash"
+
+
 def test_except_exception_cannot_swallow_the_deadline():
     code = (
         "def add(a, b):\n    while a < 0:\n        try:\n            pass\n"

@@ -303,8 +303,7 @@
     "wrong answer": 43,
     "exception": 45,
     "no error raised": 6,
-    "crash": 1,
-    "timeout": 2,
+    "timeout": 3,
     "syntax error": 2,
     "error at import": 1
    },
@@ -313,8 +312,7 @@
     "wrong answer": 42,
     "exception": 46,
     "no error raised": 6,
-    "crash": 1,
-    "timeout": 2,
+    "timeout": 3,
     "syntax error": 2,
     "error at import": 1
    },
@@ -628,7 +626,7 @@
    "difficulty": "medium",
    "qwen2.5-coder-1.5b": "exception (0/5)",
    "llama-3.2-3b": "exception (0/3)",
-   "qwen2.5-coder-7b": "crash (0/3)"
+   "qwen2.5-coder-7b": "timeout (0/3)"
   },
   {
    "task": "b01_fix_lower_bound",

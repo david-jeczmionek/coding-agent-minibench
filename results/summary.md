@@ -18,7 +18,7 @@ Greedy single-shot status; in brackets, how many of the n samples passed.
 | a02_detect_events | algorithms | medium | wrong answer (0/5) | wrong answer (0/3) | wrong answer (0/3) |
 | a03_edit_script | algorithms | hard | exception (0/5) | wrong answer (0/3) | passed (0/3) |
 | a04_first_fit_decreasing | algorithms | easy | exception (0/5) | wrong answer (0/3) | passed (0/3) |
-| a05_greedy_cover | algorithms | medium | exception (0/5) | exception (0/3) | crash (0/3) |
+| a05_greedy_cover | algorithms | medium | exception (0/5) | exception (0/3) | timeout (0/3) |
 | b01_fix_lower_bound | fix the bug | easy | wrong answer (0/5) | passed (2/3) | passed (3/3) |
 | b02_fix_flatten | fix the bug | medium | exception (0/5) | timeout (0/3) | exception (0/3) |
 | b03_fix_merge_config | fix the bug | medium | wrong answer (0/5) | wrong answer (0/3) | wrong answer (1/3) |
