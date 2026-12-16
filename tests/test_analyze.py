@@ -4,7 +4,7 @@ import dataclasses
 
 import pytest
 
-from minibench.analyze import model_summary, rule_following
+from minibench.analyze import LOW_T, model_summary, pass1_minus_greedy, passk_groups, rule_following
 from minibench.tasks import RULE_KINDS, load_tasks
 
 
@@ -89,3 +89,32 @@ def test_rule_following_counts_test_functions_and_skips_runs_that_did_not_run_ev
     assert out["by_kind"]["example"] == {"checks": 2, "passed": 2, "pct": 100.0}
     assert out["by_kind"]["invalid input"] == {"checks": 2, "passed": 1, "pct": 50.0}
     assert list(out["by_kind"]) == [k for k in RULE_KINDS if k in out["by_kind"]]
+
+
+def test_passk_groups_drop_repair_when_it_changed_nothing_and_add_the_low_temperature():
+    value = {"value": 10.0, "ci95": [0.0, 20.0]}
+    greedy = {"single_shot": value, "with_repair": value}
+    sampled = {"pass@1": value, "pass@3": value}
+    summary = {"models": {"qwen2.5-coder-7b": {"greedy": greedy, "single_shot": sampled}}}
+    groups, changed = passk_groups(summary)
+    assert not changed and [g for g, _ in groups] == [
+        ("greedy", "single"),
+        ("main", "pass@1"),
+        ("main", "pass@3"),
+    ]
+    summary["low_temperature"] = {"qwen2.5-coder-7b": {"single_shot": sampled}}
+    summary["models"]["qwen2.5-coder-7b"]["greedy"] = {**greedy, "with_repair": {"value": 20.0}}
+    groups, changed = passk_groups(summary)
+    assert changed and [g for g, _ in groups][:4] == [
+        ("greedy", "single"), ("greedy", "repair"), ("low", "pass@1"), ("low", "pass@3")
+    ]  # fmt: skip
+    assert f"T = {LOW_T}" in groups[2][1]
+
+
+def test_pass1_minus_greedy_pairs_tasks():
+    greedy = [record("a", "greedy", True, True), record("b", "greedy", False, False)]
+    sampled = [record("a", 0, False, False), record("a", 1, True, True)]
+    sampled += [record("b", 0, False, False), record("b", 1, False, False)]
+    mean, low, high = pass1_minus_greedy(greedy, sampled, ["a", "b"])
+    assert mean == -25.0 and low <= mean <= high  # task a: 0.5 - 1; task b: 0 - 0
+    assert pass1_minus_greedy(greedy, sampled[:2], ["a", "b"]) is None  # b has no sample

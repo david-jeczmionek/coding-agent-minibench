@@ -16,10 +16,13 @@ import matplotlib.pyplot as plt  # noqa: E402
 
 from .jsonl import read_jsonl  # noqa: E402
 from .passk import bootstrap_ci, paired_bootstrap_diff, pass_at_k  # noqa: E402
-from .run import prompt_sha  # noqa: E402
+from .run import TEMPERATURE, prompt_sha  # noqa: E402
 from .tasks import CATEGORIES, DIFFICULTIES, ROOT, RULE_KINDS, load_tasks  # noqa: E402
 
 KS = (1, 3, 5, 10)
+# Temperature of the second set of sampled runs, in results/<model>-t<LOW_T>/ (make
+# run-low-temperature); the main samples use run.TEMPERATURE.
+LOW_T = 0.2
 
 MODELS = [
     ("qwen2.5-coder-1.5b", "Qwen2.5-Coder 1.5B"),
@@ -154,17 +157,17 @@ def model_summary(records: list[dict], task_ids: list[str]) -> dict:
             and greedy[t]["attempts"][0]["hidden"]["n_passed"] >= expected[t] - 2
             for t in gt
         )
-        if n > 0:
-            out["sampled_hidden_tests_passed_pct"] = round(
-                100
-                * sum(
-                    min(1.0, r["attempts"][0]["hidden"]["n_passed"] / expected[t])
-                    for t in task_ids
-                    for r in samples[t]
-                )
-                / (n * len(task_ids)),
-                1,
+    if n > 0 and all(t in expected for t in task_ids):
+        out["sampled_hidden_tests_passed_pct"] = round(
+            100
+            * sum(
+                min(1.0, r["attempts"][0]["hidden"]["n_passed"] / expected[t])
+                for t in task_ids
+                for r in samples[t]
             )
+            / (n * len(task_ids)),
+            1,
+        )
     # failure types and repair bookkeeping over every run used (greedy and the n samples)
     records = used
     out["single_shot_status"] = dict(Counter(r["single_shot_status"] for r in records))
@@ -201,6 +204,18 @@ def model_summary(records: list[dict], task_ids: list[str]) -> dict:
         "completion_tokens_total": sum(a["completion_tokens"] for a in every),
     }
     return out
+
+
+def pass1_minus_greedy(greedy_records: list[dict], sampled: list[dict], task_ids: list[str]):
+    """pass@1 of the sampled runs minus the greedy single-shot pass rate, in points, as (mean,
+    low, high) of a paired bootstrap over tasks; None unless both cover every task."""
+    greedy, _, _ = _split(greedy_records, task_ids)
+    _, samples, n = _split(sampled, task_ids)
+    if n == 0 or any(t not in greedy for t in task_ids):
+        return None
+    g = [float(greedy[t]["single_shot_pass"]) for t in task_ids]
+    p1 = [pass_at_k(n, sum(r["single_shot_pass"] for r in samples[t]), 1) for t in task_ids]
+    return [round(100 * d, 1) for d in paired_bootstrap_diff(g, p1)]
 
 
 # Statuses of a run in which every hidden test ran to an outcome (no syntax error, import failure,
@@ -280,36 +295,53 @@ def _coverage(model: dict, summary: dict) -> str:
     return "" if n == summary["n_tasks"] else f" ({n} of {summary['n_tasks']} tasks)"
 
 
-def _metric(s: dict, metric: str) -> dict | None:
-    if metric == "greedy":
-        return s.get("greedy", {}).get("single_shot")
-    if metric == "greedy + repair":
-        return s.get("greedy", {}).get("with_repair")
-    return s.get("single_shot", {}).get(metric)
+def _metric(summary: dict, tag: str, metric: tuple[str, str]) -> dict | None:
+    source, key = metric
+    if source == "greedy":
+        g = summary["models"].get(tag, {}).get("greedy", {})
+        return g.get("with_repair" if key == "repair" else "single_shot")
+    s = summary["models"] if source == "main" else summary.get("low_temperature", {})
+    return s.get(tag, {}).get("single_shot", {}).get(key)
+
+
+def passk_groups(summary: dict) -> tuple[list, bool]:
+    """The bar groups of plot_passk, as ((source, key), label), and whether repair changed a
+    greedy result. Greedy with repair is a group only if it did; pass@5 (one model) is left to
+    the table, and a group no model has is dropped."""
+    models = summary["models"]
+    repair_changed = any(
+        s.get("greedy", {}).get("with_repair") != s.get("greedy", {}).get("single_shot")
+        for s in models.values()
+    )
+    metrics = [(("greedy", "single"), "greedy\n(T = 0)")]
+    if repair_changed:
+        metrics.append((("greedy", "repair"), "greedy +\n2 repair rounds"))
+    for source, temp in (("low", LOW_T), ("main", TEMPERATURE)):
+        metrics += [((source, f"pass@{k}"), f"pass@{k}\n(T = {temp})") for k in (1, 3)]
+    tags = [t for t, _ in MODELS if t in models]
+    return [m for m in metrics if any(_metric(summary, t, m[0]) for t in tags)], repair_changed
 
 
 def plot_passk(summary: dict) -> Path:
-    """Bars per model: greedy, greedy with repair, and pass@k from the temperature-0.8 samples."""
-    metrics = [
-        ("greedy", "greedy\n(T = 0)"),
-        ("greedy + repair", "greedy +\n2 repair rounds"),
-        ("pass@1", "pass@1\n(T = 0.8)"),
-        ("pass@3", "pass@3\n(T = 0.8)"),
-        ("pass@5", "pass@5\n(T = 0.8)"),
-    ]
-    metrics = [m for m in metrics if any(_metric(s, m[0]) for s in summary["models"].values())]
-    tags = [t for t, _ in MODELS if t in summary["models"]]
+    """Bars per model: greedy, and pass@1 and pass@3 from the samples at both temperatures
+    (passk_groups)."""
+    models = summary["models"]
+    metrics, repair_changed = passk_groups(summary)
+    tags = [t for t, _ in MODELS if t in models]
     fig, ax = plt.subplots(figsize=(9, 4.4), dpi=150)
     width = 0.8 / len(tags)
     for mi, tag in enumerate(tags):
-        s = summary["models"][tag]
-        n = s.get("samples_per_task", 0)
-        label = f"{dict(MODELS)[tag]}{_coverage(s, summary)}" + (
-            f", n = {n} samples" if n else ", no samples"
+        s = models[tag]
+        n, n_low = (
+            s.get("samples_per_task", 0),
+            summary.get("low_temperature", {}).get(tag, {}).get("samples_per_task", 0),
+        )
+        label = f"{dict(MODELS)[tag]}{_coverage(s, summary)}, n = {n} (T = {TEMPERATURE})" + (
+            f" and {n_low} (T = {LOW_T}) samples" if n_low else " samples"
         )
         for xi, (metric, _) in enumerate(metrics):
             x = xi + (mi - (len(tags) - 1) / 2) * width
-            v = _metric(s, metric)
+            v = _metric(summary, tag, metric)
             if not v:
                 ax.text(
                     x,
@@ -320,6 +352,7 @@ def plot_passk(summary: dict) -> Path:
                     va="bottom",
                     fontsize=6.5,
                     color=MUTED,
+                    clip_on=True,
                 )
                 continue
             ax.bar(x, v["value"], width * 0.9, color=COLORS[tag], label=label)
@@ -340,6 +373,7 @@ def plot_passk(summary: dict) -> Path:
                 fontsize=6.5,
                 color=TEXT,
             )
+    ax.set_xlim(-0.5, len(metrics) - 0.5)
     ax.set_xticks(range(len(metrics)), [m[1] for m in metrics], fontsize=8)
     ax.set_ylabel("tasks solved (%)", fontsize=9, color=TEXT)
     ax.set_ylim(0, 100)
@@ -347,11 +381,16 @@ def plot_passk(summary: dict) -> Path:
     handles, labels = ax.get_legend_handles_labels()
     uniq = dict(zip(labels, handles, strict=False))
     ax.legend(uniq.values(), uniq.keys(), frameon=False, fontsize=7.5, loc="upper left")
+    note = (
+        ""
+        if repair_changed
+        else "\nTwo repair rounds changed no greedy result, so greedy with repair is not drawn."
+    )
     ax.set_title(
         f"Share of the {summary['n_tasks']} tasks whose hidden tests all pass, "
         "per model and scoring rule\n"
         "(pass@k: unbiased estimate from n samples per task; "
-        "error bars: 95 % bootstrap interval over tasks)",
+        f"error bars: 95 % bootstrap interval over tasks){note}",
         fontsize=9,
         color=TEXT,
         loc="left",
@@ -509,6 +548,32 @@ def markdown(summary: dict) -> str:
             + " | ".join(cell(s.get("single_shot", {}).get(f"pass@{k}")) for k in (1, 3, 5))
             + " |"
         )
+    low = summary.get("low_temperature", {})
+    if low:
+        lines += [
+            "",
+            "## Sampling temperature",
+            "",
+            "Sampled runs at both temperatures, scored single-shot: pass@k, pass@1 minus the "
+            "greedy pass rate (points, paired bootstrap interval over tasks), tasks solved by at "
+            "least one sample, and the share of hidden tests passed (mean over runs).",
+            "",
+            "| Model | T | n | pass@1 | pass@3 | pass@1 - greedy | tasks solved by a sample "
+            "| hidden tests passed |",
+            "|---|---|---|---|---|---|---|---|",
+        ]
+        gap = summary.get("pass@1_minus_greedy_points", {})
+        for tag, label in MODELS:
+            for temp, s in ((TEMPERATURE, summary["models"].get(tag)), (LOW_T, low.get(tag))):
+                if s and s.get("samples_per_task"):
+                    d = gap.get(tag, {}).get(f"T={temp}")
+                    lines.append(
+                        f"| {label} | {temp} | {s['samples_per_task']} | "
+                        + " | ".join(cell(s["single_shot"].get(f"pass@{k}")) for k in (1, 3))
+                        + (f" | {d[0]} ({d[1]} to {d[2]})" if d else " | -")
+                        + f" | {s['tasks_solved_by_any_sample']} | "
+                        f"{s.get('sampled_hidden_tests_passed_pct', '-')} |"
+                    )
     rf = summary.get("rule_following", {})
     tags = [t for t, _ in MODELS if t in rf]
     if tags:
@@ -565,6 +630,8 @@ def main() -> None:
         "models": {},
         "by_category": {},
         "by_difficulty": {},
+        "low_temperature": {},
+        "pass@1_minus_greedy_points": {},
         "rule_following": {},
         "per_task": [],
     }
@@ -598,6 +665,13 @@ def main() -> None:
         greedy, samples, _ = _split(recs, ids)
         used = list(greedy.values()) + [r for t in ids for r in samples[t]]
         summary["rule_following"][tag] = rule_following(used, tasks)
+        low = load(f"{tag}-t{LOW_T}", current)
+        if low and _split(low, ids)[2] > 0:  # at least one sample of every task
+            summary["low_temperature"][tag] = {"temperature": LOW_T, **model_summary(low, ids)}
+        gaps = {f"T={TEMPERATURE}": pass1_minus_greedy(recs, recs, ids)}
+        if low and _split(low, ids)[2] > 0:
+            gaps[f"T={LOW_T}"] = pass1_minus_greedy(recs, low, ids)
+        summary["pass@1_minus_greedy_points"][tag] = {k: v for k, v in gaps.items() if v}
         summary["by_category"][tag] = by_group(recs, tasks, "category", CATEGORIES)
         summary["by_difficulty"][tag] = by_group(recs, tasks, "difficulty", DIFFICULTIES)
     for t in tasks:

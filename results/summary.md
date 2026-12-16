@@ -8,6 +8,19 @@ Share of tasks whose hidden tests all pass, in %, with the 95 % bootstrap interv
 | Llama 3.2 3B | 29 | 3.4 (0.0-10.3) | 3.4 (0.0-10.3) | 40.6 | 3 | 3.4 (0.0-9.2) | 6.9 (0.0-17.2) | - |
 | Qwen2.5-Coder 7B | 29 | 24.1 (10.3-41.4) | 24.1 (10.3-41.4) | 67.8 | 3 | 10.3 (3.4-19.5) | 20.7 (6.9-37.9) | - |
 
+## Sampling temperature
+
+Sampled runs at both temperatures, scored single-shot: pass@k, pass@1 minus the greedy pass rate (points, paired bootstrap interval over tasks), tasks solved by at least one sample, and the share of hidden tests passed (mean over runs).
+
+| Model | T | n | pass@1 | pass@3 | pass@1 - greedy | tasks solved by a sample | hidden tests passed |
+|---|---|---|---|---|---|---|---|
+| Qwen2.5-Coder 1.5B | 0.8 | 5 | 2.1 (0.0-5.5) | 5.2 (0.0-13.4) | -1.4 (-8.3 to 4.1) | 2 | 34.6 |
+| Qwen2.5-Coder 1.5B | 0.2 | 3 | 2.3 (0.0-6.9) | 3.4 (0.0-10.3) | -1.1 (-3.4 to 0.0) | 1 | 39.6 |
+| Llama 3.2 3B | 0.8 | 3 | 3.4 (0.0-9.2) | 6.9 (0.0-17.2) | 0.0 (-3.4 to 3.4) | 2 | 32.6 |
+| Llama 3.2 3B | 0.2 | 3 | 5.7 (0.0-14.9) | 6.9 (0.0-17.2) | 2.3 (0.0 to 6.9) | 2 | 46.0 |
+| Qwen2.5-Coder 7B | 0.8 | 3 | 10.3 (3.4-19.5) | 20.7 (6.9-37.9) | -13.8 (-27.6 to -1.1) | 6 | 55.4 |
+| Qwen2.5-Coder 7B | 0.2 | 3 | 18.4 (6.9-32.2) | 24.1 (10.3-41.4) | -5.7 (-18.4 to 6.9) | 7 | 65.2 |
+
 ## Rule following
 
 Share of hidden test functions that pass in every case, by the kind of prompt rule they check (task.json, test_rules), over the single-shot runs (greedy and the n samples) in which every test ran.
