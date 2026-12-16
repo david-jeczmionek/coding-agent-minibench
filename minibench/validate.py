@@ -21,6 +21,7 @@ import doctest
 import io
 import json
 import sys
+import threading
 from concurrent.futures import ThreadPoolExecutor
 
 from . import sandbox
@@ -36,9 +37,14 @@ def _test_names(source: str) -> set[str]:
     }
 
 
+# doctest replaces the process-wide sys.stdout (and sys.displayhook) while it runs examples, and
+# the tasks are validated in a thread pool: two runs at once would capture each other's output.
+_DOCTEST_LOCK = threading.Lock()
+
+
 def prompt_examples(task: Task) -> tuple[int, str]:
-    """Runs the prompt's >>> examples against the reference (trusted code, run in-process).
-    Returns (number of examples, doctest's report of the failures)."""
+    """Runs the prompt's >>> examples against the reference (trusted code, run in-process, one
+    task at a time). Returns (number of examples, doctest's report of the failures)."""
     given = (task.given or "").strip()
     text = "\n\n".join(
         b.body for b in fenced_blocks(task.prompt) if ">>>" in b.body and b.body.strip() != given
@@ -47,9 +53,10 @@ def prompt_examples(task: Task) -> tuple[int, str]:
     exec(compile(task.reference, f"{task.id}/reference.py", "exec"), namespace)
     test = doctest.DocTestParser().get_doctest(text, namespace, task.id, None, 0)
     out = io.StringIO()
-    result = doctest.DocTestRunner(optionflags=doctest.NORMALIZE_WHITESPACE).run(
-        test, out=out.write
-    )
+    with _DOCTEST_LOCK:
+        result = doctest.DocTestRunner(optionflags=doctest.NORMALIZE_WHITESPACE).run(
+            test, out=out.write
+        )
     return result.attempted, out.getvalue() if result.failed else ""
 
 

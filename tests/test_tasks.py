@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 import pytest
 
 from minibench.tasks import CATEGORIES, DIFFICULTIES, load_tasks, stub_for
-from minibench.validate import validate_task
+from minibench.validate import prompt_examples, validate_task
 
 TASKS = load_tasks()
 
@@ -33,6 +33,15 @@ def test_stub_keeps_interface():
 def validation():
     with ThreadPoolExecutor(max_workers=3) as pool:
         return list(pool.map(validate_task, TASKS))
+
+
+def test_prompt_examples_hold_when_checked_in_threads():
+    # Validation runs tasks in a thread pool, and doctest swaps sys.stdout while it runs: without
+    # the lock in prompt_examples, examples pick up each other's output ("Got nothing").
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        results = list(pool.map(prompt_examples, TASKS * 4))
+    bad = [t.id for t, (n, failures) in zip(TASKS * 4, results, strict=True) if not n or failures]
+    assert not bad, bad
 
 
 def test_every_task_validates(validation):
