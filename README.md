@@ -153,7 +153,10 @@ Run logs per model are in `results/<model>/run_meta.json` (dates, wall time, thr
   level (int and float count as one type, set and frozenset too), and check exceptions with
   `raises_only`, which rejects an exception that is also an unrelated standard error; a test in
   `tests/test_tasks.py` keeps every hidden test file free of bare `==` asserts and bare
-  `pytest.raises`.
+  `pytest.raises`. Re-scoring every stored attempt with these tests changed no status and no
+  test count ([`results/type_check_rescore.json`](results/type_check_rescore.json)): no model's
+  code relied on such an object, so the published scores stand and the hole is closed for the
+  next model.
 - `python -m pytest -q -m "not slow"` (the CI set) covers pass@k
   against hand-computed and brute-force values, the bootstrap, code extraction (multiple blocks,
   test blocks, truncated replies, fences inside docstrings, fences in list items, blocks that do
