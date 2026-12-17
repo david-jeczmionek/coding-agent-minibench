@@ -59,6 +59,24 @@
     "total_slots": 4,
     "build": "b13209-a48159cd9"
    }
+  },
+  {
+   "date": "2026-12-18 00:38",
+   "kind": "repair rerun",
+   "repair_feedback": "v2",
+   "jobs_planned": 7,
+   "jobs_done": 7,
+   "jobs_failed": 0,
+   "records_replaced": 29,
+   "wall_seconds": 432,
+   "max_tokens": 1024,
+   "hardware": "Apple M3 Pro, llama.cpp in Docker, 6 CPU threads, parallel slots: 1, 8192 tokens each",
+   "server": {
+    "model_path": "/models/Llama-3.2-3B-Instruct-Q4_K_M.gguf",
+    "n_ctx": 8192,
+    "total_slots": 1,
+    "build": "b13209-a48159cd9"
+   }
   }
  ],
  "model": "Llama 3.2 3B Instruct (Q4_K_M)",

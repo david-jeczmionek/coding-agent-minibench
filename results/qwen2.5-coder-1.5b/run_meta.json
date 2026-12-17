@@ -50,6 +50,23 @@
     "total_slots": 4,
     "build": "b13209-a48159cd9"
    }
+  },
+  {
+   "date": "2026-12-18 00:08",
+   "kind": "repair rerun",
+   "repair_feedback": "v2",
+   "jobs_planned": 29,
+   "jobs_done": 29,
+   "records_replaced": 29,
+   "wall_seconds": 420,
+   "max_tokens": 1024,
+   "hardware": "Apple M3 Pro, llama.cpp in Docker, 6 CPU threads, 2 parallel slots, 8192-token context per slot",
+   "server": {
+    "model_path": "/models/qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
+    "n_ctx": 8192,
+    "total_slots": 2,
+    "build": "b13209-a48159cd9"
+   }
   }
  ],
  "model": "Qwen2.5-Coder 1.5B Instruct (Q4_K_M)",
