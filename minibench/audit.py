@@ -576,9 +576,7 @@ def serving(tag: str, url: str) -> dict:
         conv = prompts.first_messages(tasks[r["task"]].prompt)
         for a in r["attempts"][:-1]:
             fb = prompts.feedback(
-                sandbox.TestResult(
-                    **{k: a["public"][k] for k in sandbox.TestResult.__dataclass_fields__}
-                )
+                sandbox.TestResult.from_dict(a["public"]), tasks[r["task"]].test_public
             )
             conv = conv + [
                 {"role": "assistant", "content": a["reply"]},

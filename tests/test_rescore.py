@@ -3,7 +3,7 @@
 import copy
 import json
 
-from minibench import audit, rescore, sandbox
+from minibench import audit, prompts, rescore, sandbox
 from minibench.rescore import rescore_record, rescore_results
 from minibench.run import prompt_sha
 from minibench.tasks import load_tasks
@@ -30,6 +30,7 @@ def stored_record(task, code, hidden_status, n_passed, public_passed):
         "task": task.id,
         "sample": "greedy",
         "repair_rounds": 2,
+        "repair_feedback": prompts.FEEDBACK_VERSION,
         "attempts": [attempt],
         "single_shot_pass": False,
         "repair_pass": False,
@@ -119,3 +120,31 @@ def test_a_change_counts_only_if_it_repeats(monkeypatch):
     assert rescore_record(copy.deepcopy(rec), task, {task.id: 17})[1] == [
         "round 0 hidden: wrong answer 3 -> timeout 0"
     ]
+
+
+def test_rescore_supersedes_records_repaired_with_older_feedback(tmp_path):
+    task = TASKS["r03_unit_registry"]
+    rec = dict(stored_record(task, task.reference, "passed", 17, True), prompt_sha=prompt_sha(task))
+    old = {k: v for k, v in rec.items() if k != "repair_feedback"}  # the first runs' records
+    single = dict(old, sample=0, repair_rounds=0)  # no repair rounds: the feedback is irrelevant
+    results, tag = results_dir(tmp_path, [old, single])
+    report = rescore_results(results, {task.id: task}, {task.id: 17}, write=True)["some-model"]
+    assert report["superseded_tasks"] == ["r03_unit_registry/greedy"] and report["kept"] == 1
+    moved = [json.loads(line) for line in (tag / "superseded.jsonl").read_text().splitlines()]
+    assert moved[0]["superseded"] == "repair feedback changed"
+
+
+def test_repair_rerun_swap_replaces_only_the_stale_greedy_records(tmp_path):
+    from minibench.repair_rerun import stale_greedy, swap
+
+    task = TASKS["r03_unit_registry"]
+    rec = dict(stored_record(task, task.reference, "passed", 17, True), prompt_sha=prompt_sha(task))
+    old = {k: v for k, v in rec.items() if k != "repair_feedback"}
+    sample = dict(old, sample=0, repair_rounds=0)
+    _, tag = results_dir(tmp_path, [old, sample])
+    assert stale_greedy([old, sample], {task.id: prompt_sha(task)}) == [old]
+    assert swap(tag, [rec]) == 1
+    kept = [json.loads(line) for line in (tag / "samples.jsonl").read_text().splitlines()]
+    assert kept == [sample, rec]
+    moved = json.loads((tag / "superseded.jsonl").read_text())
+    assert moved == dict(old, superseded="repair feedback changed")

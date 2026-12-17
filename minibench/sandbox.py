@@ -112,6 +112,7 @@ def _install():
     # finished before a slow one still count. The parent passes the deadline (epoch seconds) and
     # kills the process a little later as a backstop (code stuck in a C call never sees it).
     deadline = float(os.environ.pop("MINIBENCH_DEADLINE", "inf"))
+    message_chars = int(os.environ.pop("MINIBENCH_MESSAGE_CHARS", "400"))
     now, dumps, open_, setitimer = time.time, json.dumps, builtins.open, signal.setitimer
     state = {"armed": False, "expired": False}
     tests, collect, changed = [], [], set()
@@ -177,7 +178,7 @@ def _install():
             entry = {"test": item.name, "when": rep.when, "outcome": rep.outcome}
             if rep.failed and call.excinfo is not None:
                 entry["exc_type"] = call.excinfo.typename
-                entry["message"] = str(call.excinfo.value)[:400]
+                entry["message"] = str(call.excinfo.value)[:message_chars]
             tests.append(entry)
 
     def pytest_collectreport(report):
@@ -242,6 +243,11 @@ class TestResult:
 
     def to_dict(self) -> dict:
         return asdict(self)
+
+    @classmethod
+    def from_dict(cls, d: dict) -> TestResult:
+        """The inverse of to_dict; keys that are not fields are ignored."""
+        return cls(**{k: d[k] for k in cls.__dataclass_fields__ if k in d})
 
 
 def defined_names(code: str) -> set[str]:
@@ -439,6 +445,9 @@ def classify(
     return "passed", ""
 
 
+VERBOSE_MESSAGE_CHARS = 4000
+
+
 def run_tests(
     code: str,
     test_source: str,
@@ -446,8 +455,11 @@ def run_tests(
     timeout_s: float = 10.0,
     expected_tests: int | None = None,
     isolation: str | None = None,
+    verbose: bool = False,
 ) -> TestResult:
-    """Runs test_source (a pytest module that imports from `solution`) against code."""
+    """Runs test_source (a pytest module that imports from `solution`) against code. verbose runs
+    pytest with -vv, so a failed assert shows both values in full, and keeps up to
+    VERBOSE_MESSAGE_CHARS of each failure message (400 otherwise)."""
     if not code.strip():
         return TestResult(status="no code")
     try:
@@ -473,7 +485,7 @@ def run_tests(
             "-B",
             "-c",
             _bootstrap(int(timeout_s + KILL_GRACE_S) + 1),
-            "-q",
+            "-vv" if verbose else "-q",
             "-p",
             "no:cacheprovider",
             "--no-header",
@@ -499,6 +511,7 @@ def run_tests(
             "LANG": "C.UTF-8",
             "TMPDIR": str(workdir),
             "MINIBENCH_DEADLINE": repr(time.time() + timeout_s),
+            "MINIBENCH_MESSAGE_CHARS": str(VERBOSE_MESSAGE_CHARS if verbose else 400),
             "MINIBENCH_TOKEN_FD": str(token_fd),
         }
         started = time.monotonic()

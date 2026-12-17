@@ -81,9 +81,15 @@ class Runner:
         )
         self._sandbox = threading.Semaphore(SANDBOX_SLOTS)
 
-    def _score(self, task: Task, code: str) -> tuple[sandbox.TestResult, sandbox.TestResult]:
+    def _score(
+        self, task: Task, code: str, verbose: bool = False
+    ) -> tuple[sandbox.TestResult, sandbox.TestResult]:
+        """Public and hidden results of `code`. verbose runs the public tests with pytest -vv,
+        whose full messages the repair feedback quotes."""
         with self._sandbox:
-            public = sandbox.run_tests(code, task.test_public, task.entry_points, task.timeout_s)
+            public = sandbox.run_tests(
+                code, task.test_public, task.entry_points, task.timeout_s, verbose=verbose
+            )
             hidden = sandbox.run_tests(
                 code,
                 task.test_hidden,
@@ -103,8 +109,47 @@ class Runner:
         temperature = 0.0 if sample is None else self.temperature
         repair_rounds = self.repair_rounds if sample is None else self.sample_repair_rounds
         messages = prompts.first_messages(task.prompt)
-        attempts = []
-        for round_ in range(repair_rounds + 1):
+        return self._rounds(task, task_index, sample, temperature, repair_rounds, messages, [])
+
+    def repair_from(self, task: Task, task_index: int, record: dict) -> dict:
+        """Reruns the repair rounds of a stored greedy record with the current feedback, starting
+        from its stored round-0 reply, so the first attempt (and every single-shot score) stays
+        the same and only the feedback differs. Round 0's public tests are rerun with -vv to build
+        the feedback; a public result that no longer matches the stored one raises ValueError."""
+        first = dict(record["attempts"][0])
+        public, _ = self._score(task, first["code"], verbose=True)
+        if public.passed != first["public"]["passed"]:
+            raise ValueError(f"{task.id}: round 0 public result changed")
+        first["public"] = public.to_dict()
+        messages = prompts.first_messages(task.prompt)
+        return self._rounds(task, task_index, None, 0.0, record["repair_rounds"], messages, [first])
+
+    def _rounds(
+        self,
+        task: Task,
+        task_index: int,
+        sample: int | None,
+        temperature: float,
+        repair_rounds: int,
+        messages: list[dict],
+        attempts: list[dict],
+    ) -> dict:
+        """Runs rounds len(attempts) to repair_rounds; `attempts` holds the rounds already done."""
+        verbose = repair_rounds > 0
+        for round_ in range(len(attempts), repair_rounds + 1):
+            if attempts:
+                last = attempts[-1]
+                if last["public"]["passed"]:
+                    break
+                messages = messages + [
+                    {"role": "assistant", "content": last["reply"]},
+                    {
+                        "role": "user",
+                        "content": prompts.feedback(
+                            sandbox.TestResult.from_dict(last["public"]), task.test_public
+                        ),
+                    },
+                ]
             reply = self.client.complete(
                 messages,
                 temperature=temperature,
@@ -114,7 +159,7 @@ class Runner:
                 stop_when=lambda text: has_complete_solution(text, task.entry_points),
             )
             code, method = extract_code(reply["text"], task.entry_points)
-            public, hidden = self._score(task, code)
+            public, hidden = self._score(task, code, verbose=verbose)
             attempts.append(
                 {
                     "round": round_,
@@ -130,13 +175,7 @@ class Runner:
                     "hidden": hidden.to_dict(),
                 }
             )
-            if public.passed or round_ == repair_rounds:
-                break
-            messages = messages + [
-                {"role": "assistant", "content": reply["text"]},
-                {"role": "user", "content": prompts.feedback(public)},
-            ]
-        return {
+        record = {
             "task": task.id,
             "category": task.category,
             "difficulty": task.difficulty,
@@ -151,6 +190,16 @@ class Runner:
             "rounds": len(attempts),
             "attempts": attempts,
         }
+        if repair_rounds > 0:
+            record["repair_feedback"] = prompts.FEEDBACK_VERSION
+        return record
+
+
+def feedback_current(record: dict) -> bool:
+    """False for a record whose repair rounds were run with older repair feedback."""
+    if record.get("repair_rounds", 0) == 0:
+        return True
+    return record.get("repair_feedback", "v1") == prompts.FEEDBACK_VERSION
 
 
 def plan_chains(jobs: list[tuple], tasks: list[Task], order: str) -> list[list[tuple]]:
@@ -258,7 +307,7 @@ def main() -> None:
     done = set()
     if samples_path.exists():
         for r in read_jsonl(samples_path):
-            if r.get("prompt_sha") == current.get(r["task"]):
+            if r.get("prompt_sha") == current.get(r["task"]) and feedback_current(r):
                 done.add((r["task"], r["sample"]))
 
     order = ([None] if not args.no_greedy else []) + list(range(args.samples))

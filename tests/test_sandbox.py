@@ -87,10 +87,41 @@ def test_defined_names_inside_if_and_try():
 
 
 def test_repair_feedback_only_uses_public_result():
-    public = run("def add(a, b):\n    if a < 0:\n        raise ValueError\n    return a - b\n")
-    text = prompts.feedback(public)
+    public = run(
+        "def add(a, b):\n    if a < 0:\n        raise ValueError\n    return a - b\n", verbose=True
+    )
+    text = prompts.feedback(public, TESTS)
     assert "test_add" in text and "```python" in text
     assert "hidden" not in text.lower()
+
+
+LONG_TESTS = """
+from solution import pairs
+
+N = 40
+
+def test_pairs():
+    assert pairs(N) == [(i, i) for i in range(N)]
+"""
+
+
+def test_v2_feedback_shows_the_test_code_and_the_full_returned_value():
+    code = "def pairs(n):\n    return [(i, i + 1) for i in range(n)]\n"
+    quiet = sandbox.run_tests(code, LONG_TESTS, ["pairs"])
+    loud = sandbox.run_tests(code, LONG_TESTS, ["pairs"], verbose=True)
+    assert "..." in quiet.failed_tests[0]["message"]  # pytest -q cuts long values
+    text = prompts.feedback(loud, LONG_TESTS)
+    assert "N = 40\ndef test_pairs():\n    assert pairs(N) ==" in text  # the call and the constant
+    assert "(39, 40)" in text  # the last element of what the code returned
+    assert "Full diff" not in text and "[cut]" not in text
+
+
+def test_feedback_message_is_capped():
+    long = "assert " + "x" * (prompts.MAX_MESSAGE_CHARS + 500) + "\n  Full diff:\n  - a\n  + b"
+    msg = prompts.failure_message(long)
+    assert msg.endswith(" [cut]") and len(msg) == prompts.MAX_MESSAGE_CHARS + len(" [cut]")
+    assert prompts.failure_message("assert 1 == 2\n\n  Full diff:\n  - 2\n  + 1") == "assert 1 == 2"
+    assert prompts.test_code(LONG_TESTS, "test_missing") == ""
 
 
 THREE_TESTS = (

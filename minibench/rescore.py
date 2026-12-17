@@ -13,6 +13,8 @@ For every record:
   - if the task's prompt has changed since the record was generated (prompt hash differs), the
     record no longer measures the current task: it moves to results/<tag>/superseded.jsonl and the
     runner regenerates it on its next run;
+  - a record with repair rounds whose feedback is older than prompts.FEEDBACK_VERSION moves there
+    too (minibench.repair_rerun regenerates its repair rounds from the stored first attempt);
   - otherwise the code of every attempt runs again against the current public and hidden tests,
     and the scores, statuses and pass flags are updated. The replies and the code are not touched.
     A result that differs from the stored one is run up to RETRIES more times and counts as a
@@ -34,7 +36,7 @@ from pathlib import Path
 
 from . import sandbox
 from .jsonl import read_jsonl
-from .run import expected_counts, prompt_sha
+from .run import expected_counts, feedback_current, prompt_sha
 from .tasks import ROOT, load_tasks
 
 RETRIES = 2
@@ -62,10 +64,17 @@ def _public_pass(result: dict) -> bool:
 def rescore_record(rec: dict, task, expected: dict) -> tuple[dict, list[str], bool]:
     """Return (updated record, list of changes, whether the repair-round sequence is valid)."""
     changes, valid = [], True
+    verbose = "repair_feedback" in rec  # the public messages the current feedback quotes
     for a in rec["attempts"]:
         old_h, old_p = a["hidden"], a["public"]
         public = _run_tests(
-            old_p, _public_pass, a["code"], task.test_public, task.entry_points, task.timeout_s
+            old_p,
+            _public_pass,
+            a["code"],
+            task.test_public,
+            task.entry_points,
+            task.timeout_s,
+            verbose=verbose,
         )
         hidden = _run_tests(
             old_h,
@@ -113,12 +122,14 @@ def rescore_results(
             continue
         path = tag_dir / "samples.jsonl"
         recs = read_jsonl(path)
-        keep = [r for r in recs if r.get("prompt_sha") == current.get(r["task"])]
-        stale = [
-            dict(r, superseded="prompt changed")
-            for r in recs
-            if r.get("prompt_sha") != current.get(r["task"])
-        ]
+        keep, stale = [], []
+        for r in recs:
+            if r.get("prompt_sha") != current.get(r["task"]):
+                stale.append(dict(r, superseded="prompt changed"))
+            elif not feedback_current(r):
+                stale.append(dict(r, superseded="repair feedback changed"))
+            else:
+                keep.append(r)
         with ThreadPoolExecutor(max_workers=workers) as pool:
             done = list(
                 pool.map(

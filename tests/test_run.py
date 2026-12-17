@@ -2,7 +2,8 @@
 
 import dataclasses
 
-from minibench.run import Runner, plan_chains, prompt_sha
+from minibench import prompts
+from minibench.run import Runner, feedback_current, plan_chains, prompt_sha
 from minibench.tasks import load_tasks
 
 TASK = next(t for t in load_tasks() if t.id == "r03_unit_registry")
@@ -54,6 +55,36 @@ def test_repair_rounds_only_see_public_failures_and_samples_can_skip_them():
     assert (
         sampled["rounds"] == 1 and sampled["repair_rounds"] == 0 and sampled["temperature"] == 0.8
     )
+    assert "repair_feedback" not in sampled and feedback_current(sampled)
+
+
+WRONG = (
+    "def to_metres(v, u):\n    return 0\n\n"
+    "def register_unit(n, f):\n    pass\n\n"
+    "def convert(v, a, b):\n    return 0\n"
+)
+
+
+def test_repair_from_keeps_round_0_and_reruns_the_repair_rounds_with_the_current_feedback():
+    old = Runner(FakeClient([fence(WRONG)]), {}).run_job(TASK, 0, None)
+    old.pop("repair_feedback")  # as stored by the first runs
+    assert not feedback_current(old) and old["rounds"] == 3
+    client = FakeClient([fence(TASK.reference)])
+    new = Runner(client, {}).repair_from(TASK, 0, old)
+    assert new["attempts"][0]["reply"] == old["attempts"][0]["reply"]
+    assert new["single_shot_status"] == old["single_shot_status"]
+    assert new["rounds"] == 2 and new["repair_pass"] and feedback_current(new)
+    assert new["repair_feedback"] == prompts.FEEDBACK_VERSION
+    assert len(client.calls) == 1  # round 0 is not asked again
+    feedback = client.calls[0][-1]["content"]
+    assert "```python\ndef test_" in feedback and "hidden" not in feedback.lower()
+
+
+def test_repair_from_needs_no_model_when_round_0_passed_the_examples():
+    old = Runner(FakeClient([fence(TASK.reference)]), {}).run_job(TASK, 0, None)
+    client = FakeClient(["unused"])
+    new = Runner(client, {}).repair_from(TASK, 0, old)
+    assert new["rounds"] == 1 and not client.calls and new["single_shot_pass"]
 
 
 def test_sampled_runs_use_the_given_temperature_and_greedy_stays_at_zero():
