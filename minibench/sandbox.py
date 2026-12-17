@@ -56,30 +56,39 @@ import time
 import pytest
 
 # Tasks allow the standard library only. Block anything else, so a solution that imports numpy
-# fails the same way on every machine, whatever happens to be installed next to pytest.
-_ALLOWED = set(sys.stdlib_module_names) | {
-    "pytest",
-    "_pytest",
-    "pluggy",
-    "iniconfig",
-    "packaging",
-    "py",
-    "solution",
-    "test_task",
-    "conftest",
-}
+# fails the same way on every machine, whatever happens to be installed next to pytest. Two
+# guards: the finder stops a module that is not loaded yet from loading, wherever the import
+# comes from; the import hook stops the solution (any module outside pytest and the test files)
+# from importing a module that is not in the standard library even when pytest has already
+# loaded it (pluggy, iniconfig, py), which the finder never sees.
+_STDLIB = frozenset(sys.stdlib_module_names)
+_HARNESS = frozenset({"pytest", "_pytest", "pluggy", "iniconfig", "py", "conftest", "test_task"})
+
+
+def _not_stdlib(name):
+    return ModuleNotFoundError(f"No module named {name!r} (only the standard library is available)")
 
 
 class _StdlibOnly(importlib.abc.MetaPathFinder):
     def find_spec(self, fullname, path=None, target=None):
-        if fullname.split(".")[0] not in _ALLOWED:
-            raise ModuleNotFoundError(
-                f"No module named {fullname!r} (only the standard library is available)"
-            )
+        top = fullname.split(".")[0]
+        if top not in _STDLIB and top not in _HARNESS and top != "solution":
+            raise _not_stdlib(fullname)
         return None
 
 
+def _make_import(real_import):
+    def stdlib_import(name, globals=None, locals=None, fromlist=(), level=0):
+        importer = str((globals or {}).get("__name__", "")).split(".")[0]
+        if level == 0 and importer not in _HARNESS and name.split(".")[0] not in _STDLIB:
+            raise _not_stdlib(name)
+        return real_import(name, globals, locals, fromlist, level)
+
+    return stdlib_import
+
+
 sys.meta_path.insert(0, _StdlibOnly())
+builtins.__import__ = _make_import(builtins.__import__)
 
 
 def _no_network(*args, **kwargs):

@@ -1,5 +1,7 @@
 import time
 
+import pytest
+
 from minibench import prompts, sandbox
 
 TESTS = """
@@ -61,6 +63,17 @@ def test_infinite_loop_at_import_times_out():
 def test_third_party_import_blocked():
     r = run("import numpy\n" + GOOD)
     assert r.status == "import error"
+
+
+@pytest.mark.parametrize("module", ["packaging", "pluggy", "iniconfig", "py", "_pytest", "numpy"])
+def test_only_the_standard_library_can_be_imported(module, monkeypatch):
+    # pytest has loaded pluggy, iniconfig, py and _pytest before the solution is imported, and
+    # packaging is installed next to it; the solution still cannot import any of them. The
+    # static screen would already stop pluggy and _pytest, so it is switched off here.
+    monkeypatch.setattr(sandbox, "harness_access", lambda code: "")
+    code = f"import json, collections.abc\nfrom typing import Any\nimport {module}\n" + GOOD
+    r = run(code)
+    assert r.status == "import error" and "only the standard library" in r.detail, r
 
 
 def test_network_blocked():

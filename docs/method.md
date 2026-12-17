@@ -76,7 +76,9 @@ useful came after the cut).
 
 Each test run gets a fresh temporary directory and a separate process: pytest under
 `python -I -B` with a minimal environment, CPU-time, file-size and open-file limits, an
-import hook that allows only the standard library, and a socket guard. The task's time limit
+import guard that lets the solution import only the standard library (also not the packages
+pytest has already loaded, such as pluggy and iniconfig, nor `packaging` installed next to it;
+`tests/test_sandbox.py`), and a socket guard. The task's time limit
 covers the whole test file and is enforced inside the process (SIGALRM, raised as a
 `BaseException` that `except Exception` cannot swallow), so the tests that passed before a slow
 one still count; the process group is killed 3 s later as a backstop for code stuck in a C call.
