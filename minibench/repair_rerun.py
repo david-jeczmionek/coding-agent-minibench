@@ -106,28 +106,45 @@ def main() -> None:
                 f"{time.monotonic() - started:6.0f} s",
                 flush=True,
             )
-    if failed:
-        raise SystemExit(f"{failed} record(s) failed; rerun the same command to finish them")
     if not stale:
         return
-    replaced = swap(tag_dir, list(done.values()))
-    partial_path.unlink()
-    meta_path = tag_dir / "run_meta.json"
-    meta = json.loads(meta_path.read_text()) if meta_path.exists() else {"runs": []}
-    meta["runs"].append(
+    replaced = 0
+    if not failed:
+        replaced = swap(tag_dir, list(done.values()))
+        partial_path.unlink()
+    log_session(
+        tag_dir,
         {
             "date": time.strftime("%Y-%m-%d %H:%M"),
             "kind": "repair rerun",
             "repair_feedback": prompts.FEEDBACK_VERSION,
-            "jobs_planned": len(stale),
-            "jobs_done": len(todo),
+            "jobs_planned": len(todo),
+            "jobs_done": len(todo) - failed,
+            "jobs_failed": failed,
             "records_replaced": replaced,
             "wall_seconds": round(time.monotonic() - started),
             "max_tokens": MAX_TOKENS,
             "hardware": args.hardware,
-            "server": client.server_props() if todo else None,
-        }
+            "server": _server_props(client) if todo else None,
+        },
     )
+    if failed:
+        raise SystemExit(f"{failed} record(s) failed; rerun the same command to finish them")
+
+
+def _server_props(client: ChatClient) -> dict | None:
+    try:
+        return client.server_props()
+    except Exception:  # noqa: BLE001  (the server may be the reason the session failed)
+        return None
+
+
+def log_session(tag_dir: Path, entry: dict) -> None:
+    """Appends one session to results/<tag>/run_meta.json, also a session that failed, so every
+    session's time is in the log; the records are swapped in only by a session with no failure."""
+    meta_path = tag_dir / "run_meta.json"
+    meta = json.loads(meta_path.read_text()) if meta_path.exists() else {"runs": []}
+    meta["runs"].append(entry)
     meta_path.write_text(json.dumps(meta, indent=1) + "\n")
 
 

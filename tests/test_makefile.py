@@ -12,7 +12,13 @@ ROOT = Path(__file__).resolve().parent.parent
 pytestmark = pytest.mark.skipif(shutil.which("make") is None, reason="needs make")
 
 
-def run_models(tmp_path: Path, python_exit: int, serve_exit: int = 0, target: str = "run-models"):
+def run_models(
+    tmp_path: Path,
+    python_exit: int,
+    serve_exit: int = 0,
+    target: str = "run-models",
+    extra: list[str] = (),
+):
     """Runs the target for two models; every stand-in logs its command line and exits as told."""
     log = tmp_path / "calls.log"
     stubs = {}
@@ -31,6 +37,7 @@ def run_models(tmp_path: Path, python_exit: int, serve_exit: int = 0, target: st
             f"PY={stubs['python']}",
             f"SERVE={stubs['serve']}",
             f"DOCKER={stubs['docker']}",
+            *extra,
         ],
         cwd=ROOT,
         capture_output=True,
@@ -76,8 +83,12 @@ def test_repair_rerun_serves_each_model_with_long_slots_then_audits_it(tmp_path)
     code, calls = run_models(tmp_path, python_exit=0, target="repair-rerun")
     assert code == 0 and calls.count("docker stop minibench-llm") == 2
     rerun = next(c for c in calls if c.startswith("python -m minibench.repair_rerun --tag model-a"))
-    assert "--workers 2" in rerun and "8192-token context per slot" in rerun
+    assert "--workers 2" in rerun and "parallel slots: 2, 8192 tokens each" in rerun
     assert "python -m minibench.audit --serving model-a" in calls
     (tmp_path / "again").mkdir()
     code, calls = run_models(tmp_path / "again", python_exit=1, target="repair-rerun")
     assert code != 0 and calls[-1] == "docker stop minibench-llm" and len(calls) == 3
+    (tmp_path / "one").mkdir()
+    code, calls = run_models(tmp_path / "one", 0, target="repair-rerun", extra=["REPAIR_SLOTS=1"])
+    rerun = next(c for c in calls if c.startswith("python -m minibench.repair_rerun --tag model-a"))
+    assert code == 0 and "--workers 1" in rerun and "parallel slots: 1," in rerun

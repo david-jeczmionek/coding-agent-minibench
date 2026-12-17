@@ -55,16 +55,18 @@ run-models:  ## the model part of `run`, without the task validation
 
 # Sampled runs only, scored single-shot like the temperature-0.8 samples; same failure handling.
 # The greedy repair rounds again with the current feedback (minibench.repair_rerun), from the
-# stored first attempts, then the serving audit (longest conversation against the context). Two
-# slots of 8192 tokens: the v2 feedback quotes the failing tests and the full assert messages, so
-# a conversation can outgrow the 4096 tokens per slot of the other runs.
+# stored first attempts, then the serving audit (longest conversation against the context).
+# 8192-token slots: the v2 feedback quotes the failing tests and the full assert messages, so a
+# conversation can outgrow the 4096 tokens per slot of the other runs. REPAIR_SLOTS=1 halves the
+# server's memory for the context (a server with two slots was killed for lack of memory once).
 REPAIR_THREADS ?= 6
+REPAIR_SLOTS ?= 2
 repair-rerun:  ## rerun the greedy repair rounds of every model with the current feedback
 	for m in $(MODELS); do \
-	  MODEL_NAME=$$m THREADS=$(REPAIR_THREADS) CPUS=$(REPAIR_THREADS) PARALLEL=2 CTX_PER_SLOT=8192 \
-	    $(SERVE) || exit 1; \
-	  $(PY) -m minibench.repair_rerun --tag $$m --workers 2 --hardware \
-	    "$(HARDWARE), $(REPAIR_THREADS) CPU threads, 2 parallel slots, 8192-token context per slot" && \
+	  MODEL_NAME=$$m THREADS=$(REPAIR_THREADS) CPUS=$(REPAIR_THREADS) PARALLEL=$(REPAIR_SLOTS) \
+	    CTX_PER_SLOT=8192 $(SERVE) || exit 1; \
+	  $(PY) -m minibench.repair_rerun --tag $$m --workers $(REPAIR_SLOTS) --hardware \
+	    "$(HARDWARE), $(REPAIR_THREADS) CPU threads, parallel slots: $(REPAIR_SLOTS), 8192 tokens each" && \
 	  $(PY) -m minibench.audit --serving $$m; \
 	  status=$$?; $(DOCKER) stop minibench-llm; \
 	  [ $$status -eq 0 ] || exit $$status; \

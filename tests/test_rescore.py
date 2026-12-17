@@ -148,3 +148,63 @@ def test_repair_rerun_swap_replaces_only_the_stale_greedy_records(tmp_path):
     assert kept == [sample, rec]
     moved = json.loads((tag / "superseded.jsonl").read_text())
     assert moved == dict(old, superseded="repair feedback changed")
+
+
+def test_repair_rerun_logs_a_failed_session_and_swaps_only_when_every_job_is_done(
+    tmp_path, monkeypatch
+):
+    import sys
+
+    from minibench import repair_rerun
+
+    task = TASKS["r03_unit_registry"]
+    stub = (
+        "def to_metres(v, u):\n    return 0\n\n"
+        "def register_unit(n, f):\n    pass\n\n"
+        "def convert(v, a, b):\n    return 0\n"
+    )
+    old = stored_record(task, stub, "wrong answer", 0, False)
+    old.update(prompt_sha=prompt_sha(task), rounds=3)
+    del old["repair_feedback"]  # repaired with v1
+    tag = tmp_path / "results" / "some-model"
+    tag.mkdir(parents=True)
+    (tag / "samples.jsonl").write_text(json.dumps(old) + "\n")
+
+    class Client:
+        def __init__(self, reply):
+            self.reply = reply
+
+        def wait_ready(self):
+            pass
+
+        def server_props(self):
+            return {"total_slots": 1}
+
+        def complete(self, messages, **kw):
+            if self.reply is None:
+                raise ConnectionError("server gone")
+            return {"text": self.reply, "finish_reason": "stop", "prompt_tokens": 1,
+                    "completion_tokens": 1, "seconds": 0.0}  # fmt: skip
+
+    monkeypatch.setattr(repair_rerun, "ROOT", tmp_path)
+    monkeypatch.setattr(sys, "argv", ["repair_rerun", "--tag", "some-model", "--workers", "1"])
+    monkeypatch.setattr(repair_rerun, "ChatClient", lambda url: Client(None))
+    try:
+        repair_rerun.main()
+        raise AssertionError("a failed job must end with an error")
+    except SystemExit as e:
+        assert "1 record(s) failed" in str(e)
+    runs = json.loads((tag / "run_meta.json").read_text())["runs"]
+    assert [(r["jobs_planned"], r["jobs_done"], r["jobs_failed"]) for r in runs] == [(1, 0, 1)]
+    assert runs[0]["records_replaced"] == 0
+    assert json.loads((tag / "samples.jsonl").read_text()) == old  # nothing swapped
+    reference = f"```python\n{task.reference}```"
+    monkeypatch.setattr(repair_rerun, "ChatClient", lambda url: Client(reference))
+    repair_rerun.main()
+    runs = json.loads((tag / "run_meta.json").read_text())["runs"]
+    assert [(r["jobs_done"], r["jobs_failed"], r["records_replaced"]) for r in runs[1:]] == [
+        (1, 0, 1)
+    ]
+    new = json.loads((tag / "samples.jsonl").read_text())
+    assert new["repair_feedback"] == prompts.FEEDBACK_VERSION and new["repair_pass"]
+    assert not (tag / repair_rerun.PARTIAL).exists()
