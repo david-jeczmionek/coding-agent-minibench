@@ -62,10 +62,10 @@ TEXT, MUTED, GRID = "#1f1f1f", "#6b6b6b", "#e6e6e6"
 IMAGES = ROOT / "docs" / "images"
 
 
-def load(tag: str, current: dict | None = None) -> list[dict]:
+def load(tag: str, current: dict | None = None, name: str = "samples.jsonl") -> list[dict]:
     """Records of one model; with `current` ({task: prompt hash}), only those generated from the
-    current prompt of their task."""
-    path = ROOT / "results" / tag / "samples.jsonl"
+    current prompt of their task. name="superseded.jsonl" reads the replaced records."""
+    path = ROOT / "results" / tag / name
     recs = read_jsonl(path) if path.exists() else []
     return [r for r in recs if current is None or r.get("prompt_sha") == current.get(r["task"])]
 
@@ -111,6 +111,7 @@ def model_summary(records: list[dict], task_ids: list[str]) -> dict:
         }
         diff = paired_bootstrap_diff(g_single, g_repair)
         out["greedy"]["repair_gain_points"] = [round(100 * d, 1) for d in diff]
+        out["greedy"]["repair"] = greedy_repair([greedy[t] for t in gt])
     out["samples_per_task"] = n
     out["records_beyond_n"] = len(records) - len(used)
     if n > 0:
@@ -204,6 +205,33 @@ def model_summary(records: list[dict], task_ids: list[str]) -> dict:
         "completion_tokens_total": sum(a["completion_tokens"] for a in every),
     }
     return out
+
+
+def greedy_repair(records: list[dict]) -> dict:
+    """What the repair rounds of the greedy runs did. A task is repaired when its round-0 code
+    fails the prompt's examples (the public tests). For those tasks: how many pass the examples
+    after the last round, how many change their hidden-test result, how many got the round-0 code
+    back unchanged in every round, and the public and hidden tests passed in round 0 and in the
+    last round. feedback: the repair-feedback versions of the records (prompts.FEEDBACK_VERSION;
+    records without the field were repaired with v1)."""
+    repaired = [r for r in records if not r["attempts"][0]["public"]["passed"]]
+
+    def tests_passed(kind: str, index: int) -> int:
+        return sum(r["attempts"][index][kind].get("n_passed", 0) for r in repaired)
+
+    return {
+        "feedback": sorted({r.get("repair_feedback", "v1") for r in records}),
+        "tasks_repaired": len(repaired),
+        "examples_pass_after_repair": sum(r["attempts"][-1]["public"]["passed"] for r in repaired),
+        "hidden_fixed": sum(r["repair_pass"] and not r["single_shot_pass"] for r in records),
+        "hidden_broken": sum(r["single_shot_pass"] and not r["repair_pass"] for r in records),
+        "code_unchanged_every_round": sum(
+            all(a.get("code") == r["attempts"][0].get("code") for a in r["attempts"][1:])
+            for r in repaired
+        ),
+        "public_tests_passed_round0_last": [tests_passed("public", 0), tests_passed("public", -1)],
+        "hidden_tests_passed_round0_last": [tests_passed("hidden", 0), tests_passed("hidden", -1)],
+    }
 
 
 def pass1_minus_greedy(greedy_records: list[dict], sampled: list[dict], task_ids: list[str]):
@@ -548,6 +576,35 @@ def markdown(summary: dict) -> str:
             + " | ".join(cell(s.get("single_shot", {}).get(f"pass@{k}")) for k in (1, 3, 5))
             + " |"
         )
+    repairs = [
+        (label, g[key])
+        for tag, label in MODELS
+        for g in [summary["models"].get(tag, {}).get("greedy", {})]
+        for key in ("repair_superseded", "repair")
+        if key in g
+    ]
+    if repairs:
+        lines += [
+            "",
+            "## Repair rounds (greedy)",
+            "",
+            "Tasks whose round-0 code fails the prompt's examples (the public tests) get up to two "
+            "repair rounds. Feedback v1: test name and pytest's short message; v2: the failing "
+            "test's code and pytest's full assert message. The v1 records are in "
+            "superseded.jsonl.",
+            "",
+            "| Model | feedback | tasks repaired | examples pass after repair | hidden result "
+            "fixed | code unchanged in every round | public tests passed, round 0 / last "
+            "| hidden tests passed, round 0 / last |",
+            "|---|---|---|---|---|---|---|---|",
+        ]
+        for label, r in repairs:
+            pub, hid = r["public_tests_passed_round0_last"], r["hidden_tests_passed_round0_last"]
+            lines.append(
+                f"| {label} | {', '.join(r['feedback'])} | {r['tasks_repaired']} | "
+                f"{r['examples_pass_after_repair']} | {r['hidden_fixed']} | "
+                f"{r['code_unchanged_every_round']} | {pub[0]} / {pub[1]} | {hid[0]} / {hid[1]} |"
+            )
     low = summary.get("low_temperature", {})
     if low:
         lines += [
@@ -643,6 +700,14 @@ def main() -> None:
             continue
         per_model[tag] = recs
         summary["models"][tag] = model_summary(recs, ids)
+        # the greedy repair rounds as first run, before the repair feedback changed
+        before = [
+            r
+            for r in load(tag, current, "superseded.jsonl")
+            if r["sample"] == "greedy" and r.get("superseded") == "repair feedback changed"
+        ]
+        if before and "greedy" in summary["models"][tag]:
+            summary["models"][tag]["greedy"]["repair_superseded"] = greedy_repair(before)
         meta_path = ROOT / "results" / tag / "run_meta.json"
         if meta_path.exists():
             # every invocation of minibench.run, including work later superseded by a prompt fix

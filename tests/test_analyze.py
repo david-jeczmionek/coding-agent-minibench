@@ -4,7 +4,15 @@ import dataclasses
 
 import pytest
 
-from minibench.analyze import LOW_T, model_summary, pass1_minus_greedy, passk_groups, rule_following
+from minibench.analyze import (
+    LOW_T,
+    greedy_repair,
+    markdown,
+    model_summary,
+    pass1_minus_greedy,
+    passk_groups,
+    rule_following,
+)
 from minibench.tasks import RULE_KINDS, load_tasks
 
 
@@ -118,3 +126,49 @@ def test_pass1_minus_greedy_pairs_tasks():
     mean, low, high = pass1_minus_greedy(greedy, sampled, ["a", "b"])
     assert mean == -25.0 and low <= mean <= high  # task a: 0.5 - 1; task b: 0 - 0
     assert pass1_minus_greedy(greedy, sampled[:2], ["a", "b"]) is None  # b has no sample
+
+
+def test_greedy_repair_counts_what_the_repair_rounds_changed():
+    def attempt(code, public, hidden, passed=False):
+        return {
+            "code": code,
+            "public": {"passed": passed, "n_passed": public},
+            "hidden": {"passed": passed, "n_passed": hidden},
+        }
+
+    def rec(attempts, feedback="v2"):
+        first, last = attempts[0], attempts[-1]
+        return {
+            "repair_feedback": feedback,
+            "single_shot_pass": first["hidden"]["passed"],
+            "repair_pass": last["hidden"]["passed"],
+            "attempts": attempts,
+        }
+
+    same = rec([attempt("x", 1, 5), attempt("x", 1, 5), attempt("x", 1, 5)])
+    changed = rec([attempt("y", 0, 2), attempt("z", 1, 4), attempt("z", 1, 4)])
+    fixed = rec([attempt("w", 0, 0), attempt("v", 2, 10, passed=True)])
+    solved = rec([attempt("s", 2, 10, passed=True)])  # round 0 passed the examples: no repair
+    out = greedy_repair([same, changed, fixed, solved])
+    assert out == {
+        "feedback": ["v2"],
+        "tasks_repaired": 3,
+        "examples_pass_after_repair": 1,
+        "hidden_fixed": 1,
+        "hidden_broken": 0,
+        "code_unchanged_every_round": 1,
+        "public_tests_passed_round0_last": [1, 4],
+        "hidden_tests_passed_round0_last": [7, 19],
+    }
+    old = dict(same)
+    del old["repair_feedback"]
+    before = greedy_repair([old, changed])
+    assert before["feedback"] == ["v1", "v2"]
+    greedy = {"repair": out, "repair_superseded": before}
+    model = {"greedy": greedy, "samples_per_task": 0}
+    md = markdown({"models": {"qwen2.5-coder-7b": model}, "per_task": []})
+    rows = [line for line in md.splitlines() if line.startswith("| Qwen2.5-Coder 7B | v")]
+    assert rows == [
+        "| Qwen2.5-Coder 7B | v1, v2 | 2 | 0 | 0 | 1 | 1 / 2 | 7 / 9 |",
+        "| Qwen2.5-Coder 7B | v2 | 3 | 1 | 1 | 1 | 1 / 4 | 7 / 19 |",
+    ]
