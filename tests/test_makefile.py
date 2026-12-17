@@ -1,5 +1,5 @@
-"""`make run-models` and `make run-low-temperature` with stand-ins for the model server, Docker
-and Python (no model needed)."""
+"""`make run-models`, `make run-low-temperature` and `make repair-rerun` with stand-ins for the
+model server, Docker and Python (no model needed)."""
 
 import shutil
 import subprocess
@@ -69,4 +69,15 @@ def test_low_temperature_runs_go_to_their_own_tag_and_stop_on_failure(tmp_path):
     assert "--temperature 0.2" in run_a and "--no-greedy --samples 3" in run_a
     (tmp_path / "again").mkdir()
     code, calls = run_models(tmp_path / "again", python_exit=1, target="run-low-temperature")
+    assert code != 0 and calls[-1] == "docker stop minibench-llm" and len(calls) == 3
+
+
+def test_repair_rerun_serves_each_model_with_long_slots_then_audits_it(tmp_path):
+    code, calls = run_models(tmp_path, python_exit=0, target="repair-rerun")
+    assert code == 0 and calls.count("docker stop minibench-llm") == 2
+    rerun = next(c for c in calls if c.startswith("python -m minibench.repair_rerun --tag model-a"))
+    assert "--workers 2" in rerun and "8192-token context per slot" in rerun
+    assert "python -m minibench.audit --serving model-a" in calls
+    (tmp_path / "again").mkdir()
+    code, calls = run_models(tmp_path / "again", python_exit=1, target="repair-rerun")
     assert code != 0 and calls[-1] == "docker stop minibench-llm" and len(calls) == 3

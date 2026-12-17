@@ -15,7 +15,7 @@ SERVE ?= ./scripts/serve_model.sh
 DOCKER ?= docker
 export LLM_URL ?= http://127.0.0.1:8082
 
-.PHONY: help all venv lint format test validate run run-models run-low-temperature audit analyze
+.PHONY: help all venv lint format test validate run run-models run-low-temperature repair-rerun audit analyze
 
 help:  ## list the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-10s %s\n", $$1, $$2}'
@@ -54,6 +54,22 @@ run-models:  ## the model part of `run`, without the task validation
 	done
 
 # Sampled runs only, scored single-shot like the temperature-0.8 samples; same failure handling.
+# The greedy repair rounds again with the current feedback (minibench.repair_rerun), from the
+# stored first attempts, then the serving audit (longest conversation against the context). Two
+# slots of 8192 tokens: the v2 feedback quotes the failing tests and the full assert messages, so
+# a conversation can outgrow the 4096 tokens per slot of the other runs.
+REPAIR_THREADS ?= 6
+repair-rerun:  ## rerun the greedy repair rounds of every model with the current feedback
+	for m in $(MODELS); do \
+	  MODEL_NAME=$$m THREADS=$(REPAIR_THREADS) CPUS=$(REPAIR_THREADS) PARALLEL=2 CTX_PER_SLOT=8192 \
+	    $(SERVE) || exit 1; \
+	  $(PY) -m minibench.repair_rerun --tag $$m --workers 2 --hardware \
+	    "$(HARDWARE), $(REPAIR_THREADS) CPU threads, 2 parallel slots, 8192-token context per slot" && \
+	  $(PY) -m minibench.audit --serving $$m; \
+	  status=$$?; $(DOCKER) stop minibench-llm; \
+	  [ $$status -eq 0 ] || exit $$status; \
+	done
+
 run-low-temperature:  ## samples at LOW_T for every model, in results/<model>-t<LOW_T>/
 	for m in $(MODELS); do \
 	  MODEL_NAME=$$m $(SERVE) || exit 1; \

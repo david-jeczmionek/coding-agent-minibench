@@ -32,6 +32,7 @@ IMAGE="ghcr.io/ggml-org/llama.cpp@sha256:1eef6a3a759a0c400eb31cd67ce1a2b881be9fb
 THREADS="${THREADS:-3}"
 CPUS="${CPUS:-3}"
 PARALLEL="${PARALLEL:-4}"
+CTX_PER_SLOT="${CTX_PER_SLOT:-4096}"
 CONTAINER="${CONTAINER:-minibench-llm}"
 
 mkdir -p "$MODEL_DIR"
@@ -43,6 +44,6 @@ echo "$SHA256  $MODEL_DIR/$FILE" | shasum -a 256 -c -
 
 # Port 8080 inside the container is where the image's own health check looks.
 docker run -d --rm --name "$CONTAINER" --cpus "$CPUS" -p 127.0.0.1:8082:8080 -v "$MODEL_DIR":/models:ro "$IMAGE" \
-  -m "/models/$FILE" --host 0.0.0.0 --port 8080 --jinja -c $((4096 * PARALLEL)) -np "$PARALLEL" -t "$THREADS" \
+  -m "/models/$FILE" --host 0.0.0.0 --port 8080 --jinja -c $((CTX_PER_SLOT * PARALLEL)) -np "$PARALLEL" -t "$THREADS" \
   --alias "$MODEL_NAME"
 echo "llama-server ($MODEL_NAME) starting on http://127.0.0.1:8082 (stop with: docker stop $CONTAINER)"
