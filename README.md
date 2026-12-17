@@ -103,7 +103,8 @@ two smaller ones is a clear difference.*
 
 ![Greedy single-shot pass rate by task category and model](docs/images/category_heatmap.png)
 
-*Each cell is 3 to 5 tasks, so a cell moves by 20 to 33 points per task. Treat the category view as anecdote.*
+*Each cell is 3 to 5 tasks, so a cell moves by 20 to 33 points per task. Treat the category view as
+anecdote.*
 
 ![Outcome of every single-shot run on the hidden tests, by first failure reason](docs/images/failure_types.png)
 
@@ -185,16 +186,16 @@ on decoding speed.
 
 ## Quick start
 
-**Prerequisites.** Python 3.11, which CI and the committed outputs use (`python3 --version`; the
-system Python on older macOS and Linux images is often 3.8 to 3.10, which fails at `pip install`). Tested on macOS 15 (Apple M3
-Pro) and, in CI, `ubuntu-latest`; the sandbox uses `sandbox-exec` on macOS and `unshare` on Linux
-when available. The offline steps need no GPU, no credentials, no Docker and no downloads except
-the PyPI packages in `requirements.txt` (httpx, matplotlib, pytest and their dependencies, all
-pinned to exact versions), under 1 GB of disk
-and 2 GB of RAM. Running a model additionally needs Docker (3 CPUs; the committed runs used a
-Docker VM with 8.3 GB memory), `curl`, `shasum`, 1.1 to 4.7 GB of disk per model in `~/models/`
-and a network connection for the one-time download. No account or token is needed: the model
-files are public.
+**Prerequisites.** Python 3.11, as in CI and the committed outputs (the system Python of older
+macOS and Linux images, 3.8 to 3.10, fails at `pip install`). Tested on macOS 15 (Apple M3 Pro)
+and on `ubuntu-latest` in CI; the sandbox uses `sandbox-exec` on macOS and `unshare` on Linux
+when available.
+
+The offline steps need under 1 GB of disk, 2 GB of RAM and the PyPI packages pinned in
+`requirements.txt`: no GPU, credentials or Docker. Running a model also needs Docker (3 CPUs; the
+committed runs used a Docker VM with 8.3 GB memory), `curl`, `shasum`, 1.1 to 4.7 GB of disk per
+model in `~/models/` and a network connection for the one-time download. The model files are
+public, so no account or token is needed.
 
 Offline: install, test, and rebuild the audit, tables and figures from the stored outputs.
 
@@ -242,51 +243,54 @@ fastest) to try it:
 
 ```bash
 MODEL_NAME=qwen2.5-coder-1.5b ./scripts/serve_model.sh
-python -m minibench.throughput --tag qwen2.5-coder-1.5b            # tokens/s -> results/throughput.json
-python -m minibench.run --tag qwen2.5-coder-1.5b --samples 0       # greedy run with repair rounds
-python -m minibench.audit --serving qwen2.5-coder-1.5b             # chat template, context, continuation
-python -m minibench.run --tag qwen2.5-coder-1.5b --no-greedy --samples 5 --sample-repair-rounds 0 --order task
+python -m minibench.throughput --tag qwen2.5-coder-1.5b   # tokens/s -> results/throughput.json
+python -m minibench.run --tag qwen2.5-coder-1.5b --samples 0   # greedy run with repair rounds
+python -m minibench.audit --serving qwen2.5-coder-1.5b    # chat template, context, continuation
+python -m minibench.run --tag qwen2.5-coder-1.5b --no-greedy --samples 5 \
+  --sample-repair-rounds 0 --order task
 docker stop minibench-llm
 python -m minibench.analyze
 ```
 
-Model names for `MODEL_NAME` and `--tag`: `qwen2.5-coder-1.5b`, `llama-3.2-3b`, `qwen2.5-coder-7b`.
-`make all` does this for the three models in turn (`SAMPLES=5 SAMPLES_7B=3` by default) and
-stops at the first failed step. A job whose request fails is skipped and logged as
-`jobs_failed` in `run_meta.json`, and `minibench.run` then exits with an error. A rerun of
-`minibench.run` with the same tag resumes: it skips the runs already in `samples.jsonl` whose
-prompt is unchanged. To regenerate a committed model from scratch, move `results/<model>/` away first. Any OpenAI-compatible
-server works for `minibench.run`: set `LLM_URL` (the audit's server checks use llama-server's
-`/apply-template`, `/tokenize` and `/completion`).
-`python -m minibench.rescore` re-scores the stored code with the current tests and sandbox, no
-server needed: it runs every stored attempt (including every repair round) through the sandbox
-again, prints what would change and exits with status 1 if anything would. It writes nothing
-unless given `--write` (which updates `samples.jsonl` and `superseded.jsonl`); `results/rescore.json`,
-the record of the re-score after the prompt fixes, is never overwritten. It takes much longer
-than `analyze` and is not needed to reproduce the tables. The time limits are wall-clock, so a
-process that stalls once can turn a fast run into a timeout; a result that differs from the stored
-one is therefore run twice more and counts as a change only if no rerun gives the stored result. `python -m pytest -q -m slow` checks
-the chat template and end of turn against a running server.
+Model names for `MODEL_NAME` and `--tag`: `qwen2.5-coder-1.5b`, `llama-3.2-3b`,
+`qwen2.5-coder-7b`. `make all` does this for the three models in turn (`SAMPLES=5 SAMPLES_7B=3`
+by default) and stops at the first failed step. A job whose request fails is skipped and logged
+as `jobs_failed` in `run_meta.json`, and `minibench.run` then exits with an error. A rerun with
+the same tag resumes: it skips the runs already in `samples.jsonl` whose prompt is unchanged. To
+regenerate a committed model from scratch, move `results/<model>/` away first.
+
+Any OpenAI-compatible server works for `minibench.run`: set `LLM_URL`. The audit's server checks
+use llama-server's `/apply-template`, `/tokenize` and `/completion`, and
+`python -m pytest -q -m slow` checks the chat template and end of turn against a running server.
+
+**Re-scoring offline.** `python -m minibench.rescore` runs every stored attempt, repair rounds
+included, through the current tests and sandbox, with no server. It prints what would change and
+exits with status 1 if anything would; only `--write` changes `samples.jsonl` and
+`superseded.jsonl`, and `results/rescore.json` (the re-score after the prompt fixes) is never
+overwritten. The time limits are wall-clock, so a result that differs from the stored one is run
+twice more and counts as a change only if no rerun gives the stored result. It takes much longer
+than `analyze` and is not needed to reproduce the tables.
 
 ## Repository layout
 
 ```text
-tasks/<id>/            prompt.md, reference.py, test_public.py, test_hidden.py, task.json (+ given.py)
+tasks/<id>/            prompt.md, reference.py, test_public.py, test_hidden.py, task.json
+                       (+ given.py for the fix-the-bug and refactor tasks)
 minibench/
   tasks.py             loads and checks tasks (incl. the rule tags), builds the stubs
-  validate.py          reference passes, stubs and given code fail, prompt examples -> results/validation.json
+  validate.py          reference passes, stubs and given code fail -> results/validation.json
   sandbox.py           restricted pytest run, in-process time limit, failure classification
   extract.py           Markdown fence parser, finds the code in a reply, streaming stop rule
   client.py            OpenAI-compatible client, streaming with early stop, token counts
   prompts.py           system prompt and repair feedback (public tests only)
   run.py               greedy + sampled runs with repair rounds -> results/<model>/samples.jsonl
-  rescore.py           re-scores stored code offline (a check unless --write), supersedes stale records
+  rescore.py           re-scores stored code offline (a check unless --write)
   audit.py             harness audit (offline and against the server) -> results/harness_audit.json
   passk.py             unbiased pass@k and bootstrap intervals
   analyze.py           tables (results/summary.json, summary.md) and figures
   throughput.py        tokens per second before a run -> results/throughput.json
   jsonl.py             reader for the JSON-lines result files
-results/<model>/       samples.jsonl (current records), superseded.jsonl (replaced after a prompt fix), run_meta.json
+results/<model>/       samples.jsonl (current records), superseded.jsonl (replaced), run_meta.json
 results/<model>-t0.2/  the samples at temperature 0.2
 docs/                  method.md, audit.md, failures.md, images/
 scripts/serve_model.sh pinned model download and llama-server in Docker
@@ -295,16 +299,44 @@ tests/                 harness tests (test_serving.py needs a model server and i
 
 ## Limitations
 
-- **Small n, uneven n.** At T = 0.8, n is 5 for the 1.5B model and 3 for the other two (compute budget; for Llama also the server crash); at T = 0.2 it is 3 for every model. pass@5 exists only for the 1.5B model. With n = 3 and 29 tasks, pass@3 rests on 87 runs per model and temperature, and the intervals are wide (7B pass@3 at T = 0.8: 6.9-37.9%).
-- **29 tasks, so one task is 3.4 points.** The 95% intervals are 17 to 31 points wide. Only the gap between the 7B model and the two smaller ones is more than noise; the 1.5B and 3B models are indistinguishable. Per-category numbers rest on three to five tasks each.
-- **The audit changed the benchmark after seeing results.** The five prompt clarifications were written after reading the failures of the first 7B greedy run, so the tasks are no longer fully blind to that model. The tests are unchanged, and the first session's records for those tasks were replaced, not kept.
-- **Mixed settings in the greedy records.** 24 of 29 greedy records for the 1.5B and 7B models (10 for the 3B) come from the first session (4 threads, 768-token cap) and the rest from later sessions (3 threads, 1,024 tokens). No reply in the first session reached the cap, so the outputs are unaffected as far as the audit shows; thread count can change floating-point results slightly, and this was not tested.
-- **Repair was tested on greedy runs only,** with feedback from the prompt's own examples. Feedback from the hidden tests, a larger model or a different prompt may behave differently. Sample runs were not repaired.
-- **Difficulty, category and rule kind are my own labels.** Difficulty and category were set before any model ran; the rule kinds were tagged after the runs. None is calibrated against human solve rates.
-- **Contamination.** The prompts, reference solutions and tests are original and not in a public dataset, but the ideas (binary search, ring buffers, Welford's variance, semantic-version ordering, bin packing) are common in public code. The benchmark measures following a precise specification with its edge cases more than inventing an algorithm.
-- **The sandbox is a guard against accidents, not against an adversary.** It is a restricted subprocess, not a container. The grading checks stop the obvious ways to game pytest from inside the process, but code written to defeat them could still succeed, because the solution and the tests share one interpreter. On macOS the memory limit (`RLIMIT_AS`) is not enforced and `sandbox-exec` is deprecated by Apple. On Linux the network namespace needs unprivileged user namespaces; without them only the in-process socket guard remains.
-- **4-bit models on a CPU.** All models are Q4_K_M quantisations served by llama.cpp. Full-precision weights or a GPU server may score differently. The harness stops reading when a code block that defines every entry point and compiles is closed; the audit found no reply where continuing would have changed the outcome.
-- **Throughput numbers** were measured under shared-machine load and are only useful to compare the three models with each other.
+- **Small n, uneven n.** At T = 0.8, n is 5 for the 1.5B model and 3 for the other two (compute
+  budget; for Llama also the server crash); at T = 0.2 it is 3 for every model. pass@5 exists only
+  for the 1.5B model. With n = 3 and 29 tasks, pass@3 rests on 87 runs per model and temperature,
+  and the intervals are wide (7B pass@3 at T = 0.8: 6.9-37.9%).
+- **29 tasks, so one task is 3.4 points.** The 95% intervals are 17 to 31 points wide. Only the gap
+  between the 7B model and the two smaller ones is more than noise; the 1.5B and 3B models are
+  indistinguishable. Per-category numbers rest on three to five tasks each.
+- **The audit changed the benchmark after seeing results.** The five prompt clarifications were
+  written after reading the failures of the first 7B greedy run, so the tasks are no longer fully
+  blind to that model. The tests are unchanged, and the first session's records for those tasks were
+  replaced, not kept.
+- **Mixed settings in the greedy records.** 24 of 29 greedy records for the 1.5B and 7B models (10
+  for the 3B) come from the first session (4 threads, 768-token cap) and the rest from later
+  sessions (3 threads, 1,024 tokens). No reply in the first session reached the cap, so the outputs
+  are unaffected as far as the audit shows; thread count can change floating-point results slightly,
+  and this was not tested.
+- **Repair was tested on greedy runs only,** with feedback from the prompt's own examples. Feedback
+  from the hidden tests, a larger model or a different prompt may behave differently. Sample runs
+  were not repaired.
+- **Difficulty, category and rule kind are my own labels.** Difficulty and category were set before
+  any model ran; the rule kinds were tagged after the runs. None is calibrated against human solve
+  rates.
+- **Contamination.** The prompts, reference solutions and tests are original and not in a public
+  dataset, but the ideas (binary search, ring buffers, Welford's variance, semantic-version
+  ordering, bin packing) are common in public code. The benchmark measures following a precise
+  specification with its edge cases more than inventing an algorithm.
+- **The sandbox is a guard against accidents, not against an adversary.** It is a restricted
+  subprocess, not a container. The grading checks stop the obvious ways to game pytest from inside
+  the process, but code written to defeat them could still succeed, because the solution and the
+  tests share one interpreter. On macOS the memory limit (`RLIMIT_AS`) is not enforced and
+  `sandbox-exec` is deprecated by Apple. On Linux the network namespace needs unprivileged user
+  namespaces; without them only the in-process socket guard remains.
+- **4-bit models on a CPU.** All models are Q4_K_M quantisations served by llama.cpp. Full-precision
+  weights or a GPU server may score differently. The harness stops reading when a code block that
+  defines every entry point and compiles is closed; the audit found no reply where continuing would
+  have changed the outcome.
+- **Throughput numbers** were measured under shared-machine load and are only useful to compare the
+  three models with each other.
 
 ## Data sources and licences
 
@@ -314,9 +346,13 @@ tests/                 harness tests (test_serving.py needs a model server and i
 | Llama 3.2 3B Instruct | `Llama-3.2-3B-Instruct-Q4_K_M.gguf` | 2.0 GB | [bartowski/Llama-3.2-3B-Instruct-GGUF](https://huggingface.co/bartowski/Llama-3.2-3B-Instruct-GGUF) `5ab33fa` | Llama 3.2 Community License |
 | Qwen2.5-Coder 7B Instruct | `qwen2.5-coder-7b-instruct-q4_k_m.gguf` | 4.7 GB | [Qwen/Qwen2.5-Coder-7B-Instruct-GGUF](https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct-GGUF) `13fb94b` | Apache-2.0 |
 
-The weights are downloaded by `scripts/serve_model.sh` and are not part of this repository. Inference: llama.cpp `llama-server` (MIT), Docker image `ghcr.io/ggml-org/llama.cpp` pinned by digest in the script.
+The weights are downloaded by `scripts/serve_model.sh` and are not part of this repository.
+Inference: llama.cpp `llama-server` (MIT), Docker image `ghcr.io/ggml-org/llama.cpp` pinned by
+digest in the script.
 
-The pass@k estimator follows M. Chen et al., *Evaluating Large Language Models Trained on Code*, arXiv:2107.03374, 2021. The tasks and tests are original to this repository and are not taken from HumanEval, MBPP, LeetCode or APPS.
+The pass@k estimator follows M. Chen et al., *Evaluating Large Language Models Trained on Code*,
+arXiv:2107.03374, 2021. The tasks and tests are original to this repository and are not taken from
+HumanEval, MBPP, LeetCode or APPS.
 
 ## Licence
 
