@@ -18,7 +18,8 @@ Apple M3 Pro.
   7B model passes 69.6% of the tests that check the error for invalid input, but 52.8% of the
   main-behaviour tests and 42.2% of the prompt's own worked examples.
 - **Showing the model its failing examples fixed no task.** This held for all three models, over
-  two repair rounds.
+  two repair rounds, with pytest's short message and again with the failing test's code and the
+  full returned value.
 - **Stubs with no task logic solve nothing.** They pass at most 4.5% of a task's hidden tests on
   average. The tests check result types, so an object that compares equal to anything fails too.
 
@@ -73,13 +74,19 @@ two smaller ones is a clear difference.*
 | scale | 14.9% | 14.6% | 44.0% |
 | runs counted (left out) | 150 (24) | 104 (12) | 110 (6) |
 
-- **Repair from the prompt's examples fixed nothing.** In the greedy runs the round-0 code
-  failed the prompt's own examples in 15 of 29 tasks (7B), 22 (1.5B) and 25 (3B). Two repair
-  rounds made the examples pass in none of them.
-- **Most repair rounds resubmit the same code.** The code stayed unchanged in every round in 12
-  of 15 tasks (7B), 20 of 22 (1.5B) and 9 of 25 (3B). Llama rewrites its code more often, but no
-  rewrite passes. Where the examples passed but the hidden tests failed (7 tasks for the 7B), no
-  repair was triggered: the examples show the main path, not the edge cases.
+- **Repair from the prompt's examples fixed nothing, with either feedback.** In the greedy runs
+  the round-0 code failed the prompt's own examples in 15 of 29 tasks (7B), 22 (1.5B) and 25
+  (3B). The first feedback gave each failing test's name and pytest's quiet message, which cuts
+  long values (`[(1, 1), (2, ...4, 6)...]`) and does not show the call. Rerun with the failing
+  test's code and pytest's full assert message (feedback v2, [docs/method.md](docs/method.md)),
+  two repair rounds still made the examples pass in none of them (`results/summary.md`, "Repair
+  rounds").
+- **Most repair rounds resubmit the same code.** With v2 the code stayed unchanged in every round
+  in 12 of 15 tasks (7B), 19 of 22 (1.5B) and 9 of 25 (3B); with v1 in 12, 20 and 9. Llama
+  rewrites its code more often, but no rewrite passes, and with v2 its last rounds pass fewer
+  hidden tests than its first (139 against 170 over the 25 tasks). Where the examples passed but
+  the hidden tests failed (7 tasks for the 7B), no repair was triggered: the examples show the
+  main path, not the edge cases.
 - **Near misses exist but are a minority.** Six 7B tasks fail at most two hidden tests (b02, b03,
   c03, d01, d03, d04), two for the 1.5B and one for the 3B. In those, what fails is a rule the
   prompt states in words and does not show in an example: input validation, results that must
@@ -144,6 +151,14 @@ run. Run logs per model are in `results/<model>/run_meta.json` (dates, wall time
 server build); the first session of Llama 3.2 3B, which produced 10 of its greedy records, is
 not in its log. All sampled runs and the regenerated greedy runs used 3 CPU threads, 4 parallel
 slots and a 1,024-token reply cap.
+
+**The repair rounds with feedback v2** (`make repair-rerun`) continue each greedy record from
+its stored round 0, so the single-shot results are unchanged; the v1 records are in
+`superseded.jsonl`. The server had 6 CPU threads and 8,192-token slots: two for the 1.5B model
+and one for the others, after a two-slot server was killed for lack of memory during Llama's
+rerun. That session, which produced 22 of Llama's 29 records, is not in its log. The longest
+conversation was 2,660 tokens (`results/harness_audit.json`), so 4,096-token slots would have
+been enough.
 
 **Throughput** in tokens per second, all slots together, for 1 and 4 parallel requests
 ([`results/throughput.json`](results/throughput.json)): 18.0 and 13.2 (1.5B), 14.6 and 10.0
@@ -225,7 +240,8 @@ git status --short                         # empty: the outputs are identical to
 | Greedy run with repair rounds, per model | `python -m minibench.run --tag <model> --samples 0` | 1.5B: 16 min (29 tasks, 4 threads); 3B: 37 min (19 tasks); 7B: 33 min (29 tasks, 4 threads) | model server |
 | Sampled runs, per model | `python -m minibench.run --tag <model> --no-greedy --samples N --sample-repair-rounds 0 --order task` | 1.5B (N = 5): 18 min; 7B (N = 3): 39 min; 3B (N = 3): 18 min plus a 5 min rerun | model server |
 | Samples at T = 0.2, every model (`results/<model>-t0.2/`) | `make run-low-temperature` (`LOW_T=0.2 LOW_T_SAMPLES=3`) | the `wall_seconds` in `results/<model>-t0.2/run_meta.json` | Docker, the model files |
-| Everything, from the model download to the figures | `make all` | more than 10,384 s of generation for the three models (the sum of `wall_seconds` in `results/*/run_meta.json`, which lacks Llama's first session), plus audit and throughput | Docker, 7.8 GB of model files, network |
+| Greedy repair rounds again with the current feedback | `make repair-rerun` (`REPAIR_SLOTS=1` if Docker's memory is short) | 420 s (1.5B), 432 s (3B, plus the session that crashed), 1,198 s (7B): `repair_rerun_wall_seconds` in `results/summary.json` | Docker, the model files |
+| Everything, from the model download to the figures | `make all` | more than 10,384 s of generation for the three models (the sum of `wall_seconds` in `results/summary.json`, which lacks Llama's first session), plus audit and throughput | Docker, 7.8 GB of model files, network |
 
 Times for model runs are the `wall_seconds` recorded in `results/<model>/run_meta.json`; they were
 measured on a machine shared with other jobs. A new run does not reproduce the committed numbers
@@ -256,7 +272,8 @@ Model names for `MODEL_NAME` and `--tag`: `qwen2.5-coder-1.5b`, `llama-3.2-3b`,
 `qwen2.5-coder-7b`. `make all` does this for the three models in turn (`SAMPLES=5 SAMPLES_7B=3`
 by default) and stops at the first failed step. A job whose request fails is skipped and logged
 as `jobs_failed` in `run_meta.json`, and `minibench.run` then exits with an error. A rerun with
-the same tag resumes: it skips the runs already in `samples.jsonl` whose prompt is unchanged. To
+the same tag resumes: it skips the runs already in `samples.jsonl` whose prompt is unchanged (and,
+for greedy runs, whose repair feedback is current). To
 regenerate a committed model from scratch, move `results/<model>/` away first.
 
 Any OpenAI-compatible server works for `minibench.run`: set `LLM_URL`. The audit's server checks
@@ -315,9 +332,9 @@ tests/                 harness tests (test_serving.py needs a model server and i
   sessions (3 threads, 1,024 tokens). No reply in the first session reached the cap, so the outputs
   are unaffected as far as the audit shows; thread count can change floating-point results slightly,
   and this was not tested.
-- **Repair was tested on greedy runs only,** with feedback from the prompt's own examples. Feedback
-  from the hidden tests, a larger model or a different prompt may behave differently. Sample runs
-  were not repaired.
+- **Repair was tested on greedy runs only,** with feedback from the prompt's own examples, in two
+  versions. Feedback from the hidden tests, a larger model or a different prompt may behave
+  differently. Sample runs were not repaired.
 - **Difficulty, category and rule kind are my own labels.** Difficulty and category were set before
   any model ran; the rule kinds were tagged after the runs. None is calibrated against human solve
   rates.
