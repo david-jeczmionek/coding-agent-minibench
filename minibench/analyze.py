@@ -710,14 +710,21 @@ def main() -> None:
             summary["models"][tag]["greedy"]["repair_superseded"] = greedy_repair(before)
         meta_path = ROOT / "results" / tag / "run_meta.json"
         if meta_path.exists():
-            # every invocation of minibench.run, including work later superseded by a prompt fix
+            # every invocation of minibench.run, including work later superseded by a prompt
+            # fix; the sessions of minibench.repair_rerun (kind "repair rerun") are counted apart
             runs = json.loads(meta_path.read_text())["runs"]
-            summary["models"][tag]["wall_seconds"] = sum(r["wall_seconds"] for r in runs)
+            summary["models"][tag]["wall_seconds"] = sum(
+                r["wall_seconds"] for r in runs if "kind" not in r
+            )
+            summary["models"][tag]["repair_rerun_wall_seconds"] = sum(
+                r["wall_seconds"] for r in runs if r.get("kind") == "repair rerun"
+            )
             summary["models"][tag]["runs"] = [
                 {
                     k: r.get(k)
                     for k in (
                         "date",
+                        "kind",
                         "jobs_done",
                         "wall_seconds",
                         "greedy",
