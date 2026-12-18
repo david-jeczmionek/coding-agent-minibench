@@ -24,8 +24,44 @@
      0.0,
      0.0
     ],
+    "repair": {
+     "feedback": [
+      "v2"
+     ],
+     "tasks_repaired": 22,
+     "examples_pass_after_repair": 0,
+     "hidden_fixed": 0,
+     "hidden_broken": 0,
+     "code_unchanged_every_round": 19,
+     "public_tests_passed_round0_last": [
+      4,
+      4
+     ],
+     "hidden_tests_passed_round0_last": [
+      136,
+      140
+     ]
+    },
     "hidden_tests_passed_pct": 41.6,
-    "tasks_failing_at_most_2_tests": 2
+    "tasks_failing_at_most_2_tests": 2,
+    "repair_superseded": {
+     "feedback": [
+      "v1"
+     ],
+     "tasks_repaired": 22,
+     "examples_pass_after_repair": 0,
+     "hidden_fixed": 0,
+     "hidden_broken": 0,
+     "code_unchanged_every_round": 20,
+     "public_tests_passed_round0_last": [
+      4,
+      4
+     ],
+     "hidden_tests_passed_round0_last": [
+      136,
+      140
+     ]
+    }
    },
    "samples_per_task": 5,
    "records_beyond_n": 0,
@@ -102,12 +138,14 @@
     "truncated_round0": 0,
     "truncated_any_round": 0,
     "max_completion_tokens": 754,
-    "completion_tokens_total": 61356
+    "completion_tokens_total": 61402
    },
    "wall_seconds": 2193,
+   "repair_rerun_wall_seconds": 420,
    "runs": [
     {
      "date": "2026-12-13 17:11",
+     "kind": null,
      "jobs_done": 29,
      "wall_seconds": 972,
      "greedy": null,
@@ -116,6 +154,7 @@
     },
     {
      "date": "2026-12-13 23:11",
+     "kind": null,
      "jobs_done": 5,
      "wall_seconds": 123,
      "greedy": true,
@@ -124,11 +163,21 @@
     },
     {
      "date": "2026-12-13 23:32",
+     "kind": null,
      "jobs_done": 145,
      "wall_seconds": 1098,
      "greedy": false,
      "samples_requested": 5,
      "hardware": "Apple M3 Pro, llama.cpp in Docker, 3 CPU threads, 4 parallel slots"
+    },
+    {
+     "date": "2026-12-18 00:08",
+     "kind": "repair rerun",
+     "jobs_done": 29,
+     "wall_seconds": 420,
+     "greedy": null,
+     "samples_requested": null,
+     "hardware": "Apple M3 Pro, llama.cpp in Docker, 6 CPU threads, 2 parallel slots, 8192-token context per slot"
     }
    ]
   },
@@ -155,8 +204,44 @@
      0.0,
      0.0
     ],
+    "repair": {
+     "feedback": [
+      "v2"
+     ],
+     "tasks_repaired": 25,
+     "examples_pass_after_repair": 0,
+     "hidden_fixed": 0,
+     "hidden_broken": 0,
+     "code_unchanged_every_round": 9,
+     "public_tests_passed_round0_last": [
+      7,
+      5
+     ],
+     "hidden_tests_passed_round0_last": [
+      170,
+      139
+     ]
+    },
     "hidden_tests_passed_pct": 40.6,
-    "tasks_failing_at_most_2_tests": 1
+    "tasks_failing_at_most_2_tests": 1,
+    "repair_superseded": {
+     "feedback": [
+      "v1"
+     ],
+     "tasks_repaired": 25,
+     "examples_pass_after_repair": 0,
+     "hidden_fixed": 0,
+     "hidden_broken": 0,
+     "code_unchanged_every_round": 9,
+     "public_tests_passed_round0_last": [
+      7,
+      6
+     ],
+     "hidden_tests_passed_round0_last": [
+      170,
+      171
+     ]
+    }
    },
    "samples_per_task": 3,
    "records_beyond_n": 0,
@@ -190,10 +275,11 @@
     "missing name": 1
    },
    "final_status": {
-    "wrong answer": 55,
+    "wrong answer": 54,
     "passed": 4,
-    "timeout": 3,
-    "exception": 46,
+    "timeout": 4,
+    "exception": 45,
+    "harness access": 1,
     "syntax error": 3,
     "error at import": 3,
     "import error": 1,
@@ -221,12 +307,14 @@
     "truncated_round0": 1,
     "truncated_any_round": 1,
     "max_completion_tokens": 1024,
-    "completion_tokens_total": 63129
+    "completion_tokens_total": 62782
    },
    "wall_seconds": 3625,
+   "repair_rerun_wall_seconds": 432,
    "runs": [
     {
      "date": "2026-12-14 00:11",
+     "kind": null,
      "jobs_done": 19,
      "wall_seconds": 2248,
      "greedy": true,
@@ -235,6 +323,7 @@
     },
     {
      "date": "2026-12-14 00:31",
+     "kind": null,
      "jobs_done": 72,
      "wall_seconds": 1071,
      "greedy": false,
@@ -243,11 +332,21 @@
     },
     {
      "date": "2026-12-14 01:40",
+     "kind": null,
      "jobs_done": 15,
      "wall_seconds": 306,
      "greedy": false,
      "samples_requested": 3,
      "hardware": "Apple M3 Pro, llama.cpp in Docker, 3 CPU threads, 4 parallel slots"
+    },
+    {
+     "date": "2026-12-18 00:38",
+     "kind": "repair rerun",
+     "jobs_done": 7,
+     "wall_seconds": 432,
+     "greedy": null,
+     "samples_requested": null,
+     "hardware": "Apple M3 Pro, llama.cpp in Docker, 6 CPU threads, parallel slots: 1, 8192 tokens each"
     }
    ]
   },
@@ -274,8 +373,44 @@
      0.0,
      0.0
     ],
+    "repair": {
+     "feedback": [
+      "v2"
+     ],
+     "tasks_repaired": 15,
+     "examples_pass_after_repair": 0,
+     "hidden_fixed": 0,
+     "hidden_broken": 0,
+     "code_unchanged_every_round": 12,
+     "public_tests_passed_round0_last": [
+      4,
+      4
+     ],
+     "hidden_tests_passed_round0_last": [
+      138,
+      147
+     ]
+    },
     "hidden_tests_passed_pct": 67.8,
-    "tasks_failing_at_most_2_tests": 6
+    "tasks_failing_at_most_2_tests": 6,
+    "repair_superseded": {
+     "feedback": [
+      "v1"
+     ],
+     "tasks_repaired": 15,
+     "examples_pass_after_repair": 0,
+     "hidden_fixed": 0,
+     "hidden_broken": 0,
+     "code_unchanged_every_round": 12,
+     "public_tests_passed_round0_last": [
+      4,
+      4
+     ],
+     "hidden_tests_passed_round0_last": [
+      138,
+      151
+     ]
+    }
    },
    "samples_per_task": 3,
    "records_beyond_n": 0,
@@ -342,12 +477,14 @@
     "truncated_round0": 0,
     "truncated_any_round": 0,
     "max_completion_tokens": 739,
-    "completion_tokens_total": 46061
+    "completion_tokens_total": 45977
    },
    "wall_seconds": 4566,
+   "repair_rerun_wall_seconds": 1198,
    "runs": [
     {
      "date": "2026-12-13 16:34",
+     "kind": null,
      "jobs_done": 29,
      "wall_seconds": 1991,
      "greedy": null,
@@ -356,6 +493,7 @@
     },
     {
      "date": "2026-12-14 00:47",
+     "kind": null,
      "jobs_done": 5,
      "wall_seconds": 248,
      "greedy": true,
@@ -364,11 +502,21 @@
     },
     {
      "date": "2026-12-14 01:35",
+     "kind": null,
      "jobs_done": 87,
      "wall_seconds": 2327,
      "greedy": false,
      "samples_requested": 3,
      "hardware": "Apple M3 Pro, llama.cpp in Docker, 3 CPU threads, 4 parallel slots"
+    },
+    {
+     "date": "2026-12-18 01:29",
+     "kind": "repair rerun",
+     "jobs_done": 15,
+     "wall_seconds": 1198,
+     "greedy": null,
+     "samples_requested": null,
+     "hardware": "Apple M3 Pro, llama.cpp in Docker, 6 CPU threads, parallel slots: 1, 8192 tokens each"
     }
    ]
   }
