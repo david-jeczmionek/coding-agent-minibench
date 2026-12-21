@@ -43,6 +43,15 @@
      ]
     },
     "hidden_tests_passed_pct": 41.6,
+    "hidden_tests_passed_ci95": [
+     32.7,
+     51.0
+    ],
+    "hidden_tests_above_stub_pct": 40.0,
+    "hidden_tests_above_stub_ci95": [
+     30.9,
+     49.8
+    ],
     "tasks_failing_at_most_2_tests": 2,
     "repair_superseded": {
      "feedback": [
@@ -91,6 +100,7 @@
    },
    "tasks_solved_by_any_sample": 2,
    "sampled_hidden_tests_passed_pct": 34.6,
+   "sampled_hidden_tests_above_stub_pct": 32.6,
    "single_shot_status": {
     "exception": 76,
     "wrong answer": 69,
@@ -223,6 +233,15 @@
      ]
     },
     "hidden_tests_passed_pct": 40.6,
+    "hidden_tests_passed_ci95": [
+     31.2,
+     50.0
+    ],
+    "hidden_tests_above_stub_pct": 37.3,
+    "hidden_tests_above_stub_ci95": [
+     28.1,
+     47.0
+    ],
     "tasks_failing_at_most_2_tests": 1,
     "repair_superseded": {
      "feedback": [
@@ -264,6 +283,7 @@
    },
    "tasks_solved_by_any_sample": 2,
    "sampled_hidden_tests_passed_pct": 32.6,
+   "sampled_hidden_tests_above_stub_pct": 30.2,
    "single_shot_status": {
     "wrong answer": 53,
     "passed": 4,
@@ -392,6 +412,15 @@
      ]
     },
     "hidden_tests_passed_pct": 67.8,
+    "hidden_tests_passed_ci95": [
+     55.9,
+     78.8
+    ],
+    "hidden_tests_above_stub_pct": 65.5,
+    "hidden_tests_above_stub_ci95": [
+     53.0,
+     77.1
+    ],
     "tasks_failing_at_most_2_tests": 6,
     "repair_superseded": {
      "feedback": [
@@ -433,6 +462,7 @@
    },
    "tasks_solved_by_any_sample": 6,
    "sampled_hidden_tests_passed_pct": 55.4,
+   "sampled_hidden_tests_above_stub_pct": 53.5,
    "single_shot_status": {
     "passed": 16,
     "wrong answer": 43,
@@ -760,6 +790,7 @@
    },
    "tasks_solved_by_any_sample": 1,
    "sampled_hidden_tests_passed_pct": 39.6,
+   "sampled_hidden_tests_above_stub_pct": 37.4,
    "single_shot_status": {
     "exception": 46,
     "wrong answer": 32,
@@ -824,6 +855,7 @@
    },
    "tasks_solved_by_any_sample": 2,
    "sampled_hidden_tests_passed_pct": 46.0,
+   "sampled_hidden_tests_above_stub_pct": 43.3,
    "single_shot_status": {
     "exception": 41,
     "wrong answer": 37,
@@ -890,6 +922,7 @@
    },
    "tasks_solved_by_any_sample": 7,
    "sampled_hidden_tests_passed_pct": 65.2,
+   "sampled_hidden_tests_above_stub_pct": 62.6,
    "single_shot_status": {
     "exception": 36,
     "wrong answer": 27,

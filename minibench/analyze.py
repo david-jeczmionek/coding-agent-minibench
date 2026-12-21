@@ -95,6 +95,22 @@ def _expected_tests() -> dict:
     return {t["id"]: t["hidden_tests"] for t in validation["tasks"]}
 
 
+def _stub_tests() -> dict:
+    """Per task, the most hidden tests that one of the three stubs with no task logic passes
+    (results/validation.json): the credit a run gets without any task logic."""
+    validation = json.loads((ROOT / "results" / "validation.json").read_text())
+    return {
+        t["id"]: max(s["tests_passed"] for s in t["stubs"].values()) for t in validation["tasks"]
+    }
+
+
+def above_stub(n_passed: int, n_tests: int, n_stub: int) -> float:
+    """Share of a task's hidden tests passed above its stub baseline: the tests passed beyond
+    the `n_stub` that a stub passes, out of the `n_tests - n_stub` it fails. 0 for a run that
+    passes no more tests than the stub (also one that passes fewer), 1 when all tests pass."""
+    return max(0, min(n_passed, n_tests) - n_stub) / max(1, n_tests - n_stub)
+
+
 def model_summary(records: list[dict], task_ids: list[str]) -> dict:
     """Pass rates, intervals and failure counts of one model over the tasks `task_ids`."""
     greedy, samples, n = _split(records, task_ids)
@@ -141,18 +157,25 @@ def model_summary(records: list[dict], task_ids: list[str]) -> dict:
         out["tasks_solved_by_any_sample"] = sum(
             any(r["single_shot_pass"] for r in samples[t]) for t in task_ids
         )
-    expected = _expected_tests()
+    expected, stub = _expected_tests(), _stub_tests()
     if gt and all(t in expected for t in gt):
         # partial credit: share of a task's hidden tests that the greedy round-0 code passes
         # (0 for code that never ran its tests: syntax error, timeout, crash, ...)
-        out["greedy"]["hidden_tests_passed_pct"] = round(
-            100
-            * sum(
-                min(1.0, greedy[t]["attempts"][0]["hidden"]["n_passed"] / expected[t]) for t in gt
-            )
-            / len(gt),
-            1,
+        shares = [
+            min(1.0, greedy[t]["attempts"][0]["hidden"]["n_passed"] / expected[t]) for t in gt
+        ]
+        out["greedy"]["hidden_tests_passed_pct"] = round(100 * sum(shares) / len(gt), 1)
+        out["greedy"]["hidden_tests_passed_ci95"] = _mean_ci(shares)["ci95"]
+        # the same above each task's stub baseline, which is not 0 on every task (the None stub
+        # passes 13 of the 20 hidden tests of m03_log_summary)
+        above = _mean_ci(
+            [
+                above_stub(greedy[t]["attempts"][0]["hidden"]["n_passed"], expected[t], stub[t])
+                for t in gt
+            ]
         )
+        out["greedy"]["hidden_tests_above_stub_pct"] = above["value"]
+        out["greedy"]["hidden_tests_above_stub_ci95"] = above["ci95"]
         out["greedy"]["tasks_failing_at_most_2_tests"] = sum(
             not greedy[t]["single_shot_pass"]
             and greedy[t]["attempts"][0]["hidden"]["n_passed"] >= expected[t] - 2
@@ -163,6 +186,16 @@ def model_summary(records: list[dict], task_ids: list[str]) -> dict:
             100
             * sum(
                 min(1.0, r["attempts"][0]["hidden"]["n_passed"] / expected[t])
+                for t in task_ids
+                for r in samples[t]
+            )
+            / (n * len(task_ids)),
+            1,
+        )
+        out["sampled_hidden_tests_above_stub_pct"] = round(
+            100
+            * sum(
+                above_stub(r["attempts"][0]["hidden"]["n_passed"], expected[t], stub[t])
                 for t in task_ids
                 for r in samples[t]
             )
@@ -553,26 +586,37 @@ def markdown(summary: dict) -> str:
         "Share of tasks whose hidden tests all pass, in %, "
         "with the 95 % bootstrap interval over tasks in brackets. "
         "n = temperature-0.8 samples per task (scored single-shot); "
-        "pass@k uses the unbiased estimator.",
+        "pass@k uses the unbiased estimator. "
+        "Hidden tests passed: the share of a task's hidden tests that the greedy round-0 code "
+        "passes, mean over tasks. Above the stub baseline: the same, counting only the tests "
+        "beyond the most that one of the three stubs with no task logic passes on that task "
+        "(results/validation.json), out of the tests that stub fails, and 0 for a task where the "
+        "code passes no more tests than the stub.",
         "",
         "| Model | tasks | greedy | greedy + repair | hidden tests passed, greedy "
-        "| n | pass@1 | pass@3 | pass@5 |",
-        "|---|---|---|---|---|---|---|---|---|",
+        "| above the stub baseline, greedy | n | pass@1 | pass@3 | pass@5 |",
+        "|---|---|---|---|---|---|---|---|---|---|",
     ]
 
     def cell(v):
         return f"{v['value']} ({v['ci95'][0]}-{v['ci95'][1]})" if v else "-"
 
+    def share_cell(g, key):
+        if f"{key}_ci95" not in g:
+            return g.get(f"{key}_pct", "-")
+        return cell({"value": g[f"{key}_pct"], "ci95": g[f"{key}_ci95"]})
+
     for tag, label in MODELS:
         s = summary["models"].get(tag)
         if not s:
-            lines.append(f"| {label} | not run | | | | | | | |")
+            lines.append(f"| {label} | not run | | | | | | | | |")
             continue
         g = s.get("greedy", {})
         lines.append(
             f"| {label} | {g.get('tasks', '-')} | {cell(g.get('single_shot'))} | "
             f"{cell(g.get('with_repair'))} | "
-            f"{g.get('hidden_tests_passed_pct', '-')} | {s['samples_per_task']} | "
+            f"{share_cell(g, 'hidden_tests_passed')} | "
+            f"{share_cell(g, 'hidden_tests_above_stub')} | {s['samples_per_task']} | "
             + " | ".join(cell(s.get("single_shot", {}).get(f"pass@{k}")) for k in (1, 3, 5))
             + " |"
         )
@@ -613,11 +657,12 @@ def markdown(summary: dict) -> str:
             "",
             "Sampled runs at both temperatures, scored single-shot: pass@k, pass@1 minus the "
             "greedy pass rate (points, paired bootstrap interval over tasks), tasks solved by at "
-            "least one sample, and the share of hidden tests passed (mean over runs).",
+            "least one sample, and the share of hidden tests passed (mean over runs), also above "
+            "the stub baseline.",
             "",
             "| Model | T | n | pass@1 | pass@3 | pass@1 - greedy | tasks solved by a sample "
-            "| hidden tests passed |",
-            "|---|---|---|---|---|---|---|---|",
+            "| hidden tests passed | above the stub baseline |",
+            "|---|---|---|---|---|---|---|---|---|",
         ]
         gap = summary.get("pass@1_minus_greedy_points", {})
         for tag, label in MODELS:
@@ -629,7 +674,8 @@ def markdown(summary: dict) -> str:
                         + " | ".join(cell(s["single_shot"].get(f"pass@{k}")) for k in (1, 3))
                         + (f" | {d[0]} ({d[1]} to {d[2]})" if d else " | -")
                         + f" | {s['tasks_solved_by_any_sample']} | "
-                        f"{s.get('sampled_hidden_tests_passed_pct', '-')} |"
+                        f"{s.get('sampled_hidden_tests_passed_pct', '-')} | "
+                        f"{s.get('sampled_hidden_tests_above_stub_pct', '-')} |"
                     )
     rf = summary.get("rule_following", {})
     tags = [t for t, _ in MODELS if t in rf]

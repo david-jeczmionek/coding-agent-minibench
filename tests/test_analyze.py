@@ -6,6 +6,7 @@ import pytest
 
 from minibench.analyze import (
     LOW_T,
+    above_stub,
     greedy_repair,
     markdown,
     model_summary,
@@ -54,6 +55,13 @@ def test_pass_at_k_and_repair_counts():
     assert s["single_shot"]["pass@5"]["value"] == 50.0
     assert "pass@10" not in s["single_shot"]
     assert s["repair"]["hidden_fixed"] == 2 and s["repair"]["hidden_broken"] == 0
+
+
+def test_above_stub_counts_only_the_tests_a_stub_fails():
+    assert above_stub(14, 20, 13) == pytest.approx(1 / 7)  # m03: the None stub passes 13 of 20
+    assert above_stub(20, 20, 13) == 1.0
+    assert above_stub(0, 20, 13) == 0.0  # fewer than the stub: no credit, not negative credit
+    assert above_stub(5, 10, 0) == 0.5  # no stub baseline: the raw share
 
 
 def test_uneven_samples_use_common_n():

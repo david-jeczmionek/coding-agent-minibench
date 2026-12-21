@@ -35,7 +35,8 @@ from .tasks import ADVERSARIAL_STUBS, ROOT, Task, load_tasks
 
 # The always-equal and raise-everything stubs may pass at most this share of a task's hidden
 # tests. The None stub only has to fail the task: "a malformed line gives None" is a fair test
-# that it passes.
+# that it passes (13 of the 20 hidden tests of m03_log_summary). minibench.analyze reports the
+# share of hidden tests passed above each task's stub baseline next to the raw share.
 STUB_MAX_SHARE = 0.2
 
 
