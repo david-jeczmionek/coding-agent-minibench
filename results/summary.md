@@ -8,6 +8,16 @@ Share of tasks whose hidden tests all pass, in %, with the 95 % bootstrap interv
 | Llama 3.2 3B | 29 | 3.4 (0.0-10.3) | 3.4 (0.0-10.3) | 40.6 (31.2-50.0) | 37.3 (28.1-47.0) | 3 | 3.4 (0.0-9.2) | 6.9 (0.0-17.2) | - |
 | Qwen2.5-Coder 7B | 29 | 24.1 (10.3-41.4) | 24.1 (10.3-41.4) | 67.8 (55.9-78.8) | 65.5 (53.0-77.1) | 3 | 10.3 (3.4-19.5) | 20.7 (6.9-37.9) | - |
 
+## Model differences
+
+For each pair of models, the larger minus the smaller, paired by task: points, with the 95 % paired bootstrap interval over tasks.
+
+| Models | greedy | hidden tests passed, greedy | pass@1, T = 0.8 | pass@1, T = 0.2 |
+|---|---|---|---|---|
+| Llama 3.2 3B - Qwen2.5-Coder 1.5B | 0.0 (-10.3 to 10.3) | -1.1 (-11.1 to 9.2) | 1.4 (-3.7 to 7.4) | 3.4 (-4.6 to 13.8) |
+| Qwen2.5-Coder 7B - Qwen2.5-Coder 1.5B | 20.7 (6.9 to 37.9) | 26.2 (14.8 to 37.2) | 8.3 (0.5 to 17.7) | 16.1 (5.7 to 28.7) |
+| Qwen2.5-Coder 7B - Llama 3.2 3B | 20.7 (6.9 to 37.9) | 27.3 (14.3 to 39.9) | 6.9 (2.3 to 12.6) | 12.6 (2.3 to 25.3) |
+
 ## Repair rounds (greedy)
 
 Tasks whose round-0 code fails the prompt's examples (the public tests) get up to two repair rounds. Feedback v1: test name and pytest's short message; v2: the failing test's code and pytest's full assert message. The v1 records are in superseded.jsonl.

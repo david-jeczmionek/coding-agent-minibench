@@ -10,10 +10,12 @@ from minibench.analyze import (
     greedy_repair,
     low_minus_main,
     markdown,
+    model_differences,
     model_summary,
     pass1_minus_greedy,
     passk_groups,
     rule_following,
+    task_values,
 )
 from minibench.tasks import RULE_KINDS, load_tasks
 
@@ -187,6 +189,23 @@ def test_low_minus_main_pairs_the_two_temperatures_by_task():
     assert low_minus_main(main, low[:2], ["a", "b"]) is None  # b has no sample at the low T
     same = low_minus_main(main, main, ["a", "b"])["pass@1"]
     assert same == [0.0, 0.0, 0.0] and str(same) == "[0.0, 0.0, 0.0]"  # no -0.0
+
+
+def test_model_differences_pair_the_models_by_task_larger_minus_smaller():
+    small = [record("a", "greedy", True, True), record("b", "greedy", False, False)]
+    small += [record("a", 0, False, False), record("b", 0, False, False)]
+    large = [record("a", "greedy", True, True), record("b", "greedy", True, True)]
+    large += [record("a", 0, True, True), record("b", 0, False, False)]
+    values = {
+        "qwen2.5-coder-7b": task_values(large, ["a", "b"], 0.8),
+        "qwen2.5-coder-1.5b": task_values(small, ["a", "b"], 0.8),
+    }
+    assert set(values["qwen2.5-coder-7b"]) == {"greedy", "pass@1_T=0.8"}  # no hidden counts
+    out = model_differences(values)
+    assert list(out) == ["qwen2.5-coder-7b minus qwen2.5-coder-1.5b"]
+    d = out["qwen2.5-coder-7b minus qwen2.5-coder-1.5b"]
+    assert d["greedy"][0] == 50.0 and d["pass@1_T=0.8"][0] == 50.0
+    assert all(low <= mean <= high for mean, low, high in d.values())
 
 
 def test_greedy_repair_counts_what_the_repair_rounds_changed():

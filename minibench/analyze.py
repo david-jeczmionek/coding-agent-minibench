@@ -319,6 +319,43 @@ def low_minus_main(main_records: list[dict], low_records: list[dict], task_ids: 
     return out
 
 
+def task_values(records: list[dict], task_ids: list[str], temperature: float) -> dict:
+    """Per task, the values that model_differences compares, each only if every task has it:
+    greedy solved (0 or 1), the share of hidden tests that the greedy round-0 code passes, and
+    pass@1 of the samples (taken at `temperature`)."""
+    greedy, samples, n = _split(records, task_ids)
+    out = {}
+    if all(t in greedy for t in task_ids):
+        out["greedy"] = [float(greedy[t]["single_shot_pass"]) for t in task_ids]
+        expected = _expected_tests()
+        if all(t in expected for t in task_ids):
+            out["greedy_hidden_tests_passed"] = [
+                min(1.0, greedy[t]["attempts"][0]["hidden"]["n_passed"] / expected[t])
+                for t in task_ids
+            ]
+    if n > 0:
+        out[f"pass@1_T={temperature}"] = [
+            pass_at_k(n, sum(r["single_shot_pass"] for r in samples[t]), 1) for t in task_ids
+        ]
+    return out
+
+
+def model_differences(values: dict) -> dict:
+    """For each pair of models in MODELS order, the later (larger) one minus the earlier one,
+    paired by task, in points as (mean, low, high) of a paired bootstrap over tasks, for every
+    value of task_values that both have. `values`: {tag: task_values(...)}."""
+    tags = [t for t, _ in MODELS if t in values]
+    out = {}
+    for i, a in enumerate(tags):
+        for b in tags[i + 1 :]:
+            out[f"{b} minus {a}"] = {
+                key: _points(paired_bootstrap_diff(values[a][key], values[b][key]))
+                for key in values[a]
+                if key in values[b]
+            }
+    return out
+
+
 # Statuses of a run in which every hidden test ran to an outcome (no syntax error, import failure,
 # time limit, crash or harness access), so a failed test is a rule the code got wrong.
 ALL_TESTS_RAN = ("passed", "wrong answer", "no error raised", "exception")
@@ -753,6 +790,34 @@ def markdown(summary: dict) -> str:
             + " | ".join(cell(s.get("single_shot", {}).get(f"pass@{k}")) for k in (1, 3, 5))
             + " |"
         )
+    differences = summary.get("model_differences_points", {})
+    if differences:
+        columns = [
+            ("greedy", "greedy"),
+            ("greedy_hidden_tests_passed", "hidden tests passed, greedy"),
+            (f"pass@1_T={TEMPERATURE}", f"pass@1, T = {TEMPERATURE}"),
+            (f"pass@1_T={LOW_T}", f"pass@1, T = {LOW_T}"),
+        ]
+        names = dict(MODELS)
+        lines += [
+            "",
+            "## Model differences",
+            "",
+            "For each pair of models, the larger minus the smaller, paired by task: points, with "
+            "the 95 % paired bootstrap interval over tasks.",
+            "",
+            "| Models | " + " | ".join(label for _, label in columns) + " |",
+            "|---|" + "---|" * len(columns),
+        ]
+        for pair, d in differences.items():
+            b, a = pair.split(" minus ")
+            lines.append(
+                f"| {names.get(b, b)} - {names.get(a, a)} | "
+                + " | ".join(
+                    f"{d[k][0]} ({d[k][1]} to {d[k][2]})" if k in d else "-" for k, _ in columns
+                )
+                + " |"
+            )
     repairs = [
         (label, g[key])
         for tag, label in MODELS
@@ -892,11 +957,13 @@ def main() -> None:
         "low_temperature": {},
         "pass@1_minus_greedy_points": {},
         TEMPERATURE_GAP: {},
+        "model_differences_points": {},
         "rule_following": {},
         "per_task": [],
     }
     current = {t.id: prompt_sha(t) for t in tasks}
     per_model = {}
+    values = {}  # per-task values for model_differences
     for tag, _ in MODELS:
         recs = load(tag, current)
         if not recs:
@@ -943,6 +1010,9 @@ def main() -> None:
         low = load(f"{tag}-t{LOW_T}", current)
         if low and _split(low, ids)[2] > 0:  # at least one sample of every task
             summary["low_temperature"][tag] = {"temperature": LOW_T, **model_summary(low, ids)}
+        values[tag] = task_values(recs, ids, TEMPERATURE)
+        if low:
+            values[tag].update(task_values(low, ids, LOW_T))
         gaps = {f"T={TEMPERATURE}": pass1_minus_greedy(recs, recs, ids)}
         if low and _split(low, ids)[2] > 0:
             gaps[f"T={LOW_T}"] = pass1_minus_greedy(recs, low, ids)
@@ -952,6 +1022,7 @@ def main() -> None:
         summary["pass@1_minus_greedy_points"][tag] = {k: v for k, v in gaps.items() if v}
         summary["by_category"][tag] = by_group(recs, tasks, "category", CATEGORIES)
         summary["by_difficulty"][tag] = by_group(recs, tasks, "difficulty", DIFFICULTIES)
+    summary["model_differences_points"] = model_differences(values)
     for t in tasks:
         row = {"task": t.id, "category": t.category, "difficulty": t.difficulty}
         for tag, recs in per_model.items():

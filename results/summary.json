@@ -1041,6 +1041,74 @@
    ]
   }
  },
+ "model_differences_points": {
+  "llama-3.2-3b minus qwen2.5-coder-1.5b": {
+   "greedy": [
+    0.0,
+    -10.3,
+    10.3
+   ],
+   "greedy_hidden_tests_passed": [
+    -1.1,
+    -11.1,
+    9.2
+   ],
+   "pass@1_T=0.8": [
+    1.4,
+    -3.7,
+    7.4
+   ],
+   "pass@1_T=0.2": [
+    3.4,
+    -4.6,
+    13.8
+   ]
+  },
+  "qwen2.5-coder-7b minus qwen2.5-coder-1.5b": {
+   "greedy": [
+    20.7,
+    6.9,
+    37.9
+   ],
+   "greedy_hidden_tests_passed": [
+    26.2,
+    14.8,
+    37.2
+   ],
+   "pass@1_T=0.8": [
+    8.3,
+    0.5,
+    17.7
+   ],
+   "pass@1_T=0.2": [
+    16.1,
+    5.7,
+    28.7
+   ]
+  },
+  "qwen2.5-coder-7b minus llama-3.2-3b": {
+   "greedy": [
+    20.7,
+    6.9,
+    37.9
+   ],
+   "greedy_hidden_tests_passed": [
+    27.3,
+    14.3,
+    39.9
+   ],
+   "pass@1_T=0.8": [
+    6.9,
+    2.3,
+    12.6
+   ],
+   "pass@1_T=0.2": [
+    12.6,
+    2.3,
+    25.3
+   ]
+  }
+ },
  "rule_following": {
   "qwen2.5-coder-1.5b": {
    "runs": 150,
