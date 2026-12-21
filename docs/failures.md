@@ -1,6 +1,6 @@
 # Failures read by hand
 
-Four failures of Qwen2.5-Coder 7B (greedy, round 0), then the rules that every model misses.
+Four failures of Qwen2.5-Coder 7B (greedy, round 0), then the rules that every model misses in the greedy runs.
 
 ## Four failures
 
@@ -11,4 +11,4 @@ Four failures of Qwen2.5-Coder 7B (greedy, round 0), then the rules that every m
 
 ## Systematic misses
 
-Some rules are missed by every model. `b03_fix_merge_config`: all three return a result that shares nested dicts with the inputs. `d03_bimap`: all three mishandle a duplicate value (the map must reject it and stay unchanged). `b02_fix_flatten`: both Qwen models recurse and hit `RecursionError` (the 7B only on the 10,000-level test, the 1.5B on 5 of the 10 tests, both prompt examples among them), Llama times out. Exact decimal rounding (`n03_round_to_step`, `c02_money`) fails for all three models.
+Some rules are missed by every model in the greedy runs. `b03_fix_merge_config`: all three return a result that shares nested dicts with the inputs. `d03_bimap`: all three mishandle a duplicate value (the map must reject it and stay unchanged). `b02_fix_flatten`: both Qwen models recurse and hit `RecursionError` (the 7B only on the 10,000-level test, the 1.5B on 5 of the 10 tests, both prompt examples among them), Llama times out. Exact decimal rounding (`n03_round_to_step`, `c02_money`) fails for all three models. Sampling gets the 7B past two of these: one sample at T = 0.8 solves `b03_fix_merge_config`, and all three samples at T = 0.2 solve `n03_round_to_step`.
