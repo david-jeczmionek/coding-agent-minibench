@@ -1,4 +1,5 @@
-"""The generate-test-repair loop, prompt versioning and job planning, with a fake model (no server needed)."""
+"""The generate-test-repair loop, prompt versioning and job planning, with a fake model (no
+server needed)."""
 
 import dataclasses
 
