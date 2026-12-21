@@ -107,7 +107,7 @@ def stub_for(reference: str) -> str:
     A task whose hidden tests this stub passes would not measure anything."""
     tree = ast.parse(reference)
     for node in ast.walk(tree):
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+        if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef):
             node.body = [ast.Return(value=ast.Constant(value=None))]
     return ast.unparse(tree) + "\n"
 
@@ -135,7 +135,7 @@ class _Everything(
 def _stub_with(reference: str, header: str, body: str, init_body: str) -> str:
     tree = ast.parse(reference)
     for node in ast.walk(tree):
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+        if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef):
             node.body = ast.parse(init_body if node.name == "__init__" else body).body
     return header.lstrip() + "\n\n" + ast.unparse(tree) + "\n"
 
