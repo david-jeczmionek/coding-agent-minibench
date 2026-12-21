@@ -324,20 +324,54 @@ def low_minus_main(main_records: list[dict], low_records: list[dict], task_ids: 
 ALL_TESTS_RAN = ("passed", "wrong answer", "no error raised", "exception")
 
 
+# The rule kind that the per-task view compares every other kind with: every task has one.
+BASE_KIND = "main behaviour"
+
+
 def rule_following(records: list[dict], tasks) -> dict:
     """Per rule kind (tasks/<id>/task.json, test_rules): of the hidden test functions of that
     kind, the share that pass in every case, over the single-shot (round-0) runs in which all
-    tests ran. A test function counts as passed when no stored failed test has its name."""
+    tests ran. A test function counts as passed when no stored failed test has its name.
+
+    The pooled share gives more weight to tasks with more tests of a kind and more counted runs.
+    per_task weights every task the same: for each task, the share of its tests of the kind that
+    pass, averaged over the task's counted runs; then the mean over the tasks that have tests of
+    that kind, with a bootstrap interval over those tasks, and the difference from BASE_KIND
+    within the same tasks (paired bootstrap)."""
     by_id = {t.id: t for t in tasks}
     checks: Counter = Counter()
     passed: Counter = Counter()
+    per_run: dict = defaultdict(lambda: defaultdict(list))  # kind -> task -> share per run
     runs = [r for r in records if r["single_shot_status"] in ALL_TESTS_RAN]
     for r in runs:
         task = by_id[r["task"]]
         failed = {t["test"].split("[")[0] for t in r["attempts"][0]["hidden"]["failed_tests"]}
+        ok_by_kind = defaultdict(list)
         for test, kind in task.test_rules:
             checks[kind] += 1
             passed[kind] += test not in failed
+            ok_by_kind[kind].append(test not in failed)
+        for kind, ok in ok_by_kind.items():
+            per_run[kind][task.id].append(sum(ok) / len(ok))
+    # per task, in the order of `tasks`, so the bootstrap does not depend on the order of runs
+    task_mean = {
+        k: {
+            t.id: sum(per_run[k][t.id]) / len(per_run[k][t.id]) for t in tasks if t.id in per_run[k]
+        }
+        for k in RULE_KINDS
+    }
+    per_task = {}
+    for k in RULE_KINDS:
+        if not task_mean[k]:
+            continue
+        per_task[k] = {"tasks": len(task_mean[k]), **_mean_ci(list(task_mean[k].values()))}
+        both = [t for t in task_mean[k] if t in task_mean[BASE_KIND]]
+        if k != BASE_KIND and both:
+            base = [task_mean[BASE_KIND][t] for t in both]
+            per_task[k]["minus_main_behaviour_points"] = _points(
+                paired_bootstrap_diff(base, [task_mean[k][t] for t in both])
+            )
+            per_task[k]["tasks_with_main_behaviour"] = len(both)
     return {
         "runs": len(runs),
         "runs_excluded": len(records) - len(runs),
@@ -350,6 +384,7 @@ def rule_following(records: list[dict], tasks) -> dict:
             for k in RULE_KINDS
             if checks[k]
         },
+        "per_task": per_task,
     }
 
 
@@ -618,6 +653,65 @@ def plot_failures(summary: dict) -> Path:
     return out
 
 
+def rule_kinds_per_task(rf: dict, tags: list[str]) -> list[str]:
+    """The Markdown tables of the per-task view of rule following (rule_following, per_task)."""
+    per_task = {t: rf[t].get("per_task", {}) for t in tags}
+    kinds = [k for k in RULE_KINDS if any(k in per_task[t] for t in tags)]
+    if not kinds:
+        return []
+
+    def tasks_cell(kind: str, key: str) -> str:
+        counts = [str(per_task[t].get(kind, {}).get(key, "-")) for t in tags]
+        return counts[0] if len(set(counts)) == 1 else " / ".join(counts)
+
+    header = "| Rule kind | tasks | " + " | ".join(dict(MODELS)[t] for t in tags) + " |"
+    rule = "|---|---|" + "---|" * len(tags)
+    lines = [
+        "",
+        "Per task: for each task, the share of its test functions of that kind that pass in every "
+        "case, averaged over the task's runs counted above; then the mean over the tasks that "
+        "have tests of that kind, with the 95 % bootstrap interval over those tasks. Every task "
+        "counts once, whatever its number of tests and runs.",
+        "",
+        header,
+        rule,
+    ]
+    for kind in kinds:
+        cells = [per_task[t].get(kind) for t in tags]
+        lines.append(
+            f"| {kind} | {tasks_cell(kind, 'tasks')} | "
+            + " | ".join(cell_ci(c) for c in cells)
+            + " |"
+        )
+    diff_kinds = [
+        k
+        for k in kinds
+        if any("minus_main_behaviour_points" in per_task[t].get(k, {}) for t in tags)
+    ]
+    if diff_kinds:
+        lines += [
+            "",
+            f"Per task, minus {BASE_KIND} in the same task: points, with the 95 % paired "
+            "bootstrap interval over the tasks that have both kinds.",
+            "",
+            header,
+            rule,
+        ]
+        for kind in diff_kinds:
+            cells = [per_task[t].get(kind, {}).get("minus_main_behaviour_points") for t in tags]
+            lines.append(
+                f"| {kind} | {tasks_cell(kind, 'tasks_with_main_behaviour')} | "
+                + " | ".join(f"{d[0]} ({d[1]} to {d[2]})" if d else "-" for d in cells)
+                + " |"
+            )
+    return lines
+
+
+def cell_ci(v: dict | None) -> str:
+    """A share with its interval, as "value (low-high)", or "-"."""
+    return f"{v['value']} ({v['ci95'][0]}-{v['ci95'][1]})" if v else "-"
+
+
 def markdown(summary: dict) -> str:
     """Render `summary` as the Markdown results tables."""
     lines = [
@@ -638,8 +732,7 @@ def markdown(summary: dict) -> str:
         "|---|---|---|---|---|---|---|---|---|---|",
     ]
 
-    def cell(v):
-        return f"{v['value']} ({v['ci95'][0]}-{v['ci95'][1]})" if v else "-"
+    cell = cell_ci
 
     def share_cell(g, key):
         if f"{key}_ci95" not in g:
@@ -768,6 +861,7 @@ def markdown(summary: dict) -> str:
             + " | ".join(f"{rf[t]['runs']} ({rf[t]['runs_excluded']})" for t in tags)
             + " |"
         )
+        lines += rule_kinds_per_task(rf, tags)
     lines += [
         "",
         "## Per task",

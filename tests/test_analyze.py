@@ -108,6 +108,44 @@ def test_rule_following_counts_test_functions_and_skips_runs_that_did_not_run_ev
     assert list(out["by_kind"]) == [k for k in RULE_KINDS if k in out["by_kind"]]
 
 
+def test_rule_following_per_task_weights_every_task_the_same():
+    base = load_tasks()[0]
+    big = dataclasses.replace(
+        base,
+        id="big",
+        test_rules=tuple((f"test_bad{i}", "invalid input") for i in range(4))
+        + (("test_main", "main behaviour"),),
+    )
+    small = dataclasses.replace(
+        base,
+        id="small",
+        test_rules=(("test_bad", "invalid input"), ("test_main", "main behaviour")),
+    )
+
+    def run(task, failed):
+        failed_tests = [{"test": name} for name in failed]
+        return {
+            "task": task,
+            "single_shot_status": "wrong answer",
+            "attempts": [{"hidden": {"failed_tests": failed_tests}}],
+        }
+
+    runs = [run("big", ["test_main"])] * 3  # 4 of 4 invalid-input tests pass, in 3 runs
+    runs += [run("small", ["test_bad"])]  # 0 of 1, in 1 run
+    out = rule_following(runs, [big, small])
+    assert out["by_kind"]["invalid input"]["pct"] == 92.3  # pooled: 12 of 13 checks
+    per_task = out["per_task"]
+    assert per_task["invalid input"]["tasks"] == 2
+    assert per_task["invalid input"]["value"] == 50.0  # (1 + 0) / 2
+    assert per_task["main behaviour"]["value"] == 50.0  # big: 0, small: 1
+    assert "minus_main_behaviour_points" not in per_task["main behaviour"]
+    mean, low, high = per_task["invalid input"]["minus_main_behaviour_points"]
+    assert mean == 0.0 and low <= mean <= high  # big: 1 - 0; small: 0 - 1
+    assert per_task["invalid input"]["tasks_with_main_behaviour"] == 2
+    md = markdown({"models": {}, "per_task": [], "rule_following": {"qwen2.5-coder-7b": out}})
+    assert "| invalid input | 2 | 50.0 (" in md and "| invalid input | 2 | 0.0 (" in md
+
+
 def test_passk_groups_drop_repair_when_it_changed_nothing_and_add_the_low_temperature():
     value = {"value": 10.0, "ci95": [0.0, 20.0]}
     greedy = {"single_shot": value, "with_repair": value}

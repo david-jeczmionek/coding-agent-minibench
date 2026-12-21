@@ -57,6 +57,29 @@ Share of hidden test functions that pass in every case, by the kind of prompt ru
 | scale | 14.9 (10/67) | 14.6 (7/48) | 44.0 (22/50) |
 | runs (left out) | 150 (24) | 104 (12) | 110 (6) |
 
+Per task: for each task, the share of its test functions of that kind that pass in every case, averaged over the task's runs counted above; then the mean over the tasks that have tests of that kind, with the 95 % bootstrap interval over those tasks. Every task counts once, whatever its number of tests and runs.
+
+| Rule kind | tasks | Qwen2.5-Coder 1.5B | Llama 3.2 3B | Qwen2.5-Coder 7B |
+|---|---|---|---|---|
+| example | 29 | 23.1 (13.5-33.7) | 19.1 (10.2-29.5) | 41.7 (29.2-54.7) |
+| main behaviour | 29 | 21.8 (12.0-32.8) | 12.8 (4.7-22.9) | 45.9 (33.8-58.3) |
+| edge case | 23 | 33.3 (23.4-43.7) | 25.6 (16.4-36.2) | 57.3 (44.2-70.3) |
+| invalid input | 23 | 42.6 (30.1-55.8) | 53.3 (39.5-66.8) | 66.7 (52.5-79.7) |
+| no mutation | 12 | 43.8 (24.9-62.8) | 41.1 (23.6-60.6) | 64.8 (42.9-84.2) |
+| types and precision | 10 | 31.7 (15.0-50.0) | 36.7 (19.2-56.7) | 53.3 (26.7-80.0) |
+| scale | 11 | 14.2 (4.8-24.8) | 12.9 (0.0-28.8) | 40.2 (21.2-59.8) |
+
+Per task, minus main behaviour in the same task: points, with the 95 % paired bootstrap interval over the tasks that have both kinds.
+
+| Rule kind | tasks | Qwen2.5-Coder 1.5B | Llama 3.2 3B | Qwen2.5-Coder 7B |
+|---|---|---|---|---|
+| example | 29 | 1.3 (-6.7 to 9.1) | 6.4 (-1.1 to 13.8) | -4.2 (-14.4 to 4.9) |
+| edge case | 23 | 9.3 (-1.8 to 20.1) | 12.8 (5.2 to 20.5) | 8.1 (-1.8 to 17.8) |
+| invalid input | 23 | 23.7 (11.0 to 35.5) | 44.2 (31.3 to 57.4) | 26.9 (10.8 to 43.6) |
+| no mutation | 12 | 21.5 (6.8 to 37.0) | 29.6 (6.9 to 52.7) | 8.6 (-17.5 to 33.4) |
+| types and precision | 10 | 16.7 (2.5 to 32.5) | 35.8 (17.5 to 55.8) | 25.6 (1.4 to 50.7) |
+| scale | 11 | -4.8 (-15.8 to 5.7) | 0.9 (-10.2 to 13.6) | -10.5 (-33.8 to 10.2) |
+
 ## Per task
 
 Greedy single-shot status; in brackets, how many of the n samples passed.
