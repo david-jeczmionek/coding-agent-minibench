@@ -8,6 +8,7 @@ from minibench.analyze import (
     LOW_T,
     above_stub,
     greedy_repair,
+    low_minus_main,
     markdown,
     model_summary,
     pass1_minus_greedy,
@@ -134,6 +135,20 @@ def test_pass1_minus_greedy_pairs_tasks():
     mean, low, high = pass1_minus_greedy(greedy, sampled, ["a", "b"])
     assert mean == -25.0 and low <= mean <= high  # task a: 0.5 - 1; task b: 0 - 0
     assert pass1_minus_greedy(greedy, sampled[:2], ["a", "b"]) is None  # b has no sample
+
+
+def test_low_minus_main_pairs_the_two_temperatures_by_task():
+    main = [record("a", i, i == 0, i == 0) for i in range(4)]  # a: 1 of 4
+    main += [record("b", i, False, False) for i in range(4)]  # b: 0 of 4
+    low = [record("a", i, True, True) for i in range(2)]  # a: 2 of 2
+    low += [record("b", i, False, False) for i in range(2)]  # b: 0 of 2
+    out = low_minus_main(main, low, ["a", "b"])
+    mean, lo, hi = out["pass@1"]
+    assert mean == 37.5 and lo <= mean <= hi  # task a: 1 - 0.25; task b: 0 - 0
+    assert "hidden_tests_passed" not in out  # synthetic tasks: no hidden test counts
+    assert low_minus_main(main, low[:2], ["a", "b"]) is None  # b has no sample at the low T
+    same = low_minus_main(main, main, ["a", "b"])["pass@1"]
+    assert same == [0.0, 0.0, 0.0] and str(same) == "[0.0, 0.0, 0.0]"  # no -0.0
 
 
 def test_greedy_repair_counts_what_the_repair_rounds_changed():

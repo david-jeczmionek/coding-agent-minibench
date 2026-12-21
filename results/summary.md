@@ -34,6 +34,14 @@ Sampled runs at both temperatures, scored single-shot: pass@k, pass@1 minus the 
 | Qwen2.5-Coder 7B | 0.8 | 3 | 10.3 (3.4-19.5) | 20.7 (6.9-37.9) | -13.8 (-27.6 to -1.1) | 6 | 55.4 | 53.5 |
 | Qwen2.5-Coder 7B | 0.2 | 3 | 18.4 (6.9-32.2) | 24.1 (10.3-41.4) | -5.7 (-18.4 to 6.9) | 7 | 65.2 | 62.6 |
 
+T = 0.2 minus T = 0.8, paired by task, in points with the 95 % paired bootstrap interval over tasks: pass@1, and the share of hidden tests passed (mean over a task's samples).
+
+| Model | pass@1 | hidden tests passed |
+|---|---|---|
+| Qwen2.5-Coder 1.5B | 0.2 (-4.1 to 4.8) | 5.0 (-0.7 to 11.1) |
+| Llama 3.2 3B | 2.3 (-2.3 to 8.0) | 13.4 (7.4 to 19.8) |
+| Qwen2.5-Coder 7B | 8.0 (0.0 to 17.2) | 9.7 (1.8 to 18.3) |
+
 ## Rule following
 
 Share of hidden test functions that pass in every case, by the kind of prompt rule they check (task.json, test_rules), over the single-shot runs (greedy and the n samples) in which every test ran.

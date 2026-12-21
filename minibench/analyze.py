@@ -279,6 +279,46 @@ def pass1_minus_greedy(greedy_records: list[dict], sampled: list[dict], task_ids
     return [round(100 * d, 1) for d in paired_bootstrap_diff(g, p1)]
 
 
+# summary.json key of the paired comparison of the two sets of samples
+TEMPERATURE_GAP = f"T={LOW_T}_minus_T={TEMPERATURE}_points"
+
+
+def _points(diff) -> list[float]:
+    """(mean, low, high) of a difference of shares, in points (no -0.0)."""
+    return [round(100 * d, 1) + 0.0 for d in diff]
+
+
+def low_minus_main(main_records: list[dict], low_records: list[dict], task_ids: list[str]):
+    """The samples at LOW_T minus the samples at TEMPERATURE, paired by task, in points as (mean,
+    low, high) of a paired bootstrap over tasks: pass@1, and the share of hidden tests passed
+    (mean over a task's samples) when results/validation.json has every task. None unless both
+    sets have a sample of every task."""
+    _, main, n = _split(main_records, task_ids)
+    _, low, n_low = _split(low_records, task_ids)
+    if n == 0 or n_low == 0:
+        return None
+
+    def p1(samples, n):
+        return [pass_at_k(n, sum(r["single_shot_pass"] for r in samples[t]), 1) for t in task_ids]
+
+    out = {"pass@1": _points(paired_bootstrap_diff(p1(main, n), p1(low, n_low)))}
+    expected = _expected_tests()
+    if all(t in expected for t in task_ids):
+
+        def hidden(samples):
+            return [
+                sum(
+                    min(1.0, r["attempts"][0]["hidden"]["n_passed"] / expected[t])
+                    for r in samples[t]
+                )
+                / len(samples[t])
+                for t in task_ids
+            ]
+
+        out["hidden_tests_passed"] = _points(paired_bootstrap_diff(hidden(main), hidden(low)))
+    return out
+
+
 # Statuses of a run in which every hidden test ran to an outcome (no syntax error, import failure,
 # time limit, crash or harness access), so a failed test is a rule the code got wrong.
 ALL_TESTS_RAN = ("passed", "wrong answer", "no error raised", "exception")
@@ -677,6 +717,28 @@ def markdown(summary: dict) -> str:
                         f"{s.get('sampled_hidden_tests_passed_pct', '-')} | "
                         f"{s.get('sampled_hidden_tests_above_stub_pct', '-')} |"
                     )
+        temperature_gap = summary.get(TEMPERATURE_GAP, {})
+        if temperature_gap:
+            lines += [
+                "",
+                f"T = {LOW_T} minus T = {TEMPERATURE}, paired by task, in points with the 95 % "
+                "paired bootstrap interval over tasks: pass@1, and the share of hidden tests "
+                "passed (mean over a task's samples).",
+                "",
+                "| Model | pass@1 | hidden tests passed |",
+                "|---|---|---|",
+            ]
+            for tag, label in MODELS:
+                d = temperature_gap.get(tag)
+                if d:
+                    lines.append(
+                        f"| {label} | "
+                        + " | ".join(
+                            f"{v[0]} ({v[1]} to {v[2]})" if v else "-"
+                            for v in (d.get("pass@1"), d.get("hidden_tests_passed"))
+                        )
+                        + " |"
+                    )
     rf = summary.get("rule_following", {})
     tags = [t for t, _ in MODELS if t in rf]
     if tags:
@@ -735,6 +797,7 @@ def main() -> None:
         "by_difficulty": {},
         "low_temperature": {},
         "pass@1_minus_greedy_points": {},
+        TEMPERATURE_GAP: {},
         "rule_following": {},
         "per_task": [],
     }
@@ -789,6 +852,9 @@ def main() -> None:
         gaps = {f"T={TEMPERATURE}": pass1_minus_greedy(recs, recs, ids)}
         if low and _split(low, ids)[2] > 0:
             gaps[f"T={LOW_T}"] = pass1_minus_greedy(recs, low, ids)
+            temperature_gap = low_minus_main(recs, low, ids)
+            if temperature_gap:
+                summary[TEMPERATURE_GAP][tag] = temperature_gap
         summary["pass@1_minus_greedy_points"][tag] = {k: v for k, v in gaps.items() if v}
         summary["by_category"][tag] = by_group(recs, tasks, "category", CATEGORIES)
         summary["by_difficulty"][tag] = by_group(recs, tasks, "difficulty", DIFFICULTIES)

@@ -1003,6 +1003,44 @@
    ]
   }
  },
+ "T=0.2_minus_T=0.8_points": {
+  "qwen2.5-coder-1.5b": {
+   "pass@1": [
+    0.2,
+    -4.1,
+    4.8
+   ],
+   "hidden_tests_passed": [
+    5.0,
+    -0.7,
+    11.1
+   ]
+  },
+  "llama-3.2-3b": {
+   "pass@1": [
+    2.3,
+    -2.3,
+    8.0
+   ],
+   "hidden_tests_passed": [
+    13.4,
+    7.4,
+    19.8
+   ]
+  },
+  "qwen2.5-coder-7b": {
+   "pass@1": [
+    8.0,
+    0.0,
+    17.2
+   ],
+   "hidden_tests_passed": [
+    9.7,
+    1.8,
+    18.3
+   ]
+  }
+ },
  "rule_following": {
   "qwen2.5-coder-1.5b": {
    "runs": 150,
