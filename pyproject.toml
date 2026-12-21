@@ -1,7 +1,7 @@
 [project]
 name = "coding-agent-minibench"
 version = "0.1.0"
-description = "A small, original benchmark for code-generating models with a sandboxed harness and repair rounds"
+description = "Single-file Python code generation benchmark with up to two test-feedback repair rounds; no tools, no repository navigation ('agent' means only this generate-test-repair loop)"
 requires-python = ">=3.11"
 # Exact pins for the whole dependency tree are in requirements.txt.
 dependencies = ["httpx==0.29.0", "matplotlib==3.11.2", "pytest==9.2.0"]

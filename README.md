@@ -2,10 +2,16 @@
 
 [![CI](https://github.com/david-jeczmionek/coding-agent-minibench/actions/workflows/ci.yml/badge.svg)](https://github.com/david-jeczmionek/coding-agent-minibench/actions/workflows/ci.yml)
 
-A small benchmark for code-writing models that run on a laptop CPU: 29 original Python tasks
-with 490 hidden pytest tests, a harness for any OpenAI-compatible endpoint, and a sandbox that
-records why each attempt fails. Three 4-bit (Q4_K_M) models were run through llama.cpp on an
-Apple M3 Pro.
+A small benchmark of **single-file code generation** for models that run on a laptop CPU. The
+model gets one task prompt and replies with one Python module. In the greedy run, if that module
+fails the tests built from the prompt's own examples, the model sees the failures and answers
+again, for up to two repair rounds; the sampled runs are scored on the first reply. The model
+calls no tools, navigates no repository and plans no steps: "agent" in the name refers only to
+this generate-test-repair loop.
+
+It has 29 original Python tasks with 490 hidden pytest tests, a harness for any
+OpenAI-compatible endpoint, and a sandbox that records why each attempt fails. Three 4-bit
+(Q4_K_M) models were run through llama.cpp on an Apple M3 Pro.
 
 - **Few tasks are solved completely.** Qwen2.5-Coder 7B solves 7 of 29 with greedy decoding
   (24%); the 1.5B model and Llama 3.2 3B one each. Partial credit separates them more: 67.8% of
@@ -190,9 +196,9 @@ on decoding speed.
   relied on the hole.
 - **The harness has its own tests.** `python -m pytest -q -m "not slow"` (the CI set) covers
   pass@k against brute force, the bootstrap, code extraction, the streaming cut-off, every
-  sandbox failure class and the three grading exploits, the agent loop with a fake model, failed
-  jobs and the Makefile loops, prompt versioning, offline re-scoring, the rule tags and the
-  aggregation. `python -m pytest -q -m slow` adds two checks against a running model server
+  sandbox failure class and the three grading exploits, the generate-test-repair loop with a
+  fake model, failed jobs and the Makefile loops, prompt versioning, offline re-scoring, the rule
+  tags and the aggregation. `python -m pytest -q -m slow` adds two checks against a running model server
   (chat template, end of turn).
 - **The stored outputs were audited** for harness faults before more compute was spent: code
   extraction, the early stop, the context limit, failed requests and the prompts against their

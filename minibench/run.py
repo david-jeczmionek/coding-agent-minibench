@@ -4,7 +4,7 @@
     python -m minibench.run --tag qwen2.5-coder-1.5b --samples 5   # rerun: resumes, skips done jobs
 
 For every task: one greedy run (temperature 0) and `samples` runs at --temperature (0.8 unless
-given; top-p 0.95, a different seed each). Each run is an agent loop:
+given; top-p 0.95, a different seed each). Each run is a generate-test-repair loop:
 
   round 0   the model answers the task prompt; the code runs against the public tests (the
             prompt's examples) and the hidden tests

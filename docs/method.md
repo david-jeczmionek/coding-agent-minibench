@@ -53,13 +53,14 @@ runs in which every test ran (a run that does not compile or times out says noth
 single rule). A test in `tests/test_tasks.py` checks that every hidden test function has exactly
 one tag and that the *example* tags are the public tests.
 
-## Agent mode (greedy run)
+## Repair loop (greedy run)
 
-Round 0 is the model's answer to the prompt. If the code fails the
-public tests, the model gets the failures (at most three tests) and answers again, up to two
-repair rounds. *Single-shot* scores round 0 on the hidden tests, *with repair* scores the last
-round. The hidden tests are never shown, so the repair loop can only use information the prompt
-already contained.
+This generate-test-repair loop is all that "agent" means in the project's name: the model calls
+no tools, sees no repository and writes one module per answer. Round 0 is the model's answer to
+the prompt. If the code fails the public tests, the model gets the failures (at most three
+tests) and answers again, up to two repair rounds. *Single-shot* scores round 0 on the hidden
+tests, *with repair* scores the last round. The hidden tests are never shown, so the repair loop
+can only use information the prompt already contained.
 
 What a failure shows is versioned (`FEEDBACK_VERSION` in `minibench/prompts.py`, stored in each
 record as `repair_feedback`):
